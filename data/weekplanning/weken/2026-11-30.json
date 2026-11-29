@@ -1,0 +1,61 @@
+{
+  "toelichting": "Invoer voor scripts/weekplanning.py: de trainingsweek (data/hardlopen/trainingen/), de afspraken uit de agenda; het declarabele doel komt uit data/weekplanning/weektargets.csv (week 49: 28,69 u, vastgezet op zo 29-11). Trainingen van Wind week 3 uit een screenshot van TrainingPeaks (29-11), met een nieuwe 5K-estimate van 3:42/km (tempos.json bijgewerkt); weekdoel 77 km. Ma 12:45-14:15 werken aan de speech voor het 21 dinner van Matthies, thuis, geen werktijd. Wo kapper (Hairdesign d'Arcade, Zeist) 14:00-14:30: reistijd uit de privé-agenda, heen 13:40-14:00 en terug 14:30-14:50 (20 min), geen omschakelen. Do M❤️F 19:30-21:30, thuis. Ma ochtend opgebouwd zoals di, omdat Franca haar online les in de keuken geeft (doorgegeven op 29-11): bij het opstaan ontbijt, fysio oefeningen en tanden poetsen (75 min, zoals de gewone blokken samen), dan werken, om 08:15 snack en warming up in de woonkamer (30 min, fysio zit al in de ochtend), om 08:45 5 min Franca helpen de tafel te sjouwen en naar buiten (tafel pas na de warming up, zodat hij niet in de weg staat), om 08:50 hardlopen, 10 min voor Franca's les (doorgegeven op 29-11; de warming up staat als afspraak met vaste tijd, zodat het werk ervoor komt), routines, douchen; ontbijt en tanden poetsen na het douchen vervallen. Week(end) bespreken en Ellie bellen staan al in weekdagen.json; Sinterklaasavond (za) is een hele-dag-item zonder tijd.",
+  "maandag": "2026-11-30",
+  "trainingen": "wind-90-week-03.json",
+  "vervalt": [],
+  "afspraken": [
+    {
+      "dag": "ma",
+      "activiteit": "Snack, warming up in de woonkamer",
+      "van": "08:15",
+      "tot": "08:45",
+      "thuis": true
+    },
+    {
+      "dag": "ma",
+      "activiteit": "Werken aan speech 21 dinner Matthies",
+      "van": "12:45",
+      "tot": "14:15",
+      "thuis": true
+    },
+    {
+      "dag": "wo",
+      "activiteit": "Kapper",
+      "van": "14:00",
+      "tot": "14:30",
+      "reistijd_min": 20,
+      "omschakelen_min": 0
+    },
+    {
+      "dag": "do",
+      "activiteit": "M❤️F",
+      "van": "19:30",
+      "tot": "21:30",
+      "thuis": true
+    }
+  ],
+  "aanpassen": [
+    {
+      "dag": "ma",
+      "activiteit": "Opstaan, wegen, hardloopkleding aantrekken, katten eten geven",
+      "wordt": "Opstaan, wegen, hardloopkleding aantrekken, katten eten geven, ontbijt, fysio oefeningen, tanden poetsen",
+      "duur_min": 75
+    },
+    {
+      "dag": "ma",
+      "activiteit": "Snack, fysio oefeningen, warming up, schoenen aan en naar buiten",
+      "wordt": "Franca helpen de tafel te sjouwen, schoenen aan en naar buiten",
+      "duur_min": 5
+    },
+    {
+      "dag": "ma",
+      "activiteit": "Ontbijt",
+      "vervalt": true
+    },
+    {
+      "dag": "ma",
+      "activiteit": "Tanden poetsen",
+      "vervalt": true
+    }
+  ]
+}
