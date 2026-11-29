@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 9813999,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000153",
+  "issuedate": "2026-11-29",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000153",
+    "besteldatum": "2026-11-27",
+    "order_id": "30b4a1bd-c556-4c70-90f2-647865d0bc61",
+    "lid": "25",
+    "klant": "Vera Maas"
+  },
+  "regels": [
+    {
+      "product": "Qigong | 5-rittenkaart 90 min",
+      "unitprice": "95.0413",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260329",
+  "entryid": "63671141"
+}

@@ -72,7 +72,11 @@ Stand van zaken:
 2. `membirds.py <csv>` toont per bestelling relatie (op lidnummer), Acumulus-product en bedragen;
    met `--schrijf` komt er per bestelling een bestand in `data/facturen/white-sun/`. Koppelingen
    staan in `data/membirds-white-sun.json`. Bestellingen met korting, terugboeking, btw verlegd,
-   bedrijfsnaam, onbekend lid of onbekend product zet het script niet klaar.
+   bedrijfsnaam, onbekend lid of onbekend product zet het script niet klaar, en ook niet bij een
+   andere status dan `completed` of `pending`. Pending krijgt gewoon een factuur: dat is meestal
+   een incasso die nog loopt (besluit 2026-11-29). Bij mislukt en dergelijke: waarschuwen.
+   Een termijn van een standaard product (bijv. "Rooted to Rise - winter edition (2/2)", in twee
+   gelijke termijnen) is het standaard product met `"aantal": "0.5"` in de koppeling.
 3. Controle met `acumulus.py --administratie white-sun factuur <bestand> --test`, na akkoord
    zonder `--test`.
 - Factuurdatum: altijd vandaag, zodat factuurnummers in Acumulus op volgorde blijven.
@@ -86,3 +90,9 @@ Stand van zaken:
 - 2026-11-23: bestellingen MB2026-00000150, 151 en 152 (20-11-2026) verwerkt: facturen 20260320
   (Brenda Ott, 42,30), 20260321 (Cynthia van Zelm, 54,00) en 20260322 (Lucinda Heikamp, 42,30).
   Eerder, zonder script: bestellingen 144 t/m 149.
+- 2026-11-29: bestellingen MB2026-00000153 en 154 (27 en 29-11-2026) verwerkt: facturen 20260329
+  (Vera Maas, 115,00, 5-rittenkaart 90 min) en 20260330 (Sanne Heijneman, 148,50, Rooted to Rise
+  - winter edition × 0,5, termijn 2/2, status pending). Nieuwe koppelingen: leden 25 en 45,
+  producten 5-rittenkaart 90 min en Rooted to Rise (2/2). E-mailadres van Vera Maas in Acumulus
+  gezet (nieuw commando `acumulus.py email`); Acumulus zette daarbij haar standaard factuurtype op
+  gewone factuur. Termijn 1/2 van Sanne Heijneman zat niet in deze export.

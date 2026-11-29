@@ -36,7 +36,8 @@ MCP-koppeling gebruik je hier niet: de export is de bron.
   akkoord op een tabel (stap 3), en altijd eerst met `--test`.
 - **Reken niet zelf.** Bedragen komen uit de export en uit de uitvoer van `acumulus.py factuur`.
 - **Raak in Acumulus niets anders aan.** Geen betaalstatus zetten, niets verwijderen, geen
-  bestaande relaties wijzigen. Matches in Acumulus accepteer ik zelf.
+  bestaande relaties wijzigen (behalve een ontbrekend e-mailadres aanvullen, zie Onbekend lid).
+  Matches in Acumulus accepteer ik zelf.
 - **Lees `.env` niet.** Het script leest de inloggegevens zelf.
 
 ## 1. Export inlezen
@@ -62,13 +63,16 @@ twijfel.
 ## 2. Wat het script niet klaarzet
 
 Het script zet een bestelling **niet** klaar bij: korting, terugboeking, btw verlegd, bedrijfsnaam,
-een andere status dan `completed`, een ander land dan NL, een onbekend lid of een onbekend product,
+een andere status dan `completed` of `pending` (pending is meestal een lopende incasso en krijgt
+gewoon een factuur; waarschuw me bij mislukt en elke andere status), een ander land dan NL, een onbekend lid of een onbekend product,
 of als de prijs in de export afwijkt van Acumulus. Leg die aan mij voor met wat je ziet.
 
 - **Onbekend lid:** zoek met `acumulus.py klanten "<achternaam>"` de actieve relatie en stel die
   voor. Zeg erbij als het e-mailadres in Acumulus ontbreekt of afwijkt. Na mijn bevestiging zet je
   de koppeling in `data/membirds-white-sun.json` onder `leden` (sleutel is het lidnummer uit de
-  export).
+  export). Ontbreekt het e-mailadres en wil ik het erbij, dan `acumulus.py email <contactid>
+  "<adres uit de export>"` (alleen bij een relatie zonder adres; een afwijkend adres leg je voor).
+  Controleer de uitvoer: het script meldt elke afwijking in de andere velden.
 - **Geen relatie:** vraag de volledige naam. Na mijn akkoord `acumulus.py relatie "<voornaam
   achternaam>"` (maakt een particuliere debiteur zonder aanhef; zie de valkuil in [[acumulus]]).
   Maak nooit zelf een relatie aan met andere velden.
@@ -76,7 +80,9 @@ of als de prijs in de export afwijkt van Acumulus. Leg die aan mij voor met wat 
   niet, of zijn er meer kandidaten, leg het voor. Na mijn bevestiging zet je het in
   `data/membirds-white-sun.json` onder `producten`: de naam uit de export als sleutel, met
   `acumulus` (de naam), `unitprice` (excl. btw, vier decimalen, letterlijk uit `producten`) en
-  `vatrate`.
+  `vatrate`. Is het een termijn van een standaard product (bijv. "(2/2)" bij betaling in twee
+  gelijke termijnen), dan het standaard product met `aantal` (bijv. `"0.5"`, hoogstens twee
+  decimalen), na mijn bevestiging.
 - **Terugboeking (creditfactuur):** maak niets. Een terugbetaling krijgt een creditfactuur in
   Acumulus, die ik zelf maak. Meld de bestelling met het bedrag en de reden, en noteer hem in het
   logboek.

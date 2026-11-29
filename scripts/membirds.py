@@ -7,8 +7,13 @@ de bedragen tegen de export. Er wordt niets in Acumulus aangeroepen: het aanmake
 acumulus.py --administratie white-sun factuur <bestand>.
 
 Een bestelling met korting, terugboeking, btw verlegd, bedrijfsnaam, een andere status dan
-completed, een onbekend lid of een onbekend product wordt niet klaargezet: die leg je voor.
+completed of pending (pending is meestal een lopende incasso; mislukt en dergelijke niet), een
+onbekend lid of een onbekend product wordt niet klaargezet: die leg je voor.
 De factuurdatum is altijd vandaag (factuurnummers blijven zo op volgorde).
+
+Een product in de koppeling kan een "aantal" hebben: het aantal Acumulus-producten per stuk in de
+export, als tekst met hoogstens twee decimalen (Acumulus rondt het aantal af op twee decimalen).
+Bijvoorbeeld "0.5" voor een termijn van een betaling in twee gelijke termijnen.
 
 Gebruik:
   membirds.py <csv>              toont het voorstel per bestelling, schrijft niets
@@ -48,7 +53,7 @@ def beoordeel(nr, b, kaart):
     """Geeft (factuurbestand of None, lijst met opmerkingen) voor een bestelling."""
     kop = b['kop']
     opm = []
-    if kop['Status'] != 'completed':
+    if kop['Status'] not in ('completed', 'pending'):
         opm.append('status %s' % kop['Status'])
     for veld in ('Totaal Korting incl.', 'Totaal Terugboeking prijs incl.'):
         if decimaal(kop[veld]) != 0:
@@ -71,9 +76,12 @@ def beoordeel(nr, b, kaart):
             continue
         if decimaal(r['Product Korting incl.']) != 0 or decimaal(r['Product Terugboeking prijs incl.']) != 0:
             opm.append('korting of terugboeking op een productregel')
-        aantal = int(r['Product Aantal'])
+        factor = Decimal(p.get('aantal', '1'))
+        if factor != factor.quantize(CENT):
+            raise SystemExit('aantal %s bij "%s" heeft meer dan twee decimalen' % (factor, r['Product Naam']))
+        aantal = int(r['Product Aantal']) * factor
         regels.append({'product': p['acumulus'], 'unitprice': p['unitprice'], 'vatrate': int(p['vatrate']),
-                       'quantity': aantal})
+                       'quantity': int(aantal) if aantal == int(aantal) else str(aantal.normalize())})
         # Controle: de prijs in de export moet gelijk zijn aan de prijs van het Acumulus-product.
         excl = Decimal(p['unitprice']) * aantal
         incl = (excl + (excl * int(p['vatrate']) / 100).quantize(CENT, ROUND_HALF_UP)).quantize(CENT, ROUND_HALF_UP)

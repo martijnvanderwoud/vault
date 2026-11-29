@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11148456,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000154",
+  "issuedate": "2026-11-29",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000154",
+    "besteldatum": "2026-11-29",
+    "order_id": "bb694d6a-ab21-4e6e-b851-533ef28ca6db",
+    "lid": "45",
+    "klant": "Sanne Heijneman"
+  },
+  "regels": [
+    {
+      "product": "Rooted to Rise - winter edition",
+      "unitprice": "245.4545",
+      "vatrate": 21,
+      "quantity": "0.5"
+    }
+  ],
+  "factuurnummer": "20260330",
+  "entryid": "63671142"
+}

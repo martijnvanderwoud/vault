@@ -42,7 +42,11 @@ Valkuilen:
 - Inactieve relaties komen gewoon mee in `contacts_list` (`contactstatus` 0). Neem de actieve.
 - `contacts/contact_manage.php`: de velden horen **binnen** `<contact>`. Staan ze ernaast, dan
   maakt Acumulus een lege relatie aan, en dat gebeurt ook in testmode (die negeert dit endpoint).
-  Een update met `contactid` wist elk veld dat je niet meestuurt.
+  Een update met `contactid` wist elk veld dat je niet meestuurt, en gaat alleen door met
+  `overwriteifexists` 1. Haal de relatie dus eerst op met `contacts/contact_get.php` en stuur alles
+  terug. Ook een update in testmode wordt echt uitgevoerd (29-11-2026, het e-mailadres van Vera
+  Maas; het antwoord was `updated`, niet `testmode`). Een niet ingesteld standaard factuurtype
+  (`contactvattype` 0) zet Acumulus bij een update op 1 (gewone factuur).
 - Een nieuwe klant via `invoice_add` zonder `contactid` en zonder e-mail geeft HTTP 400
   "Ongeldige relatie". Maak de relatie eerst aan met `contact_manage`.
 - Een factuurregel kan niet naar een standaard product (`picklist_products`) verwijzen; neem
@@ -52,7 +56,9 @@ Valkuilen:
   29-11-2026 werd 2/7 (0,28571) afgerond tot 0,29, en dan staat een Seizoensreeks van 112,00 op
   32,48 in plaats van 32,00. De `--test` van het script rekent met het onafgeronde aantal en ziet
   dit niet. Gebruik daarom geen breuk als aantal, maar een heel aantal tegen een prijs per stuk
-  (bijv. 2 × 16,00 incl. btw = 2 × 13,2231 excl.).
+  (bijv. 2 × 16,00 incl. btw = 2 × 13,2231 excl.). Een aantal met hoogstens twee decimalen,
+  zoals 0,5 voor een termijn van een betaling in twee gelijke delen, gaat wel goed (factuur
+  20260330, 29-11-2026).
 
 ## API-gebruikers
 
@@ -82,7 +88,9 @@ administratie. `pdf` kan alleen voor The Crimson Cricket.
 - `openstaand`: onbetaalde verkoop- en inkoopfacturen. `producten`: de actieve standaard
   producten met prijs excl. (vier decimalen) en incl. btw. `relatie <naam>`: een particuliere
   klant aanmaken met de naam als contactpersoon en zonder aanhef (voor White Sun, zie
-  [[betalingen-white-sun]]).
+  [[betalingen-white-sun]]). `email <contactid> <adres> [--test]`: een e-mailadres zetten bij een
+  relatie die er nog geen heeft. Haalt de relatie op, stuurt alles terug met alleen het adres erbij
+  en vergelijkt daarna de rest; `--test` stuurt niets (zie de valkuil bij `contact_manage`).
 - `factuur <json> [--test]`: maakt een conceptfactuur uit een bestand in `data/facturen/`, met
   betaalstatus niet betaald (tenzij het bestand `"paymentstatus": 2` heeft; bij een concept
   bewaart Acumulus die niet, zie de valkuilen), en

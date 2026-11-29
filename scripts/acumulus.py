@@ -20,6 +20,12 @@ Gebruik:
                                    excl. en incl. btw, omschrijving)
   acumulus.py relatie <naam>       een particuliere klant (debiteur) aanmaken, met de naam als
                                    contactpersoon en zonder aanhef; weigert als de naam al bestaat
+  acumulus.py email <contactid> <adres> [--test]
+                                   een e-mailadres zetten bij een bestaande relatie zonder adres;
+                                   stuurt de hele relatie terug (contact_manage wist weggelaten
+                                   velden) en controleert daarna dat de rest gelijk is gebleven;
+                                   --test toont alleen wat er verstuurd wordt, want contact_manage
+                                   negeert de testmode en voert de wijziging echt uit
   acumulus.py factuur <json> [--test]
                                    conceptfactuur aanmaken uit een bestand in data/facturen/;
                                    met --test alleen controleren (testmode), er verandert niets;
@@ -187,6 +193,65 @@ def relatie(naam):
     print('Relatie %s aangemaakt, contactid %s' % (naam, c.get('contactid')))
 
 
+# Velden uit contact_get die Acumulus zelf afleidt; die sturen we niet terug naar contact_manage.
+AFGELEID = {'contacttypename', 'contacttypenamenl', 'contactvattypeen', 'contactvattypenl', 'contactcountryid',
+            'contactcountrytypeid', 'contactaltcountryid', 'contactaltcountrytypeid'}
+
+
+def relatie_ophalen(contactid):
+    """Alle velden van een relatie; lege velden (in de JSON een {}) als lege tekst."""
+    c = call('contacts/contact_get.php', {'contactid': contactid}).get('contact') or {}
+    if str(c.get('contactid')) != str(contactid):
+        raise SystemExit('Relatie %s niet gevonden.' % contactid)
+    return {k: ('' if v == {} or v is None else str(v)) for k, v in c.items()}
+
+
+def email(contactid, adres, testmode):
+    """Zet een e-mailadres bij een relatie zonder e-mailadres.
+
+    contact_manage wist bij een update elk veld dat ontbreekt, dus de hele relatie gaat terug, met
+    alleen contactemail gewijzigd. Na de update wordt de relatie opnieuw opgehaald en vergeleken.
+    contact_manage negeert testmode (op 29-11-2026 werd een update in testmode echt uitgevoerd),
+    dus --test stuurt niets naar Acumulus. Een niet ingesteld standaard factuurtype
+    (contactvattype 0) zet Acumulus bij de update op 1 (gewone factuur); dat wordt gemeld.
+    """
+    if '@' not in adres or any(t in adres for t in ' ,;'):
+        raise SystemExit('Geen geldig e-mailadres: %s' % adres)
+    voor = relatie_ophalen(contactid)
+    if voor.get('contactemail'):
+        raise SystemExit('Relatie %s (%s) heeft al een e-mailadres: %s' % (contactid, voor.get('contactname1'),
+                                                                          voor['contactemail']))
+    contact = {k: v for k, v in voor.items() if k not in AFGELEID}
+    contact['contactemail'] = adres
+    contact['overwriteifexists'] = 1
+    if testmode:
+        for k, v in contact.items():
+            print('%s\t%s' % (k, v))
+        print('Test: er is niets naar Acumulus gestuurd. Relatie %s (%s), e-mail %s'
+              % (contactid, voor.get('contactname1'), adres))
+        return
+    antwoord = call('contacts/contact_manage.php', {'contact': contact})
+    proc = (antwoord.get('contact') or {}).get('contactproc')
+    if proc != 'updated':
+        raise SystemExit('Acumulus gaf contactproc %s; kijk in Acumulus naar relatie %s.' % (proc, contactid))
+    na = relatie_ophalen(contactid)
+    anders = [(k, voor.get(k, ''), na.get(k, '')) for k in sorted(set(voor) | set(na))
+              if k != 'contactemail' and voor.get(k, '') != na.get(k, '')]
+    if na.get('contactemail') != adres:
+        anders.append(('contactemail', adres, na.get('contactemail', '')))
+    if ('contactvattype', '0', '1') in anders:
+        anders.remove(('contactvattype', '0', '1'))
+        print('Let op: standaard factuurtype (contactvattype) was niet ingesteld, Acumulus zette het op 1 '
+              '(gewone factuur).')
+    if anders:
+        for k, oud, nieuw in anders:
+            print('AFWIJKING %s: was %r, nu %r' % (k, oud, nieuw), file=sys.stderr)
+        raise SystemExit('Relatie %s is bijgewerkt, maar met afwijkingen (zie hierboven): herstel ze in Acumulus.'
+                         % contactid)
+    print('E-mailadres %s gezet bij relatie %s (%s); de andere velden zijn ongewijzigd.'
+          % (adres, contactid, voor.get('contactname1')))
+
+
 def databestand(bestand):
     """Leest een databestand en controleert dat het bij de gekozen administratie hoort."""
     d = json.load(open(bestand))
@@ -329,6 +394,8 @@ if __name__ == '__main__':
         producten()
     elif args[:1] == ['relatie'] and len(args) == 2:
         relatie(args[1])
+    elif args[:1] == ['email'] and len(args) in (3, 4) and args[3:] in ([], ['--test']):
+        email(args[1], args[2], args[3:] == ['--test'])
     elif args[:1] == ['factuur'] and len(args) in (2, 3) and args[2:] in ([], ['--test']):
         factuur(args[1], args[2:] == ['--test'])
     elif args[:1] == ['pdf'] and len(args) == 2:
