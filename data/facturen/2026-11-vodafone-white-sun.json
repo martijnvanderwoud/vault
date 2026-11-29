@@ -1,0 +1,19 @@
+{
+  "contactid": 72640,
+  "template": 2982,
+  "costcenter": 9410,
+  "description": "Vodafone Family - november 2026",
+  "bronnen": [
+    "Vodafone-320238769553.pdf"
+  ],
+  "regels": [
+    {
+      "product": "Family Member",
+      "unitprice": "12.81",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "conceptid": 1347632,
+  "factuurnummer": "20260088"
+}

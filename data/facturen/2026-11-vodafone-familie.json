@@ -1,0 +1,19 @@
+{
+  "contactid": 9385039,
+  "template": 2982,
+  "costcenter": 9410,
+  "description": "Vodafone Family - november 2026",
+  "bronnen": [
+    "Vodafone-320238769553.pdf"
+  ],
+  "regels": [
+    {
+      "product": "Family Member",
+      "unitprice": "11.91",
+      "vatrate": 21,
+      "quantity": 2
+    }
+  ],
+  "conceptid": 1347631,
+  "factuurnummer": "20260087"
+}

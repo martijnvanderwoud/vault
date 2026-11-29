@@ -10,7 +10,7 @@ Ik verstuur nooit facturen vanuit Acumulus: ik download de PDF, zet die in de ve
 Google Drive (zie [[facturen-archief]]) en stuur hem als bijlage in een mail die ik zelf opstel.
 
 Franca heeft een eigen Acumulus voor White Sun Qigong, waarin ik beheerrechten heb. Daarin boek
-ik haar inkoopfacturen, ook de facturen die ik haar zelf stuur (zoals [[ziggo-doorbelasting]]).
+ik haar inkoopfacturen, ook de facturen die ik haar zelf stuur (zoals [[ziggo-doorbelasting]] en [[vodafone-doorbelasting]]).
 
 ## API
 
@@ -27,6 +27,9 @@ Valkuilen:
   definitief maken: `invoice_concept_info` (geeft `entryid`) en dan `entry_info` (geeft
   `invoicenumber` en `token`). Met de token haal je de PDF op via `invoice_get_pdf.php`, zonder
   inloggen.
+- Bij een concept (`concept=1`) bewaart Acumulus de meegestuurde `paymentstatus` niet: na het
+  definitief maken stond hij leeg (gezien bij de Vodafone-facturen van 29-11-2026). Zet hem bij
+  het nakijken zelf op niet betaald.
 - Een bestaand concept aanpassen kan niet via de API. Fout in een concept: ik verwijder het en
   het wordt opnieuw aangemaakt.
 - Uitgaven (inkoopfacturen) gaan via `expenses/expense_add.php`. Ook daar hoort `<expense>`
@@ -75,7 +78,8 @@ administratie. `pdf` kan alleen voor The Crimson Cricket.
   klant aanmaken met de naam als contactpersoon en zonder aanhef (voor White Sun, zie
   [[betalingen-white-sun]]).
 - `factuur <json> [--test]`: maakt een conceptfactuur uit een bestand in `data/facturen/`, met
-  betaalstatus niet betaald (tenzij het bestand `"paymentstatus": 2` heeft), en
+  betaalstatus niet betaald (tenzij het bestand `"paymentstatus": 2` heeft; bij een concept
+  bewaart Acumulus die niet, zie de valkuilen), en
   toont de regels en de totalen (btw per regel afgerond, zoals Acumulus dat doet). Met `--test`
   verandert er niets. Met `"concept": 0` maakt het de factuur meteen definitief en zet het
   factuurnummer en entryid in het bestand; `"accountnumber"` kiest de rekening.
@@ -115,4 +119,4 @@ Aanvullen bij nieuwe leveranciers (`--administratie white-sun` met `klanten`, `k
 | Rekening Mollie | accountnumber 227282 |
 | Sjabloon White Sun Qigong | 133249 |
 
-Gebruikt door de skills `hostingfactuur-flow` (zie [[hosting-transip]]), `inkoopfactuur`, `ziggo-doorbelasting` en `betalingen-white-sun`.
+Gebruikt door de skills `hostingfactuur-flow` (zie [[hosting-transip]]), `inkoopfactuur`, `doorbelasting` en `betalingen-white-sun`.

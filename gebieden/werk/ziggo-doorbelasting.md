@@ -59,4 +59,4 @@ bedragen en hoe je eraan kwam hier vast.
 De factuur aan White Sun boek ik ook als uitgave in Franca's Acumulus, en de PDF gaat naar haar
 inkoopmap als `The-Crimson-Cricket-<nummer>.pdf` (zie [[acumulus]] en [[facturen-archief]]).
 
-De skill `ziggo-doorbelasting` voert dit uit. Zie ook [[facturen-archief]].
+De skill `doorbelasting` voert dit uit. Zie ook [[vodafone-doorbelasting]] en [[facturen-archief]].
