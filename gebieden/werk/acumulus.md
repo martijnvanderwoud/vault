@@ -47,6 +47,12 @@ Valkuilen:
   "Ongeldige relatie". Maak de relatie eerst aan met `contact_manage`.
 - Een factuurregel kan niet naar een standaard product (`picklist_products`) verwijzen; neem
   omschrijving, prijs exclusief btw (vier decimalen) en btw over.
+- Bij `invoice_add` rondt Acumulus het aantal (`quantity`) af op **twee decimalen**, ook al
+  stuurt het script het ongewijzigd mee. In de webinterface kunnen er wel meer decimalen in. Op
+  29-11-2026 werd 2/7 (0,28571) afgerond tot 0,29, en dan staat een Seizoensreeks van 112,00 op
+  32,48 in plaats van 32,00. De `--test` van het script rekent met het onafgeronde aantal en ziet
+  dit niet. Gebruik daarom geen breuk als aantal, maar een heel aantal tegen een prijs per stuk
+  (bijv. 2 × 16,00 incl. btw = 2 × 13,2231 excl.).
 
 ## API-gebruikers
 

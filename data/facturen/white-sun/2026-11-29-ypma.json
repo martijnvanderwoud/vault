@@ -1,0 +1,26 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11089376,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-11-29",
+  "concept": 0,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6K26IP3IA000007",
+    "omschrijving": "Lieke Woensdag 2027, 20261126161704TR",
+    "tegenrekeninghouder": "A.J.M. Ypma"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Seizoensreeks 60 min",
+      "unitprice": "92.5620",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260328",
+  "entryid": "63671094"
+}

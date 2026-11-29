@@ -48,6 +48,20 @@ stappen. Kort:
   mutatie, kiest "interne overboeking" en de vanafrekening Mollie. Er hoeft niets klaargezet te
   worden. De Membirds-facturen die via Mollie worden betaald, staan op rekening Mollie en horen
   niet bij deze verwerking.
+- **Betaling van een seizoensreeks** (overboeking met een voornaam en een lesdag in de
+  omschrijving, zoals "maandagavond Jolanda" of "Lieke Woensdag 2027", voor 112,00 of 140,00): een
+  factuur met *Qigong | Seizoensreeks 60 min* (112,00) of *90 min* (140,00), net als een les zonder
+  factuur. Is iemand halverwege ingestapt, dan betaalt die alleen de resterende lessen (een reeks is
+  7 lessen, 60 min = 7 × 16,00). Geen breuk als aantal: de API rondt het aantal af op twee
+  decimalen (zie [[acumulus]]). Besloten 2026-11-29: een regel "Qigong | Seizoensreeks 60 min (2
+  van 7 lessen)" met als aantal het aantal lessen en als prijs 16,00 incl. btw per les (13,2231
+  excl.). Leg het aantal lessen voor als de omschrijving het niet zegt.
+- **Proefles voor een vriendin van een leerling**: een leerling neemt soms een vriendin mee en
+  betaalt dan 10,00. Met Franca is afgesproken dat dit tegen proeflestarief mag: factuur met
+  *Qigong | Proefles* op de leerling (2026-11-29, Tal de Vaal, omschrijving alleen "van T.M. de
+  Vaal").
+- **Les vergoed door werkgever**: Jennifer Colajezzi staat als contactpersoon bij Stichting Woonin
+  (haar werkgever, die de les soms vergoedt). Haar lessen gaan op de stichting.
 
 ## Logboek
 
@@ -68,3 +82,22 @@ en 3 inkoopfacturen (Brand it Up 419,87, Centrum voor Zijn 193,60, The Crimson C
 | 7 | 16-11 | +15,00 | KNAB (iDEAL/Wero) | les buiten van SM Van Ipkens | Factuur 20260318 gemaakt door Claude (definitief, niet betaald); Martijn heeft de match geaccepteerd |
 | 8 | 17-11 | +10,00 | J.L.M. Ulrich e/o A.R. van Korlaar | Leonne proefles | Nieuwe relatie Leonne van Korlaar (11170681, geen e-mail); factuur 20260319 gemaakt door Claude |
 | 9 | 18-11 | +41,87 | Stichting Mollie Payments | REF T19287849.2611.02, T19287849.2611.0 | Interne overboeking Mollie naar Knab; Martijn boekt die zelf vanuit de mutatie |
+
+### 2026-11-29: overzicht 22-11-2026 t/m 29-11-2026
+
+Acht transacties. Openstaand op dat moment: 5 verkoopfacturen (4 op rekening Mollie voor
+Membirds-bestellingen, 1 op Knab voor Stichting Woonin 297,00) en 3 inkoopfacturen (Brand it Up
+419,87, The Crimson Cricket 18,54 Ziggo, The Crimson Cricket 15,50 Vodafone).
+
+| # | Datum | Bedrag | Tegenpartij | Omschrijving | Beslissing |
+|---|---|---|---|---|---|
+| 1 | 22-11 | -18,54 | The Crimson Cricket Internet Services | 20260086 | Betaling inkoopfactuur 63633227 (Ziggo Internet); Martijn verwerkt via de verwerklink |
+| 2 | 23-11 | +15,00 | KNAB (iDEAL/Wero) | les buiten van JL COLAJEZZI | Jennifer Colajezzi, contactpersoon bij Stichting Woonin (haar werkgever vergoedt de les soms); op Martijns aanwijzing op de stichting. Factuur 20260323 (15,00) gemaakt door Claude. Let op: ook 20260310 (297,00) staat open voor Woonin |
+| 3 | 23-11 | +5,00 | KNAB (iDEAL/Wero) | les Jaartraject van B OTT | Factuur 20260324 (5,00) gemaakt door Claude |
+| 4 | 23-11 | +10,00 | KNAB (iDEAL/Wero) | van T.M. de Vaal | Leerling neemt soms een vriendin mee, met Franca afgesproken tegen proeflestarief. Factuur 20260325 (Proefles, 10,00) gemaakt door Claude |
+| 5 | 23-11 | +32,00 | C.M. van der Voort en/of B.S.G. Greeven | Ineke woensdag, TRIODOS/NL/20261 | Ingestapt in een lopende seizoensreeks: 2 van de 7 lessen (2 × 16,00). Eerste factuur 20260326 met aantal 0,28571 werd 32,48 (de API rondt af op 0,29). Martijn heeft die en de twee facturen erna verwijderd. Opnieuw 20260326 gemaakt door Claude: 2 lessen × 16,00 incl. btw = 32,00 |
+| 6 | 25-11 | +214,28 | Stichting Mollie Payments | REF T19287849.2611.03, T19287849.2611.0 | Interne overboeking Mollie naar Knab; Martijn boekt die zelf vanuit de mutatie |
+| 7 | 25-11 | +112,00 | Mw HGJ Koelman | maandagavond Jolanda | Nieuwe seizoensreeks. Factuur 20260327 (Seizoensreeks 60 min, 112,00) gemaakt door Claude |
+| 8 | 26-11 | +112,00 | A.J.M. Ypma | Lieke Woensdag 2027, 20261126161704TR | Nieuwe seizoensreeks. Factuur 20260328 (Seizoensreeks 60 min, 112,00) gemaakt door Claude |
+
+Martijn heeft alle acht mutaties in Acumulus verwerkt (matches, verwerklink, interne overboeking).

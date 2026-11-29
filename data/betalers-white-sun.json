@@ -7,6 +7,10 @@
     {"bank": "T.M. de Vaal", "contactid": 11078477, "relatie": "Tal de Vaal"},
     {"bank": "B OTT", "contactid": 10411520, "relatie": "Brenda Ott"},
     {"bank": "SM Van Ipkens", "contactid": 10930199, "relatie": "Sanne van Ipkens"},
-    {"bank": "J.L.M. Ulrich e/o A.R. van Korlaar", "omschrijving": "Leonne proefles", "contactid": 11170681, "relatie": "Leonne van Korlaar"}
+    {"bank": "J.L.M. Ulrich e/o A.R. van Korlaar", "omschrijving": "Leonne proefles", "contactid": 11170681, "relatie": "Leonne van Korlaar"},
+    {"bank": "JL COLAJEZZI", "contactid": 11078481, "relatie": "Stichting Woonin (contactpersoon Jennifer Colajezzi; haar werkgever vergoedt de les soms)"},
+    {"bank": "C.M. van der Voort en/of B.S.G. Greeven", "omschrijving": "Ineke woensdag", "contactid": 11141886, "relatie": "Ineke van der Voort"},
+    {"bank": "Mw HGJ Koelman", "contactid": 11038001, "relatie": "Jolanda Koelman"},
+    {"bank": "A.J.M. Ypma", "omschrijving": "Lieke Woensdag", "contactid": 11089376, "relatie": "Lieke Ypma"}
   ]
 }

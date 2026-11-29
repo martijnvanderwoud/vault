@@ -62,6 +62,7 @@ Zie [[betalingen-white-sun]], `Soorten transacties`:
 | Betaling inkoopfactuur | afschrijving; bedrag en leverancier gelijk aan een openstaande inkoopfactuur | match noemen (entryid, omschrijving); ik verwerk hem met de verwerklink |
 | Les zonder factuur | bijschrijving via iDEAL/Wero (tegenpartij KNAB) of overboeking, met "les …" of "proefles" in de omschrijving | factuur klaarzetten (stap 3–5) |
 | Betaling verkoopfactuur | bijschrijving; bedrag en relatie gelijk aan een openstaande verkoopfactuur op Knab | match noemen; ik verwerk hem |
+| Seizoensreeks | bijschrijving met voornaam en lesdag ("maandagavond Jolanda"), 112,00 of 140,00 | factuur met Seizoensreeks 60 of 90 min (stap 3–5); een gedeeltelijke reeks (ingestapt in een lopende reeks): zie stap 3 |
 | Uitbetaling Mollie | bijschrijving van Stichting Mollie Payments, "REF T…" | niets: ik boek hem als interne overboeking vanaf rekening Mollie |
 
 Een openstaande factuur op rekening **Mollie** is geen match voor een betaling op Knab.
@@ -76,8 +77,15 @@ kolom incl. btw). Gebruikelijk:
 | les Jaartraject van … | 5,00 | Qigong \| les buiten - abonnement |
 | les buiten van … | 15,00 | Qigong \| les buiten |
 | … proefles | 10,00 | Qigong \| Proefles |
+| voornaam + lesdag | 112,00 | Qigong \| Seizoensreeks 60 min |
+| voornaam + lesdag | 140,00 | Qigong \| Seizoensreeks 90 min |
 
 Past het bedrag bij geen product, of bij meer dan één, leg het voor.
+
+Gedeeltelijke seizoensreeks (iemand stapt in een lopende reeks, betaalt alleen de resterende
+lessen, bijv. 32,00 = 2 × 16,00): nooit een breuk als aantal, want de API rondt het aantal af op
+twee decimalen. Gebruik als regel `"product": "Qigong | Seizoensreeks 60 min (2 van 7 lessen)"`,
+`"quantity"`: het aantal lessen, `"unitprice": "13.2231"` (16,00 incl. btw). Leg het voor.
 
 Relatie: neem de bekende relatie uit `knab.py`. Is er geen, zoek met `acumulus.py klanten
 "<achternaam>"` en stel de actieve relatie voor die past; zeg erbij als de voorletters het niet

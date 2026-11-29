@@ -1,0 +1,26 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11038001,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-11-29",
+  "concept": 0,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6K25IP2SQ00000F",
+    "omschrijving": "maandagavond Jolanda",
+    "tegenrekeninghouder": "Mw HGJ Koelman"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Seizoensreeks 60 min",
+      "unitprice": "92.5620",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260327",
+  "entryid": "63671093"
+}

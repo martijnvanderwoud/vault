@@ -1,0 +1,26 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11141886,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-11-29",
+  "concept": 0,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6K23XM00I036001",
+    "omschrijving": "Ineke woensdag, TRIODOS/NL/20261",
+    "tegenrekeninghouder": "C.M. van der Voort en/of B.S.G. Greeven"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Seizoensreeks 60 min (2 van 7 lessen)",
+      "unitprice": "13.2231",
+      "vatrate": 21,
+      "quantity": 2
+    }
+  ],
+  "factuurnummer": "20260326",
+  "entryid": "63671089"
+}

@@ -1,0 +1,26 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11078481,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-11-29",
+  "concept": 0,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6K23PGAJO999F79",
+    "omschrijving": "les buiten van JL COLAJEZZI",
+    "tegenrekeninghouder": "KNAB"
+  },
+  "regels": [
+    {
+      "product": "Qigong | les buiten",
+      "unitprice": "12.3967",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260323",
+  "entryid": "63671057"
+}

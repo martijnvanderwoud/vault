@@ -1,0 +1,26 @@
+{
+  "administratie": "white-sun",
+  "contactid": 10411520,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-11-29",
+  "concept": 0,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6K23PGEY21B0JPU",
+    "omschrijving": "les Jaartraject van B OTT",
+    "tegenrekeninghouder": "KNAB"
+  },
+  "regels": [
+    {
+      "product": "Qigong | les buiten - abonnement",
+      "unitprice": "4.1322",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260324",
+  "entryid": "63671058"
+}

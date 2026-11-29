@@ -1,0 +1,26 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11078477,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-11-29",
+  "concept": 0,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6K23PGJUW9DMUWK",
+    "omschrijving": "van T.M. de Vaal",
+    "tegenrekeninghouder": "KNAB"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Proefles",
+      "unitprice": "8.2645",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260325",
+  "entryid": "63671059"
+}
