@@ -161,3 +161,9 @@ Antwoord kort: wat er vandaag en de rest van de week verandert (opstaan, werk, r
 schuift), gewerkt en nog te gaan, en alle meldingen en conflicten. Liep de dag tot nu toe anders dan gepland op
 een manier die niet in de invoer zit (bv. later begonnen met werken), zeg dan dat de tijden van vandaag
 voor nu niet kloppen en kijk naar de rest van de dag.
+
+Noemt `weekplanning.py` bij "nog te gaan" een paar minuten meer dan `uren.py`, of komt het weektotaal net
+boven het declarabele doel uit, dan is dat bedoeld: het script rondt het doel en wat er nog te gaan is naar
+boven af op 5 min (`kleinste_blok_min`, via `op_blok`), zodat de planning nooit te weinig heeft. Geef het
+getal van het script, maar meld het verschil niet en vraag er niet naar. Achtergrond: "Nog te gaan wijkt af
+van `uren.py`" in `gebieden/vault/weekplanning-plan.md`.
