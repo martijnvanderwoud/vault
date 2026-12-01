@@ -36,9 +36,13 @@ Gebruik:
   acumulus.py ontvangen <contactid>
                                    de laatste ontvangen facturen (uitgaven) van een leverancier,
                                    als voorbeeld voor een nieuwe boeking
-  acumulus.py uitgave <json>       een uitgave (inkoopfactuur) boeken uit een bestand in
+  acumulus.py uitgave <json> [--test]
+                                   een uitgave (inkoopfactuur) boeken uit een bestand in
                                    data/uitgaven/ en het entryid in dat bestand zetten;
-                                   "vattype": 4 voor een levering van buiten de EU
+                                   "vattype": 4 voor een levering van buiten de EU, "vattype": 3
+                                   voor btw verlegd binnen de EU (intracommunautair), met het
+                                   btw-nummer van de leverancier als "vatnumber"; met --test
+                                   alleen controleren (testmode), er wordt niets geboekt
 """
 import json
 import os
@@ -343,10 +347,10 @@ def ontvangen(contactid):
                                                  'costcenterid', 'paymentstatus')))
 
 
-def uitgave(bestand):
+def uitgave(bestand, testmode=False):
     """Boekt een uitgave en zet het entryid in het bestand. Het bedrag komt als string uit het bestand (geen floats)."""
     u = databestand(bestand)
-    if u.get('entryid'):
+    if u.get('entryid') and not testmode:
         # Opnieuw boeken mag alleen als ik de vorige boeking in Acumulus heb verwijderd.
         oud = call('entry/entry_info.php', {'entryid': u['entryid']})['entry']
         if not oud.get('deleted'):
@@ -355,17 +359,27 @@ def uitgave(bestand):
         print('Boekstuk %s is verwijderd op %s; opnieuw boeken.' % (u['entryid'], oud['deleted']))
     expense = {k: u[k] for k in ('description', 'amountinclvat', 'vatrate', 'issuedate', 'costheading',
                                  'costcenter', 'accountnumber', 'paymentstatus')}
-    # Optioneel btw-type van de factuur (1 nationaal, standaard; 4 buiten de EU), zie expense_add.
+    # Optioneel btw-type van de factuur (1 nationaal, standaard; 3 btw verlegd binnen de EU; 4 buiten
+    # de EU), zie expense_add. Bij verlegde btw (2 en 3) is het btw-nummer van de leverancier verplicht;
+    # dat hoort in <supplier>, niet in <expense>.
+    supplier = {'contactid': u['contactid'], 'overwriteifexists': 0}
     if 'vattype' in u:
         expense['vattype'] = u['vattype']
-    antwoord = call('expenses/expense_add.php', {
-        'supplier': {'contactid': u['contactid'], 'overwriteifexists': 0, 'expense': expense},
-    })
+    if 'vatnumber' in u:
+        supplier['vatnumber'] = u['vatnumber']
+    if str(u.get('vattype')) in ('2', '3') and not u.get('vatnumber'):
+        raise SystemExit('vattype %s (verlegde btw) vraagt het btw-nummer van de leverancier als "vatnumber" '
+                         'in %s.' % (u['vattype'], bestand))
+    supplier['expense'] = expense
+    antwoord = call('expenses/expense_add.php', {'supplier': supplier}, testmode=testmode)
     # Zoals Acumulus het splitst: excl. btw afgerond op centen, btw is het verschil.
     incl = Decimal(u['amountinclvat'])
     excl = (incl * 100 / (100 + Decimal(u['vatrate']))).quantize(CENT, ROUND_HALF_UP)
     print('%s %s: %s\tincl. btw %s, excl. btw %s, btw %s (%s%%)'
           % (u['issuedate'], u['contactid'], u['description'], incl, excl, incl - excl, u['vatrate']))
+    if testmode:
+        print('Testmode: Acumulus accepteerde de uitgave, er is niets geboekt.')
+        return
     entryid = (antwoord.get('expense') or {}).get('entryid')
     if not entryid:
         raise SystemExit('Acumulus gaf geen entryid terug; kijk in Acumulus of de uitgave is geboekt.')
@@ -406,7 +420,7 @@ if __name__ == '__main__':
         pdf(args[1])
     elif args[:1] == ['ontvangen'] and len(args) == 2:
         ontvangen(args[1])
-    elif args[:1] == ['uitgave'] and len(args) == 2:
-        uitgave(args[1])
+    elif args[:1] == ['uitgave'] and len(args) in (2, 3) and args[2:] in ([], ['--test']):
+        uitgave(args[1], args[2:] == ['--test'])
     else:
         raise SystemExit(__doc__)

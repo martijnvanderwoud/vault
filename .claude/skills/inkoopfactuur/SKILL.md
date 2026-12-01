@@ -57,10 +57,10 @@ administratie.
 Lees de PDF met de Read-tool en noteer: leverancier, factuurnummer, factuurdatum, bedrag incl.
 btw, btw-tarief, periode en hoe er betaald wordt (incasso, creditcard, overmaken).
 
-Leg het voor en stop als: er meer dan één btw-tarief op staat, de btw verlegd is binnen de EU
-(intracommunautair) of binnen Nederland, of het geen factuur is (een offerte, herinnering of
-creditnota). Een levering van buiten de EU zonder btw (zoals Anthropic) boek je wel, met
-`vattype` 4, zie stap 4.
+Leg het voor en stop als: er meer dan één btw-tarief op staat, de btw verlegd is binnen
+Nederland, of het geen factuur is (een offerte, herinnering of creditnota). Een levering van
+buiten de EU zonder btw (zoals Anthropic) boek je wel, met `vattype` 4, en btw verlegd binnen de
+EU (intracommunautair, zoals Google Workspace) ook, met `vattype` 3, zie stap 4.
 
 Archiveer naar `<archief>/<jaar>/<Leverancier>-<factuurnummer>.pdf`. Gebruik voor `<Leverancier>`
 de spelling die al in de map staat (`ls` op die map, bijv. `TransIP`,
@@ -124,6 +124,12 @@ boeking, en bedrag, tarief en datum van deze factuur:
   `"vattype": 4`. Acumulus zet dan zelf " - Levering van buiten EU" achter de omschrijving;
   laat dat dus weg uit `description` (bij Anthropic: `"Claude Pro"`). De btw komt apart in de
   aangifte. Controleer na het boeken dat `foreignnoneu` 1 is, zoals bij de vorige boeking.
+- Btw verlegd binnen de EU (intracommunautair, zoals Google Cloud EMEA Limited): `"vatrate": 0`,
+  `"vattype": 3` en `"vatnumber"` met het btw-nummer van de leverancier van de factuur (bij Google
+  `IE3668997OH`). Acumulus zet zelf " - Levering uit EU door <btw-nummer>" achter de
+  omschrijving; laat dat weg uit `description`. Draai vóór het voorstel
+  `uitgave <databestand> --test` (testmode, boekt niets). Controleer na het boeken dat
+  `foreigneu` 1 is, zoals bij de vorige boeking.
 - `paymentstatus` is standaard 1 (niet betaald): de bankimport zet hem later op betaald. 2
   (betaald) alleen als de factuur zelf zegt dat hij al betaald is, of als ik dat zeg. Neem de
   betaalstatus **nooit** over van de vorige boeking: die is intussen door de bankimport

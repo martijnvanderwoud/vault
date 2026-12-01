@@ -41,7 +41,10 @@ Valkuilen:
   levering) boek je met `vattype` 4 en `vatrate` 0 in `<expense>`. Acumulus zet dan
   `foreignnoneu` op 1 (rubriek 4a van de aangifte) en plakt zelf " - Levering van buiten EU"
   achter de omschrijving. `vattype` 3 is voor intracommunautair (binnen de EU) en vraagt het
-  btw-nummer van de leverancier. Getest op 01-12-2026 (boekstuk 63691653): Martijn zag hem in
+  btw-nummer van de leverancier, in `<supplier><vatnumber>` (niet in `<expense>`); in het
+  databestand als `"vatnumber"`, met `"vatrate": 0`. Acumulus zet dan `foreigneu` op 1 en plakt
+  " - Levering uit EU door <btw-nummer>" achter de omschrijving (zo staan de Google
+  Workspace-boekingen van White Sun). `uitgave <json> --test` controleert in testmode. Getest op 01-12-2026 (boekstuk 63691653): Martijn zag hem in
   het btw-overzicht van Acumulus onder rubriek 4a.
 - `contacts/contact_invoices_incoming.php` (ontvangen facturen per relatie) verwisselt
   `costcenterid` en `costheadingid`. De juiste waarden staan in `entry_info`.
@@ -136,6 +139,9 @@ Aanvullen bij nieuwe leveranciers (`--administratie white-sun` met `klanten`, `k
 | Kostenplaats Algemeen (de enige) | costcenter 10213 |
 | Rekening Knab (NL11 KNAB …) | accountnumber 227201 |
 | Kostensoort Telefoon en internet | costheading 6 |
+| Kostensoort Huisvesting (Karbonkel) | costheading 5 |
+| Kostensoort Software As A Service (Google Workspace) | costheading 42 |
+| Kostensoort Betaaldiensten (Mollie) | costheading 43 |
 | Rekening Mollie | accountnumber 227282 |
 | Sjabloon White Sun Qigong | 133249 |
 
