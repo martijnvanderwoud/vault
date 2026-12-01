@@ -75,6 +75,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w49-cata]] — Debbie-run cata, gestart 2026-11-30 22:13: done (PCATA-628)
 - [[2026-w49-iam]] — Debbie-run iam, gestart 2026-12-01 01:18: done (PKIAM-849)
 - [[2026-w49-notifications]] — Debbie-run notifications, gestart 2026-11-30 19:28: done (PN-69)
+- [[2026-w49-profile-presentation-design]] — Debbie-run profile-presentation-design, gestart 2026-12-01 16:24: done (PRC-68)
 - [[2026-w49-react-notifications]] — Debbie-run react-notifications, gestart 2026-11-30 07:15: done (PRC-67)
 - [[2026-w49-roep]] — Debbie-run roep, gestart 2026-11-30 19:38: done (ROEP-1093)
 - [[2026-w49-rostering-api]] — Debbie-run rostering-api, gestart 2026-11-30 18:52: done (RPAAS-542)
