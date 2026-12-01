@@ -11,3 +11,4 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[ward-2026-11-23]] — Ward 2026-11-23 - herstel: 20 host(s) weer ok
 - [[ward-2026-11-27-2]] — Ward 2026-11-27 - herstel: 2 host(s) weer ok
 - [[ward-2026-11-27]] — Ward 2026-11-27 - warn, prd-k3s-6 en prd-k3s-7 kort onbereikbaar, bij hercontrole weer ok
+- [[ward-2026-12-01]] — Ward 2026-12-01 - warn, prd-k3s-5 t/m 8 kort onbereikbaar, bij nagaan weer ok

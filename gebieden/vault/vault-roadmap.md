@@ -9,13 +9,14 @@ Overzicht van alle plannen, niet de plannen zelf. Elk lopend plan heeft een eige
 stappen, voortgang en bevindingen. Hier staat per plan alleen de stand en de volgende stap. Zie [[vault-doel]] voor
 het waarom en [[vault-beslissingen]] voor de gemaakte keuzes.
 
-Bijgewerkt op 20-11-2026.
+Bijgewerkt op 01-12-2026.
 
 ## Lopend
 
 | Plan | Stand | Volgende stap |
 |---|---|---|
 | [[release-candidates-staging]] | Alle stappen gescript, eerste uitrol op 13-11 (infra-PR #999), skill `staging-release-candidates` | Testen bij de volgende uitrol, met de skill |
+| [[productie-releases]] | Gestart 01-12: inventaris van de vorige uitrol, stap 1 gescript (`productie_overzicht.py`), eerste uitrolnotitie [[uitrollen/2026-12-01\|2026-12-01]] | Releases afronden: eerst `cata` of `more` met de hand, daarna `roep` en `rostering-api` |
 | [[interview-voortgang]] (vault vullen) | Blok 1 t/m 4 klaar op 15-11: [[over-martijn]], [[werkafspraken]], [[schrijfstem]] | Weekschema loopt via [[weekplanning-plan]]; daarna de kennisnotities in de volgorde uit de interviewnotitie |
 | [[weekplanning-plan]] | Alle stappen klaar op 19-11 (skill `/weekplanning`, weektarget en ruimte); wacht op de eerste echte zondagrun | Zo 22-11 de week plannen met de skill, daarna afronden naar `gebieden/weekplanning/` |
 | [[hardlopen-plan]] | Afgesplitst van [[weekplanning-plan]] op 19-11, nog niet begonnen | Stap 1: gelopen trainingen importeren (eerst een Garmin-export van week 47) |

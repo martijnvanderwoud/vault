@@ -107,8 +107,8 @@ flowchart LR
 - Testen bij de volgende uitrol, met de skill. Let vooral op `ats`, `insights`, `notifications`,
   `rostering-api` en `rostering-application`: die gingen de eerste keer met de hand en zijn nog
   niet door het script klaargezet.
-- Buiten dit proces: de tag `release candidate` weghalen bij de productie-uitrol (nog niets
-  gebouwd) en PKI-1125 (`.gitattributes`).
+- Buiten dit proces: PKI-1125 (`.gitattributes`). De tag `release candidate` gaat eraf bij de
+  productie-uitrol: zie [[productie-releases]].
 
 ## Meer
 
