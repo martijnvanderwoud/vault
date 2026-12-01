@@ -57,9 +57,10 @@ administratie.
 Lees de PDF met de Read-tool en noteer: leverancier, factuurnummer, factuurdatum, bedrag incl.
 btw, btw-tarief, periode en hoe er betaald wordt (incasso, creditcard, overmaken).
 
-Leg het voor en stop als: er meer dan één btw-tarief op staat, de btw verlegd is of het een
-buitenlandse leverancier zonder Nederlandse btw is, of het geen factuur is (een offerte,
-herinnering of creditnota).
+Leg het voor en stop als: er meer dan één btw-tarief op staat, de btw verlegd is binnen de EU
+(intracommunautair) of binnen Nederland, of het geen factuur is (een offerte, herinnering of
+creditnota). Een levering van buiten de EU zonder btw (zoals Anthropic) boek je wel, met
+`vattype` 4, zie stap 4.
 
 Archiveer naar `<archief>/<jaar>/<Leverancier>-<factuurnummer>.pdf`. Gebruik voor `<Leverancier>`
 de spelling die al in de map staat (`ls` op die map, bijv. `TransIP`,
@@ -119,9 +120,14 @@ boeking, en bedrag, tarief en datum van deze factuur:
 - `issuedate` is de factuurdatum, ook als die in de toekomst ligt.
 - `amountinclvat` als string met een punt.
 - `accountnumber` is de `accountid` van de rekening, niet het rekeningnummer.
-- `paymentstatus` 1 (open) bij incasso of overmaken: de bankimport zet hem later op betaald.
-  2 (betaald) alleen als de factuur al betaald is (creditcard, of "betaald" op de factuur), en
-  zoals de vorige boeking.
+- Levering van buiten de EU (geen btw op de factuur, zoals Anthropic): `"vatrate": 0` en
+  `"vattype": 4`. Acumulus zet dan zelf " - Levering van buiten EU" achter de omschrijving;
+  laat dat dus weg uit `description` (bij Anthropic: `"Claude Pro"`). De btw komt apart in de
+  aangifte. Controleer na het boeken dat `foreignnoneu` 1 is, zoals bij de vorige boeking.
+- `paymentstatus` is standaard 1 (niet betaald): de bankimport zet hem later op betaald. 2
+  (betaald) alleen als de factuur zelf zegt dat hij al betaald is, of als ik dat zeg. Neem de
+  betaalstatus **nooit** over van de vorige boeking: die is intussen door de bankimport
+  bijgewerkt en zegt niets over hoe hij geboekt werd.
 
 Laat me een tabel zien met de administratie, de velden, de namen van kostensoort, kostenplaats en
 rekening en wat er afwijkt van de vorige boeking. De namen staan in [[acumulus]]; staan ze er

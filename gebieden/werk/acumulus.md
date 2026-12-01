@@ -37,6 +37,12 @@ Valkuilen:
   numerieke waarde voor accountnumber". Een uitgave heeft geen concept: hij is meteen definitief.
   Er is geen veld voor het factuurnummer van de leverancier en geen bijlage-upload (de PDF gaat
   naar Drive, zie [[facturen-archief]]).
+- Een uitgave van buiten de EU (zoals Anthropic, btw "verlegd" maar geen intracommunautaire
+  levering) boek je met `vattype` 4 en `vatrate` 0 in `<expense>`. Acumulus zet dan
+  `foreignnoneu` op 1 (rubriek 4a van de aangifte) en plakt zelf " - Levering van buiten EU"
+  achter de omschrijving. `vattype` 3 is voor intracommunautair (binnen de EU) en vraagt het
+  btw-nummer van de leverancier. Getest op 01-12-2026 (boekstuk 63691653): Martijn zag hem in
+  het btw-overzicht van Acumulus onder rubriek 4a.
 - `contacts/contact_invoices_incoming.php` (ontvangen facturen per relatie) verwisselt
   `costcenterid` en `costheadingid`. De juiste waarden staan in `entry_info`.
 - Inactieve relaties komen gewoon mee in `contacts_list` (`contactstatus` 0). Neem de actieve.

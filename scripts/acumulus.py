@@ -37,7 +37,8 @@ Gebruik:
                                    de laatste ontvangen facturen (uitgaven) van een leverancier,
                                    als voorbeeld voor een nieuwe boeking
   acumulus.py uitgave <json>       een uitgave (inkoopfactuur) boeken uit een bestand in
-                                   data/uitgaven/ en het entryid in dat bestand zetten
+                                   data/uitgaven/ en het entryid in dat bestand zetten;
+                                   "vattype": 4 voor een levering van buiten de EU
 """
 import json
 import os
@@ -354,6 +355,9 @@ def uitgave(bestand):
         print('Boekstuk %s is verwijderd op %s; opnieuw boeken.' % (u['entryid'], oud['deleted']))
     expense = {k: u[k] for k in ('description', 'amountinclvat', 'vatrate', 'issuedate', 'costheading',
                                  'costcenter', 'accountnumber', 'paymentstatus')}
+    # Optioneel btw-type van de factuur (1 nationaal, standaard; 4 buiten de EU), zie expense_add.
+    if 'vattype' in u:
+        expense['vattype'] = u['vattype']
     antwoord = call('expenses/expense_add.php', {
         'supplier': {'contactid': u['contactid'], 'overwriteifexists': 0, 'expense': expense},
     })
