@@ -11,7 +11,7 @@ Per package blijven staan:
 - de 3 nieuwste develop-versies, op publicatietijd (niet op semver: de hash sorteert niet);
 - de versie waar een dist-tag naar wijst (develop, latest).
 Alle andere develop-versies gaan weg, ook als de release nog niet uit is. Zie
-gebieden/vault/npm-develop-versies-opruimen-plan.md. De blob store wordt 's nachts al opgeschoond.
+gebieden/werk/npm-develop-versies-opruimen/. De blob store wordt 's nachts al opgeschoond.
 Nexus rekent bij het verwijderen van een versie de dist-tag latest opnieuw uit (vaak naar een
 develop-build, nexus-public #437) en laat latest niet terugzetten. Dat is geaccepteerd: het script
 meldt per verwijdering waar latest naartoe verschoof. Verandert een andere dist-tag, dan stopt het.

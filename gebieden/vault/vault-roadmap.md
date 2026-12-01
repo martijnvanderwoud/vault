@@ -22,7 +22,6 @@ Bijgewerkt op 01-12-2026.
 | [[hardlopen-plan]] | Afgesplitst van [[weekplanning-plan]] op 19-11, nog niet begonnen | Stap 1: gelopen trainingen importeren (eerst een Garmin-export van week 47) |
 | [[gmail-zakelijk-concepten-plan]] | Vastgelegd 17-11, nog niet begonnen | Stap 1: voorwerk in de Google Cloud-console (Martijn) |
 | [[logmytime-taken-archiveren-plan]] | Stap 1 t/m 4 klaar op 23-11 (194 taken gearchiveerd); stap 5: agent Fien gebouwd en geladen op 23-11, elke maandag 8:00 | Stap 5 afvinken na een paar maandagruns (eerste op 30-11), daarna stap 6 (afronden) |
-| [[npm-develop-versies-opruimen-plan]] | Stap 1 t/m 8 klaar: gebruiker `repo-cleanup`, `scripts/nexus_opruimen.py`, 169 develop-versies weg; `latest` verschuiven geaccepteerd; sinds 23-11 taak `npm` van Fien (elke dag 8:05) | Stap 9 (afronden) na een week dagelijkse runs van Fien zonder aandachtspunten; hoofdtaak PKI-1145 (infra-subtaken klaar) |
 
 ## Afgerond
 
@@ -37,6 +36,7 @@ Bijgewerkt op 01-12-2026.
 | Analyse AI-Brein Bootcamp, context- en grenzenlaag van de vault | 15-11-2026 | [[vault-leren-van-bootcamp]] |
 | Hostingfactuur FLOW via Acumulus-API, skill `/hostingfactuur-flow` (PDF nog met de hand bijvoegen) | 17-11-2026, eerste factuur 20260084 | [[hosting-transip]], [[acumulus]] |
 | Ward: elke ochtend de hosts van Pompkracht controleren (eerst AVX-512 VBMI voor Java4Shell), melden bij een verandering, op het agents-dashboard | 18-11-2026 (PKI-1133) | [[ward-bewaking]] |
+| Oude npm-develop-versies in Nexus opruimen: servicegebruiker `repo-cleanup`, `scripts/nexus_opruimen.py`, dagelijkse taak `npm` van Fien; verschuiven van `latest` geaccepteerd (PKI-1145) | 1-12-2026, na een week dagelijkse runs zonder aandachtspunten | [[npm-develop-versies-opruimen]] |
 
 Werkwijze om een terugkerende taak uit een project om te zetten in een skill:
 [[vault-skill-maken-vanuit-project]].

@@ -17,8 +17,8 @@ dan draait de andere toch.
   `scripts/logmytime_taken_archiveren.py`. Plan en beslissingen: [[logmytime-taken-archiveren-plan]].
 - **`npm`:** verwijdert de oude develop-versies van onze npm-packages uit `npm-repo` op
   sonatype.pompkracht.nl (per package blijven de releases, de 3 nieuwste develop-versies en de
-  versies met een dist-tag), met `scripts/nexus_opruimen.py`, hooguit 50 per run (`--max-npm`). Plan
-  en beslissingen: [[npm-develop-versies-opruimen-plan]].
+  versies met een dist-tag), met `scripts/nexus_opruimen.py`, hooguit 50 per run (`--max-npm`). Documentatie
+  en beslissingen: [[npm-develop-versies-opruimen]], [[npm-develop-versies-opruimen-beslissingen]].
 
 - Run-notities: `gebieden/werk/logmytime-archiveren/runs/` (de map heet nog naar de eerste taak):
   `fien-<jaar>-w<week>.md` per week (onderwerp `taken`, wat gearchiveerd is, wat wacht en wat nog

@@ -4,7 +4,7 @@
 - `taken`: archiveert de LogMyTime-taken waarvan het issue af is, met logmytime_taken_archiveren.py
   (hooguit --max taken, standaard 100). Plan: gebieden/vault/logmytime-taken-archiveren-plan.md.
 - `npm`: verwijdert de oude develop-versies van onze npm-packages uit Nexus, met nexus_opruimen.py
-  (hooguit --max-npm versies, standaard 50). Plan: gebieden/vault/npm-develop-versies-opruimen-plan.md.
+  (hooguit --max-npm versies, standaard 50). Zie gebieden/werk/npm-develop-versies-opruimen/.
 
     fien_runner.py [--dry-run] [--alleen taken|npm] [--max N] [--max-npm N]
 
@@ -159,7 +159,7 @@ def npm_verslag(moment, pakketten, te_verwijderen, overgeslagen, gedaan, maximum
     delen = ['# Fien: npm-versies %s' % moment.date().isoformat(), '',
              'Run van %s. Per package blijven alle releases, de %d nieuwste develop-versies en de versies '
              'met een dist-tag staan; de andere develop-versies gaan weg uit npm-repo op '
-             'sonatype.pompkracht.nl. Plan en regel: [[npm-develop-versies-opruimen-plan]].' % (
+             'sonatype.pompkracht.nl. Regel en uitleg: [[npm-develop-versies-opruimen]].' % (
                  moment.isoformat(), nexus_opruimen.BEWAREN)]
     if fout:
         delen += ['', '**Mislukt:** %s' % fout]
