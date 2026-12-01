@@ -48,6 +48,10 @@
       "Bash(/usr/bin/python3 -I ~/vault/scripts/productie_overzicht.py*)",
       "Bash(/usr/bin/python3 -I scripts/productie_releases.py*)",
       "Bash(/usr/bin/python3 -I ~/vault/scripts/productie_releases.py*)",
+      "Bash(/usr/bin/python3 -I scripts/productie_infra_pr.py*)",
+      "Bash(/usr/bin/python3 -I ~/vault/scripts/productie_infra_pr.py*)",
+      "Bash(/usr/bin/python3 -I scripts/productie_youtrack.py*)",
+      "Bash(/usr/bin/python3 -I ~/vault/scripts/productie_youtrack.py*)",
       "WebFetch",
       "WebSearch"
     ],

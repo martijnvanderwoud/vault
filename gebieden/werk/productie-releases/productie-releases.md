@@ -12,8 +12,8 @@ release) en terug naar `develop`, met daarbij de versie voor de volgende ontwikk
 alle productietags en de productieconfiguratie samen in één PR naar `develop`. Na de uitrol worden de
 hoofdissues afgerond in YouTrack.
 
-**Status:** in opbouw. Stap 1 is gescript; de rest gaat eerst met de hand, per repo. Daarna komt er
-een skill, naar het voorbeeld van `staging-release-candidates`.
+**Status:** gescript en gebruikt op 01-12. De skill is `productie-release` (`.claude/skills/productie-release/`);
+de volgende uitrol is de eerste die er helemaal mee loopt.
 
 ## Het proces
 
@@ -65,7 +65,8 @@ flowchart TD
 
 | Wat | Waar |
 | --- | --- |
-| Scripts | `scripts/productie_overzicht.py` (stap 1); de rest volgt |
+| Scripts | `scripts/productie_overzicht.py` (stap 1), `productie_releases.py` (stap 2), `productie_infra_pr.py` (stap 3), `productie_youtrack.py` (opruiming, droog tenzij `--uitvoeren`) |
+| Clones en state | `~/productie-runs/` (`state.json`, `infra.json`) |
 | Repo's en productiebestanden | `data/staging-repos.json`, per repo `productie` |
 | Uitrolnotities | `uitrollen/<datum>.md` in deze map, bijvoorbeeld [[uitrollen/2026-12-01\|2026-12-01]] |
 | Productietags in infra | `helm/vars/prd/prd-1/<map>/values.yaml`; bij `profile-presentation-ui` en `rostering-*` in de chart: `helm/charts/<repo>/values.yaml` en `Chart.yaml` |

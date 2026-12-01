@@ -103,4 +103,30 @@ Hoe [[productie-releases]] tot stand kwam. De beslissingen die eruit volgden, st
   "de ene kant bevat de andere" (zo ging `roep`). Getest op alle drie. Daarna stonden alle elf klaar.
 - Allow-regels voor `productie_overzicht.py` en `productie_releases.py` in `.claude/settings.json`: Claude
   mag die niet zelf toevoegen; zet Martijn er zelf in.
+- Eerste echte `--push` (na de allow-regels en een herstart van de sessie): alle elf repo's in één run
+  klaar, zonder fouten. 22 PR's aangemaakt en gemerged, `release.yml` overal groen, de tags `X.Y.Z` op de
+  tip van `master`, en GitHub ruimde de branches overal op. Met `more` en `roep` staan alle 13 releases.
 
+## 2026-12-01, stap 3: `productie_infra_pr.py`
+
+- Gemaakt naar het model van `staging_infra_pr.py`; de rebase (`rebasen`) en de diff-controle komen daar
+  ongewijzigd uit. Verschillen: de tag is de release-tag `X.Y.Z` op de tip van `master` (niet de RC),
+  per repo meerdere regels (`productie` en `productie_regels`), de hoofdissues uit YouTrack (tag
+  `release candidate`), branch `feature/production-release-<datum>`, state in `~/productie-runs/infra.json`.
+- Droge run: PI-207, PKI-1106 en PKI-906 zonder conflict gerebased, 13 productietags in één commit (20
+  bestanden), PKP-940 niet mee. Daarna echt: https://github.com/Flow-Cloud-Systems/infra/pull/1029.
+
+
+## 2026-12-01, uitrol en stap 5: `productie_youtrack.py`
+
+- #1029 per ongeluk gesquash-merged; Martijn heeft `develop` teruggezet (force push) en dezelfde inhoud als
+  #1030 opnieuw gemerged, nu met een merge commit. Daarna `develop → staging → master` (#1031, #1032).
+- Na de uitrol een opruiming door Martijn: PKIAM-847, de flag weg na de autorisatie in productie
+  (`feature/PI-207-post-release`, #1033 → #1034 → #1035). PKI-1089 en PKP-781 (feature flags in productie) af.
+- `scripts/productie_youtrack.py` gemaakt: droge run standaard, `--uitvoeren` voert uit en leest daarna terug.
+  Droge run: 38 hoofdissues (2 Released, 36 Done), 242 subtaken van het bord, geen enkele blijft staan.
+- Uitgevoerd met `--uitvoeren`: alle 38 zonder fout, de controle achteraf vond niets meer op het bord, geen
+  tag en overal de juiste state. Het `remove Board …`-command werkt dus zoals verwacht.
+- Skill `productie-release` gemaakt naar het model van `staging-release-candidates`: stoppunten na het
+  overzicht, bij afwijkingen na het klaarzetten, na de infra-PR (uitrol en subtaken na de uitrol) en na
+  de droge run van de opruiming. Hervatten via `state.json`, `infra.json` en de sectie YouTrack.
