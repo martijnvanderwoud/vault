@@ -1,0 +1,96 @@
+{
+  "contactid": 2318938,
+  "template": 2982,
+  "costcenter": 9421,
+  "description": "Werkzaamheden voor Arbeidskracht - november 2026",
+  "conceptid": 1349287,
+  "factuurnummer": "20260089",
+  "entryid": "63700260",
+  "bron": "2026-12-02-tijdverantwoording-november.pdf",
+  "regels": [
+    {
+      "product": "Roep",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "5.05"
+    },
+    {
+      "product": "Iam",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "1.90"
+    },
+    {
+      "product": "Portal",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "53.40"
+    },
+    {
+      "product": "Infra",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "31.90"
+    },
+    {
+      "product": "Cata",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "5.25"
+    },
+    {
+      "product": "Ats",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "0.55"
+    },
+    {
+      "product": "React Components",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "3.85"
+    },
+    {
+      "product": "More",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "0.60"
+    },
+    {
+      "product": "ROEP as a service",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "6.15"
+    },
+    {
+      "product": "Insights",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "3.30"
+    },
+    {
+      "product": "Diis",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "0.40"
+    },
+    {
+      "product": "Profile Presentation UI",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "0.45"
+    },
+    {
+      "product": "Notifications",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "1.95"
+    },
+    {
+      "product": "Maven Dependencies",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "0.40"
+    }
+  ]
+}

@@ -128,10 +128,17 @@ Maak met `create_draft` (claude.ai Gmail, zakelijk account) een concept:
   The Crimson Cricket Internet Services
   ```
 
-**De PDF kan nog niet mee.** De koppeling vraagt de bijlage als base64 in de aanroep, en dat is
-te groot. Zeg me dat ik `Factuur_<nummer>.pdf` zelf moet bijvoegen, en geef het volledige pad en
-de link naar het concept. Dit verandert als het script uit [[gmail-zakelijk-concepten-plan]]
-klaar is.
+De PDF gaat mee als bijlage via een bestandsreferentie naar een kopie in je scratchpad (een pad
+in `~/Mijn Drive` wordt geweigerd), zie [[gmail-concept-met-bijlage]]:
+
+```bash
+cp ~/"Mijn Drive/crimsoncricket-documents/verkoop/<JJJJ>/Factuur_<nummer>.pdf" <scratchpad>/bijlagen/
+shasum -a 256 <scratchpad>/bijlagen/Factuur_<nummer>.pdf
+```
+
+Bijlage in `create_draft`: `content` `sha256:<hash>:<volledig pad in de scratchpad>`, `filename`
+`Factuur_<nummer>.pdf`, `mimeType` `application/pdf`. Lukt de bijlage niet, maak het concept dan
+zonder en zeg me dat ik de PDF zelf moet bijvoegen, met het volledige pad.
 
 ## Hervatten
 
@@ -146,4 +153,4 @@ Bestaat het databestand al:
 ## Antwoord
 
 Kort, in het Nederlands: het factuurnummer, het totaal incl. btw uit de uitvoer, het pad van de
-PDF, de link naar het concept in Gmail en de herinnering om de PDF bij te voegen.
+PDF, de link naar het concept in Gmail en de vraag om na te kijken dat de bijlage eraan hangt.

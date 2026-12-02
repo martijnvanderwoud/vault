@@ -11,5 +11,6 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[data/hardlopen/index|hardlopen]]
 - [[data/relaties/index|relaties]]
 - [[data/uitgaven/index|uitgaven]]
+- [[data/urenfactuur/index|urenfactuur]]
 - [[data/ward/index|ward]]
 - [[data/weekplanning/index|weekplanning]]

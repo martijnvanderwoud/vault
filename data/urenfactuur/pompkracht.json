@@ -1,0 +1,20 @@
+{
+  "logmytime_klant": "Pompkracht",
+  "tarief_klant": "Pompkracht",
+  "regels": "per_project",
+  "acumulus": {
+    "contactid": 2318938,
+    "template": 2982,
+    "costcenter": 9421
+  },
+  "omschrijving": "Werkzaamheden voor Arbeidskracht - {maand} {jaar}",
+  "overzicht": {
+    "map": "correspondentie/pompkracht",
+    "naam": "{vandaag}-tijdverantwoording-{maand}.pdf"
+  },
+  "mail": {
+    "aan": "hendrik.witteveen@pompkracht.nl",
+    "onderwerp": "Factuur {factuurnummer} en tijdverantwoording - {maand} {jaar}",
+    "tekst": "Beste Hendrik,\n\nBijgevoegd stuur ik je de factuur en tijdverantwoording, in verband met mijn werkzaamheden voor Arbeidskracht in de maand {maand} {jaar}.\n\nMet vriendelijke groet,\nMartijn van der Woud\nThe Crimson Cricket Internet Services"
+  }
+}
