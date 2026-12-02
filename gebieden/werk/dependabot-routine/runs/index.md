@@ -76,6 +76,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w49-iam]] — Debbie-run iam, gestart 2026-12-01 01:18: done (PKIAM-849)
 - [[2026-w49-insights]] — Debbie-run insights, gestart 2026-12-01 23:00: done (PI-209)
 - [[2026-w49-notifications]] — Debbie-run notifications, gestart 2026-11-30 19:28: done (PN-69)
+- [[2026-w49-portal]] — Debbie-run portal, gestart 2026-12-02 14:56: done (PKP-985)
 - [[2026-w49-profile-presentation-design]] — Debbie-run profile-presentation-design, gestart 2026-12-01 16:24: done (PRC-68)
 - [[2026-w49-react-notifications]] — Debbie-run react-notifications, gestart 2026-11-30 07:15: done (PRC-67)
 - [[2026-w49-roep]] — Debbie-run roep, gestart 2026-11-30 19:38: done (ROEP-1093)
