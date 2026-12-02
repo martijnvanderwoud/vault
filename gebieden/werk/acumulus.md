@@ -143,6 +143,8 @@ Aanvullen bij nieuwe leveranciers (`--administratie white-sun` met `klanten`, `k
 | Kostensoort Software As A Service (Google Workspace) | costheading 42 |
 | Kostensoort Betaaldiensten (Mollie) | costheading 43 |
 | Rekening Mollie | accountnumber 227282 |
+| Rekening Creditcard | accountnumber 227929 |
+| Leverancier Anthropic Ireland, Limited (actief) | contactid 11150342 |
 | Sjabloon White Sun Qigong | 133249 |
 
 Gebruikt door de skills `hostingfactuur-flow` (zie [[hosting-transip]]), `inkoopfactuur`, `doorbelasting` en `betalingen-white-sun`.

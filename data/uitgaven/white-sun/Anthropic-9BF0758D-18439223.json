@@ -1,0 +1,16 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11150342,
+  "issuedate": "2026-12-02",
+  "description": "Claude Pro",
+  "amountinclvat": "18.00",
+  "vatrate": 0,
+  "vattype": 3,
+  "vatnumber": "IE4276970QH",
+  "costheading": 42,
+  "costcenter": 10213,
+  "accountnumber": 227929,
+  "paymentstatus": 1,
+  "bron": "Anthropic-9BF0758D-18439223.pdf",
+  "entryid": 63699228
+}

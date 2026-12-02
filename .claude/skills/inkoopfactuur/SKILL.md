@@ -59,8 +59,8 @@ btw, btw-tarief, periode en hoe er betaald wordt (incasso, creditcard, overmaken
 
 Leg het voor en stop als: er meer dan één btw-tarief op staat, de btw verlegd is binnen
 Nederland, of het geen factuur is (een offerte, herinnering of creditnota). Een levering van
-buiten de EU zonder btw (zoals Anthropic) boek je wel, met `vattype` 4, en btw verlegd binnen de
-EU (intracommunautair, zoals Google Workspace) ook, met `vattype` 3, zie stap 4.
+buiten de EU zonder btw (zoals Anthropic in mijn administratie, de Amerikaanse unit) boek je wel, met `vattype` 4, en btw verlegd binnen de
+EU (intracommunautair, zoals Google Workspace of Anthropic Ireland) ook, met `vattype` 3, zie stap 4.
 
 Archiveer naar `<archief>/<jaar>/<Leverancier>-<factuurnummer>.pdf`. Gebruik voor `<Leverancier>`
 de spelling die al in de map staat (`ls` op die map, bijv. `TransIP`,
@@ -120,7 +120,8 @@ boeking, en bedrag, tarief en datum van deze factuur:
 - `issuedate` is de factuurdatum, ook als die in de toekomst ligt.
 - `amountinclvat` als string met een punt.
 - `accountnumber` is de `accountid` van de rekening, niet het rekeningnummer.
-- Levering van buiten de EU (geen btw op de factuur, zoals Anthropic): `"vatrate": 0` en
+- Levering van buiten de EU (geen btw op de factuur, zoals Anthropic in mijn administratie, de Amerikaanse unit;
+  Anthropic Ireland bij White Sun is btw verlegd binnen de EU): `"vatrate": 0` en
   `"vattype": 4`. Acumulus zet dan zelf " - Levering van buiten EU" achter de omschrijving;
   laat dat dus weg uit `description` (bij Anthropic: `"Claude Pro"`). De btw komt apart in de
   aangifte. Controleer na het boeken dat `foreignnoneu` 1 is, zoals bij de vorige boeking.
