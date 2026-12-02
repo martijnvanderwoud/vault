@@ -20,6 +20,13 @@ Gebruik:
                                    excl. en incl. btw, omschrijving)
   acumulus.py relatie <naam>       een particuliere klant (debiteur) aanmaken, met de naam als
                                    contactpersoon en zonder aanhef; weigert als de naam al bestaat
+  acumulus.py leverancier <json> [--test]
+                                   een zakelijke leverancier (crediteur) aanmaken uit een bestand
+                                   in data/relaties/ (naam, adres, landcode en land, optioneel
+                                   e-mail en btw-nummer) en het contactid in dat bestand zetten;
+                                   vergelijkt daarna de relatie in Acumulus met het bestand;
+                                   --test toont alleen wat er verstuurd wordt (contact_manage
+                                   negeert de testmode)
   acumulus.py email <contactid> <adres> [--test]
                                    een e-mailadres zetten bij een bestaande relatie zonder adres;
                                    stuurt de hele relatie terug (contact_manage wist weggelaten
@@ -196,6 +203,60 @@ def relatie(naam):
     if c.get('contactproc') != 'added' or c.get('contactperson') != naam:
         raise SystemExit('Acumulus gaf %s terug; kijk in Acumulus of de relatie goed is aangemaakt.' % c)
     print('Relatie %s aangemaakt, contactid %s' % (naam, c.get('contactid')))
+
+
+# Velden die een databestand voor leverancier mag hebben, naast administratie en contactid.
+LEVERANCIER_VERPLICHT = ('contactname1', 'contactaddress1', 'contactpostalcode', 'contactcity',
+                         'contactcountrycode', 'contactcountry')
+LEVERANCIER_OPTIONEEL = ('contactaddress2', 'contactemail', 'contactvatnumber')
+
+
+def leverancier(bestand, testmode):
+    """Maakt een zakelijke leverancier (crediteur) aan uit een databestand en zet het contactid erin.
+
+    Zoals de bestaande buitenlandse leveranciers (Long White Cloud Qigong, OpenAI): contacttype 2
+    (crediteur), contactvattypeid 2 (zakelijk). contact_manage negeert testmode, dus --test stuurt
+    niets. Volgens de API-documentatie zet Acumulus een onbekende landcode stil op NL; daarom wordt
+    de relatie na het aanmaken opgehaald en vergeleken met het bestand.
+    """
+    d = databestand(bestand)
+    if d.get('contactid'):
+        raise SystemExit('%s is al aangemaakt als relatie %s.' % (bestand, d['contactid']))
+    onbekend = set(d) - {'administratie'} - set(LEVERANCIER_VERPLICHT) - set(LEVERANCIER_OPTIONEEL)
+    if onbekend:
+        raise SystemExit('Onbekende velden in %s: %s' % (bestand, ', '.join(sorted(onbekend))))
+    ontbreekt = [k for k in LEVERANCIER_VERPLICHT if not d.get(k)]
+    if ontbreekt:
+        raise SystemExit('Verplichte velden ontbreken in %s: %s' % (bestand, ', '.join(ontbreekt)))
+    naam = d['contactname1']
+    bestaand = [c for c in lijst(call('contacts/contacts_list.php', {'filter': naam, 'rowcount': 50}),
+                                 'contacts', 'contact') if str(c.get('contactname')).lower() == naam.lower()]
+    if bestaand:
+        raise SystemExit('Er is al een relatie %s: contactid %s.' % (naam, ', '.join(c['contactid'] for c in bestaand)))
+    contact = {k: d[k] for k in LEVERANCIER_VERPLICHT + LEVERANCIER_OPTIONEEL if d.get(k)}
+    contact.update({'contacttype': 2, 'contactvattypeid': 2})
+    if testmode:
+        for k, v in contact.items():
+            print('%s\t%s' % (k, v))
+        print('Test: er is niets naar Acumulus gestuurd.')
+        return
+    c = call('contacts/contact_manage.php', {'contact': contact}).get('contact') or {}
+    if c.get('contactproc') != 'added' or not c.get('contactid'):
+        raise SystemExit('Acumulus gaf %s terug; kijk in Acumulus of de relatie goed is aangemaakt.' % c)
+    contactid = c['contactid']
+    # Eerst het contactid vastleggen, zodat een tweede poging niet nog een relatie aanmaakt.
+    d['contactid'] = int(contactid)
+    with open(bestand, 'w') as uit:
+        json.dump(d, uit, indent=2, ensure_ascii=False)
+        uit.write('\n')
+    na = relatie_ophalen(contactid)
+    anders = [(k, str(v), na.get(k, '')) for k, v in contact.items() if str(v) != na.get(k, '')]
+    if anders:
+        for k, verwacht, echt in anders:
+            print('AFWIJKING %s: verwacht %r, in Acumulus %r' % (k, verwacht, echt), file=sys.stderr)
+        raise SystemExit('Relatie %s (%s) is aangemaakt, maar met afwijkingen (zie hierboven): herstel ze in '
+                         'Acumulus.' % (contactid, naam))
+    print('Leverancier %s aangemaakt, contactid %s; contactid staat in %s' % (naam, contactid, bestand))
 
 
 # Velden uit contact_get die Acumulus zelf afleidt; die sturen we niet terug naar contact_manage.
@@ -412,6 +473,8 @@ if __name__ == '__main__':
         producten()
     elif args[:1] == ['relatie'] and len(args) == 2:
         relatie(args[1])
+    elif args[:1] == ['leverancier'] and len(args) in (2, 3) and args[2:] in ([], ['--test']):
+        leverancier(args[1], args[2:] == ['--test'])
     elif args[:1] == ['email'] and len(args) in (3, 4) and args[3:] in ([], ['--test']):
         email(args[1], args[2], args[3:] == ['--test'])
     elif args[:1] == ['factuur'] and len(args) in (2, 3) and args[2:] in ([], ['--test']):

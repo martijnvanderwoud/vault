@@ -18,6 +18,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 
 - [[acumulus]] — Acumulus (SIEL), het boekhoud- en factuurprogramma van mij en van White Sun Qigong (Franca) - de API, de API-gebruikers en het script waarmee Claude verkoopfacturen als concept aanmaakt, de PDF ophaalt en uitgaven boekt
 - [[betalingen-white-sun]] — Betalingen op de Knab-rekening van White Sun Qigong (Franca) verwerken in Acumulus - werkwijze in het kort, beslissingen per soort transactie en het logboek per sessie; de stappen staan in de skill betalingen-white-sun
+- [[creditcard-white-sun]] — Creditcardbetalingen van White Sun Qigong (Franca) - inkoopfacturen in buitenlandse valuta die gearchiveerd zijn maar pas geboekt worden als het eurobedrag van het creditcardafschrift bekend is
 - [[facturen-archief]] — Waar mijn inkoop- en verkoopfacturen staan en hoe ik ze lees
 - [[git-flow-branchregels-pompkracht]] — De organisatiebrede git-flow-regels van Flow-Cloud-Systems - welke branchnamen een PR naar develop, master, release en hotfix mogen hebben, waar de check vandaan komt en voor welke repo's hij geldt
 - [[hosting-transip]] — Welke TransIP-producten ik gebruik, aan welke klant ik ze doorbelast en waar de facturen staan

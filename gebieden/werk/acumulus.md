@@ -46,6 +46,15 @@ Valkuilen:
   " - Levering uit EU door <btw-nummer>" achter de omschrijving (zo staan de Google
   Workspace-boekingen van White Sun). `uitgave <json> --test` controleert in testmode. Getest op 01-12-2026 (boekstuk 63691653): Martijn zag hem in
   het btw-overzicht van Acumulus onder rubriek 4a.
+- Gemengde kosten (kostensoorten als Cursussen/seminars/studiereizen en representatie): in de
+  webinterface heet het vinkje "Gemengde kosten automatisch corrigeren". In `expense_add` is dat
+  `disablelimiteddeduction`, en dat staat **standaard aan** (0 = beperkte aftrek actief). Acumulus
+  boekt dan 20% van het bedrag als privé-onttrekking: Long White Cloud Qigong (boekstuk 62421879)
+  staat op €172,06 incl. en €137,65 excl., met €34,41 privé. Dat is iets anders dan
+  `privatepercentage` (veld "Percentage privé", standaard 0). Het script stuurt geen van beide
+  mee, dus de standaard geldt. Volgens de API-documentatie mag `disablelimiteddeduction` 1 alleen
+  bij 100% zakelijke kosten. Nog niet via de API gezien (bron: API-documentatie, 02-12-2026):
+  controleer na de eerste boeking met `ontvangen` dat excl. 80% van incl. is.
 - `contacts/contact_invoices_incoming.php` (ontvangen facturen per relatie) verwisselt
   `costcenterid` en `costheadingid`. De juiste waarden staan in `entry_info`.
 - Inactieve relaties komen gewoon mee in `contacts_list` (`contactstatus` 0). Neem de actieve.
@@ -56,6 +65,9 @@ Valkuilen:
   terug. Ook een update in testmode wordt echt uitgevoerd (29-11-2026, het e-mailadres van Vera
   Maas; het antwoord was `updated`, niet `testmode`). Een niet ingesteld standaard factuurtype
   (`contactvattype` 0) zet Acumulus bij een update op 1 (gewone factuur).
+  Een leverancier is `contacttype` 2 (crediteur; 1 is debiteur, 3 relatie en de standaard),
+  `contactvattypeid` 2 is zakelijk. `contactcountrycode` is volgens de documentatie "alleen voor
+  de EU" en wordt bij een onbekende code stil NL; US werkte op 02-12-2026 wel (Holden QiGong).
 - Een nieuwe klant via `invoice_add` zonder `contactid` en zonder e-mail geeft HTTP 400
   "Ongeldige relatie". Maak de relatie eerst aan met `contact_manage`.
 - Een factuurregel kan niet naar een standaard product (`picklist_products`) verwijzen; neem
@@ -100,6 +112,12 @@ administratie. `pdf` kan alleen voor The Crimson Cricket.
   [[betalingen-white-sun]]). `email <contactid> <adres> [--test]`: een e-mailadres zetten bij een
   relatie die er nog geen heeft. Haalt de relatie op, stuurt alles terug met alleen het adres erbij
   en vergelijkt daarna de rest; `--test` stuurt niets (zie de valkuil bij `contact_manage`).
+- `leverancier <json> [--test]`: maakt een zakelijke leverancier (crediteur) aan uit
+  `data/relaties/[white-sun/]<Leverancier>.json`, met `contactname1`, `contactaddress1`,
+  `contactpostalcode`, `contactcity`, `contactcountrycode`, `contactcountry` en optioneel
+  `contactaddress2`, `contactemail` en `contactvatnumber`. Weigert als de naam al bestaat, zet het
+  `contactid` in het bestand en vergelijkt daarna de relatie in Acumulus met het bestand.
+  `--test` stuurt niets.
 - `factuur <json> [--test]`: maakt een conceptfactuur uit een bestand in `data/facturen/`, met
   betaalstatus niet betaald (tenzij het bestand `"paymentstatus": 2` heeft; bij een concept
   bewaart Acumulus die niet, zie de valkuilen), en
@@ -145,6 +163,9 @@ Aanvullen bij nieuwe leveranciers (`--administratie white-sun` met `klanten`, `k
 | Rekening Mollie | accountnumber 227282 |
 | Rekening Creditcard | accountnumber 227929 |
 | Leverancier Anthropic Ireland, Limited (actief) | contactid 11150342 |
+| Kostensoort Cursussen/seminars/studiereizen (gemengde kosten) | costheading 15 |
+| Leverancier Long White Cloud Qigong (Nieuw-Zeeland) | contactid 9619050 |
+| Leverancier Holden QiGong (VS) | contactid 11184366 |
 | Sjabloon White Sun Qigong | 133249 |
 
 Gebruikt door de skills `hostingfactuur-flow` (zie [[hosting-transip]]), `inkoopfactuur`, `doorbelasting` en `betalingen-white-sun`.

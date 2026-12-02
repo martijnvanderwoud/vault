@@ -83,6 +83,14 @@ een factuur uit mijn verkoopmap blijft daar natuurlijk ook staan.
 ```
 
 Neem de relatie die als `actief` staat; er kunnen inactieve relaties met dezelfde naam zijn.
+Bestaat de leverancier nog niet, stel dan een databestand
+`data/relaties/[white-sun/]<Leverancier>.json` voor met naam, adres, landcode en land zoals op
+de factuur (velden: zie `leverancier` in [[acumulus]]), en maak hem na mijn akkoord aan:
+
+```bash
+/usr/bin/python3 -I ~/vault/scripts/acumulus.py [--administratie white-sun] leverancier <databestand>
+```
+
 Dan:
 
 ```bash
@@ -149,6 +157,11 @@ in de tabel `Vaste id's White Sun Qigong` daar. Wacht op mijn akkoord.
 
 Het script zet het `entryid` zelf in het databestand. Controleer met `ontvangen <contactid>` dat
 de nieuwe boeking naast de vorige staat met dezelfde velden.
+
+Bij een kostensoort met gemengde kosten (Cursussen/seminars/studiereizen, representatie) zet
+Acumulus zelf 20% op privé (zie [[acumulus]]): de excl.-kolom van `ontvangen` hoort dan 80% van
+het bedrag incl. te zijn, net als bij de vorige boeking. De split die het script na het boeken
+toont, houdt daar geen rekening mee. Is excl. gelijk aan incl., meld het dan.
 
 ## Opnieuw boeken
 
