@@ -26,7 +26,7 @@ keer zo gedaan op 02-12-2026: Pompkracht, november 2026, factuur 20260089.
 
 Per klant spreek ik per kalenderjaar een uurtarief af en indexeer het jaarlijks met de inflatie.
 Het geldt voor het jaar waarin de uren **gewerkt** zijn, niet het jaar van de factuur. Bedragen
-ex btw, in `data/uurtarieven.csv` (Pompkracht: 2026 € 91,69, 2027 € 95,83).
+ex btw, in `data/uurtarieven.csv` (Pompkracht: 2026 € 91,69, 2027 € 95,08; Construct: 2026 € 99,92, 2027 € 103,62).
 
 ## Klantbestand
 
@@ -49,6 +49,17 @@ bestandsnaam van de bijlage).
 Klant in Acumulus is Arbeidskracht Personeelsdiensten B.V. (Hendrik Witteveen), kostenplaats Web
 Development (9421). Urenoverzicht in `correspondentie/pompkracht/` als
 `<datum>-tijdverantwoording-<maand>.pdf`, met de datum van het archiveren.
+
+### Construct
+
+Klant in Acumulus is Construct Bedrijfspsychologie (Jeroen Meliëzer, contact 154430), kostenplaats
+Web Development (9421), net als de vorige urenfactuur 20230005 van 01-02-2023. Mail naar
+info@cbpsy.com (zie [[hostingklanten]]). Urenoverzicht in `correspondentie/Construct-Bedrijfspsychologie/`.
+
+Het tarief volgt dezelfde jaarlijkse correcties als Pompkracht. Gemaild aan Construct: 2023
+€ 93,94, 2024 € 93,55, 2025 € 96,92. Voor 2026 (€ 99,92, +3,1%) en 2027 (€ 103,62, +3,7%) stuur
+ik Construct geen tariefmail: Jeroen huurt me weinig in en doet daar niet moeilijk over
+(besloten 03-12-2026).
 
 ## Script
 

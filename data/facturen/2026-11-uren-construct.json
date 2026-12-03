@@ -1,0 +1,18 @@
+{
+  "contactid": 154430,
+  "template": 2982,
+  "costcenter": 9421,
+  "description": "Werkzaamheden voor Construct - november 2026",
+  "bron": "2026-12-03-tijdverantwoording-november.pdf",
+  "regels": [
+    {
+      "product": "Beroepenzoeker",
+      "unitprice": "99.92",
+      "vatrate": 21,
+      "quantity": "0.55"
+    }
+  ],
+  "conceptid": 1349801,
+  "factuurnummer": "20260090",
+  "entryid": "63707679"
+}

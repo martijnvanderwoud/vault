@@ -1,0 +1,20 @@
+{
+  "logmytime_klant": "Construct",
+  "tarief_klant": "Construct",
+  "regels": "per_project",
+  "acumulus": {
+    "contactid": 154430,
+    "template": 2982,
+    "costcenter": 9421
+  },
+  "omschrijving": "Werkzaamheden voor Construct - {maand} {jaar}",
+  "overzicht": {
+    "map": "correspondentie/Construct-Bedrijfspsychologie",
+    "naam": "{vandaag}-tijdverantwoording-{maand}.pdf"
+  },
+  "mail": {
+    "aan": "info@cbpsy.com",
+    "onderwerp": "Factuur {factuurnummer} en tijdverantwoording - {maand} {jaar}",
+    "tekst": "Beste Jeroen,\n\nBijgevoegd stuur ik je de factuur en tijdverantwoording, in verband met mijn werkzaamheden voor Construct in de maand {maand} {jaar}.\n\nMet vriendelijke groet,\nMartijn van der Woud\nThe Crimson Cricket Internet Services"
+  }
+}
