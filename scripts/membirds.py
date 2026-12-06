@@ -6,10 +6,16 @@ op lidnummer en het Acumulus-product op productnaam (data/membirds-white-sun.jso
 de bedragen tegen de export. Er wordt niets in Acumulus aangeroepen: het aanmaken doet
 acumulus.py --administratie white-sun factuur <bestand>.
 
-Een bestelling met korting, terugboeking, btw verlegd, bedrijfsnaam, een andere status dan
-completed of pending (pending is meestal een lopende incasso; mislukt en dergelijke niet), een
-onbekend lid of een onbekend product wordt niet klaargezet: die leg je voor.
+Een bestelling met korting, terugboeking, btw verlegd, een andere status dan completed of
+pending (pending is meestal een lopende incasso; mislukt en dergelijke niet), een onbekend lid of
+een onbekend product wordt niet klaargezet: die leg je voor. Een bestelling met bedrijfsnaam wordt
+klaargezet als de koppeling van het lid dezelfde "bedrijf" heeft (de zakelijke relatie, aan te
+maken met acumulus.py relatie --bedrijf); een lid zonder "bedrijf" in de koppeling moet ook in de
+export zonder bedrijfsnaam bestellen.
 De factuurdatum is altijd vandaag (factuurnummers blijven zo op volgorde).
+Een bestelling die al een factuurbestand met factuurnummer heeft in data/facturen/white-sun/ (op
+bestelnummer, ongeacht de datum) wordt overgeslagen en gemeld; een bestand zonder factuurnummer
+(nog niet aangemaakt of mislukt) laat het script stoppen.
 
 Een product in de koppeling kan een "aantal" hebben: het aantal Acumulus-producten per stuk in de
 export, als tekst met hoogstens twee decimalen (Acumulus rondt het aantal af op twee decimalen).
@@ -60,14 +66,21 @@ def beoordeel(nr, b, kaart):
             opm.append('%s is %s' % (veld, kop[veld]))
     if kop['BTW verlegd'] not in ('', '0'):
         opm.append('btw verlegd')
-    if kop['Bedrijfsnaam']:
-        opm.append('bedrijfsnaam %s' % kop['Bedrijfsnaam'])
     if kop['Land'] != 'NL':
         opm.append('land %s' % kop['Land'])
     lid = kaart['leden'].get(kop['Lid nummer'])
     if not lid:
-        opm.append('onbekend lid %s (%s %s, %s): zoek de relatie met acumulus.py klanten' %
-                   (kop['Lid nummer'], kop['Voornaam'], kop['Achternaam'], kop['Email']))
+        if kop['Bedrijfsnaam']:
+            opm.append('onbekend lid %s (%s %s, %s) met bedrijfsnaam %s: zoek de zakelijke relatie met acumulus.py '
+                       'klanten, of maak hem aan met acumulus.py relatie --bedrijf' %
+                       (kop['Lid nummer'], kop['Voornaam'], kop['Achternaam'], kop['Email'], kop['Bedrijfsnaam']))
+        else:
+            opm.append('onbekend lid %s (%s %s, %s): zoek de relatie met acumulus.py klanten' %
+                       (kop['Lid nummer'], kop['Voornaam'], kop['Achternaam'], kop['Email']))
+    elif kop['Bedrijfsnaam'] != lid.get('bedrijf', ''):
+        # De koppeling legt vast of het lid op een zakelijke relatie factureert; de export moet daarbij passen.
+        opm.append('bedrijfsnaam in export "%s", in de koppeling van lid %s "%s"' %
+                   (kop['Bedrijfsnaam'], kop['Lid nummer'], lid.get('bedrijf', '')))
     regels, totaal_incl = [], Decimal(0)
     for r in b['regels']:
         p = kaart['producten'].get(r['Product Naam'])
@@ -108,13 +121,36 @@ def bestandsnaam(nr, kop):
     return os.path.join(MAP, '%s-%s-%s.json' % (date.today().isoformat(), achternaam, nr[-3:]))
 
 
+def verwerkt():
+    """Bestelnummer -> (bestand, factuurnummer of None) voor elk factuurbestand in de map."""
+    gevonden = {}
+    for naam in sorted(os.listdir(MAP)):
+        if not naam.endswith('.json'):
+            continue
+        d = json.load(open(os.path.join(MAP, naam)))
+        nr = (d.get('bron') or {}).get('bestelnummer')
+        if not nr:
+            continue
+        if nr in gevonden:
+            raise SystemExit('Bestelling %s staat in twee bestanden: %s en %s' % (nr, gevonden[nr][0], naam))
+        gevonden[nr] = (naam, d.get('factuurnummer'))
+    return gevonden
+
+
 def main(csvbestand, schrijf):
     kaart = json.load(open(ZOEK))
+    al = verwerkt()
     bestellingen = lees(csvbestand)
     print('nr\tbestelnummer\tbesteld\tklant\tlid\trelatie\tproduct\taantal\texcl\tbtw\tincl\topmerking')
     te_schrijven = []
     for i, (nr, b) in enumerate(bestellingen.items(), 1):
         bestand, opm = beoordeel(nr, b, kaart)
+        if nr in al:
+            naam, factuurnummer = al[nr]
+            if not factuurnummer:
+                raise SystemExit('Bestelling %s heeft al een bestand zonder factuurnummer: %s. Maak die factuur eerst '
+                                 'aan of kijk wat er misging.' % (nr, naam))
+            bestand, opm = None, ['al gefactureerd: factuur %s (%s)' % (factuurnummer, naam)] + opm
         kop = b['kop']
         lid = kaart['leden'].get(kop['Lid nummer'])
         relatie = '%s (%s)' % (lid['relatie'], lid['contactid']) if lid else '?'
@@ -126,8 +162,9 @@ def main(csvbestand, schrijf):
         if bestand:
             te_schrijven.append((bestandsnaam(nr, kop), bestand))
     print()
-    print('%d bestellingen, %d klaar om te schrijven, %d voor te leggen' %
-          (len(bestellingen), len(te_schrijven), len(bestellingen) - len(te_schrijven)))
+    gedaan = sum(1 for nr in bestellingen if nr in al)
+    print('%d bestellingen, %d al gefactureerd, %d klaar om te schrijven, %d voor te leggen' %
+          (len(bestellingen), gedaan, len(te_schrijven), len(bestellingen) - gedaan - len(te_schrijven)))
     if not schrijf:
         return
     for pad, inhoud in te_schrijven:

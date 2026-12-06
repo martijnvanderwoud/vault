@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 10172663,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000157",
+  "issuedate": "2026-12-06",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000157",
+    "besteldatum": "2026-12-06",
+    "order_id": "4d351e2f-7873-4eed-ac15-19a6184e032b",
+    "lid": "26",
+    "klant": "Jet Kamphorst"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Jaartraject 90 min - per maand",
+      "unitprice": "44.6281",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260335",
+  "entryid": "63726297"
+}

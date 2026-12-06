@@ -72,11 +72,18 @@ Stand van zaken:
 2. `membirds.py <csv>` toont per bestelling relatie (op lidnummer), Acumulus-product en bedragen;
    met `--schrijf` komt er per bestelling een bestand in `data/facturen/white-sun/`. Koppelingen
    staan in `data/membirds-white-sun.json`. Bestellingen met korting, terugboeking, btw verlegd,
-   bedrijfsnaam, onbekend lid of onbekend product zet het script niet klaar, en ook niet bij een
-   andere status dan `completed` of `pending`. Pending krijgt gewoon een factuur: dat is meestal
+   onbekend lid of onbekend product zet het script niet klaar, en ook niet bij een andere status dan `completed` of `pending`. Pending krijgt gewoon een factuur: dat is meestal
    een incasso die nog loopt (besluit 2026-11-29). Bij mislukt en dergelijke: waarschuwen.
    Een termijn van een standaard product (bijv. "Rooted to Rise - winter edition (2/2)", in twee
    gelijke termijnen) is het standaard product met `"aantal": "0.5"` in de koppeling.
+   Een bestelling met bedrijfsnaam gaat naar een zakelijke relatie (besluit 2026-12-06): maak die
+   aan met `acumulus.py relatie "<voornaam achternaam>" --bedrijf "<bedrijfsnaam>" --email <adres>`
+   (btw-type zakelijk; `--btw-vrijgesteld` voor bijv. een huisarts), ook als dezelfde persoon al
+   een particuliere relatie heeft. De koppeling van het lid krijgt `"bedrijf": "<bedrijfsnaam>"`;
+   het script zet de bestelling alleen klaar als de bedrijfsnaam in de export daaraan gelijk is.
+   Een bestelling die al een factuurbestand met factuurnummer heeft (op bestelnummer, ongeacht de
+   datum) slaat het script over en meldt het; een bestand zonder factuurnummer laat het stoppen.
+   Een export die overlapt met een eerdere kan dus gewoon opnieuw door het script.
 3. Controle met `acumulus.py --administratie white-sun factuur <bestand> --test`, na akkoord
    zonder `--test`.
 - Factuurdatum: altijd vandaag, zodat factuurnummers in Acumulus op volgorde blijven.
@@ -96,3 +103,11 @@ Stand van zaken:
   producten 5-rittenkaart 90 min en Rooted to Rise (2/2). E-mailadres van Vera Maas in Acumulus
   gezet (nieuw commando `acumulus.py email`); Acumulus zette daarbij haar standaard factuurtype op
   gewone factuur. Termijn 1/2 van Sanne Heijneman zat niet in deze export.
+- 2026-12-06: bestellingen MB2026-00000155 t/m 160 (03 t/m 06-12-2026) verwerkt: facturen
+  20260334 (Fleur van der Starren, 42,30), 20260335 (Jet Kamphorst, 54,00), 20260336 (Michel
+  Gauthier, 54,00), 20260337 (Sylvia Peters, 54,00), 20260338 (Rike Tollenaar, 54,00) en 20260339
+  (Huisarts en Ouderenzorg, Brenda Ott, 67,00, EHBO Wiel). Nieuwe koppelingen: leden 7, 8, 18, 26,
+  31 en 51, product EHBO Wiel. Bestelling 156 had een bedrijfsnaam (tweede account van Brenda Ott):
+  nieuwe zakelijke relatie 11189186, btw-vrijgesteld (huisarts), naast haar particuliere relatie
+  10411520. Scripts uitgebreid: `relatie --bedrijf`, `btwtype`, bedrijfsnaam in de koppeling, en
+  `membirds.py` slaat al gefactureerde bestellingen over.

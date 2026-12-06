@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 9247824,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000158",
+  "issuedate": "2026-12-06",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000158",
+    "besteldatum": "2026-12-06",
+    "order_id": "7bd92715-84e7-4c38-8bd1-ac299e09996b",
+    "lid": "31",
+    "klant": "Michel Gauthier"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Jaartraject 90 min - per maand",
+      "unitprice": "44.6281",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260336",
+  "entryid": "63726298"
+}

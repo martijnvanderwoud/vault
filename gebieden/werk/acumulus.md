@@ -107,11 +107,17 @@ administratie. `pdf` kan alleen voor The Crimson Cricket.
   `rekeningen`: opzoeken van de vaste id's. Het veld `accountnumber` in een uitgave is de
   `accountid` uit `rekeningen`, niet het rekeningnummer.
 - `openstaand`: onbetaalde verkoop- en inkoopfacturen. `producten`: de actieve standaard
-  producten met prijs excl. (vier decimalen) en incl. btw. `relatie <naam>`: een particuliere
-  klant aanmaken met de naam als contactpersoon en zonder aanhef (voor White Sun, zie
-  [[betalingen-white-sun]]). `email <contactid> <adres> [--test]`: een e-mailadres zetten bij een
-  relatie die er nog geen heeft. Haalt de relatie op, stuurt alles terug met alleen het adres erbij
-  en vergelijkt daarna de rest; `--test` stuurt niets (zie de valkuil bij `contact_manage`).
+  producten met prijs excl. (vier decimalen) en incl. btw. `relatie <naam> [--bedrijf
+  <bedrijfsnaam> [--btw-vrijgesteld]] [--email <adres>] [--telefoon <nummer>] [--test]`: een klant
+  aanmaken met de naam als contactpersoon en zonder aanhef (voor White Sun, zie
+  [[betalingen-white-sun]] en [[membirds]]). Zonder `--bedrijf` particulier (btw-type 1); met
+  `--bedrijf` de bedrijfsnaam als naam (`contactname1`, zoals bij Stichting Woonin) en btw-type 2
+  (zakelijk), of 1 met `--btw-vrijgesteld` (bijv. een huisarts). Vergelijkt de relatie na het
+  aanmaken met wat er verstuurd is; `--test` stuurt niets. `email <contactid> <adres> [--test]`:
+  een e-mailadres zetten bij een relatie die er nog geen heeft. `btwtype <contactid> <1|2>
+  [--test]`: het btw-type (`contactvattypeid`) van een relatie wijzigen. Beide halen de relatie op,
+  sturen alles terug met alleen dat veld gewijzigd en vergelijken daarna de rest; `--test` stuurt
+  niets (zie de valkuil bij `contact_manage`).
 - `leverancier <json> [--test]`: maakt een zakelijke leverancier (crediteur) aan uit
   `data/relaties/[white-sun/]<Leverancier>.json`, met `contactname1`, `contactaddress1`,
   `contactpostalcode`, `contactcity`, `contactcountrycode`, `contactcountry` en optioneel

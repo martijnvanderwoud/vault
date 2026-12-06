@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 9758067,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000159",
+  "issuedate": "2026-12-06",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000159",
+    "besteldatum": "2026-12-06",
+    "order_id": "dd790b25-8133-48ea-84de-04303de991af",
+    "lid": "8",
+    "klant": "Sylvia Peters"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Jaartraject 90 min - per maand",
+      "unitprice": "44.6281",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260337",
+  "entryid": "63726299"
+}

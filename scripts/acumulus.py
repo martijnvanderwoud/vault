@@ -18,8 +18,13 @@ Gebruik:
                                    relatie, rekening, bedrag)
   acumulus.py producten            actieve standaard producten en diensten (productid, prijs
                                    excl. en incl. btw, omschrijving)
-  acumulus.py relatie <naam>       een particuliere klant (debiteur) aanmaken, met de naam als
-                                   contactpersoon en zonder aanhef; weigert als de naam al bestaat
+  acumulus.py relatie <naam> [--bedrijf <bedrijfsnaam> [--btw-vrijgesteld]] [--email <adres>]
+                     [--telefoon <nummer>] [--test]
+                                   een klant (debiteur) aanmaken, met de naam als contactpersoon
+                                   en zonder aanhef; particulier, of met --bedrijf zakelijk met de
+                                   bedrijfsnaam als naam (btw-type 2, met --btw-vrijgesteld 1); weigert als de naam (of bedrijfsnaam) al
+                                   bestaat en vergelijkt daarna de relatie in Acumulus met wat er
+                                   verstuurd is; --test toont alleen wat er verstuurd wordt
   acumulus.py leverancier <json> [--test]
                                    een zakelijke leverancier (crediteur) aanmaken uit een bestand
                                    in data/relaties/ (naam, adres, landcode en land, optioneel
@@ -33,6 +38,10 @@ Gebruik:
                                    velden) en controleert daarna dat de rest gelijk is gebleven;
                                    --test toont alleen wat er verstuurd wordt, want contact_manage
                                    negeert de testmode en voert de wijziging echt uit
+  acumulus.py btwtype <contactid> <1|2> [--test]
+                                   het btw-type van een relatie zetten: 1 particulier en/of
+                                   btw-vrijgesteld, 2 zakelijk; zoals email: hele relatie terug,
+                                   daarna controle, --test stuurt niets
   acumulus.py factuur <json> [--test]
                                    conceptfactuur aanmaken uit een bestand in data/facturen/;
                                    met --test alleen controleren (testmode), er verandert niets;
@@ -187,22 +196,54 @@ def producten():
         print('%s\t%s\t%s%%\tincl. %s\t%s' % (p['productid'], excl, btw.normalize(), incl, p['productdescription']))
 
 
-def relatie(naam):
-    """Maakt een particuliere klant aan zoals Franca dat doet: naam als contactpersoon, geen aanhef.
+def relatie(naam, bedrijf=None, adres=None, telefoon=None, vrijgesteld=False, testmode=False):
+    """Maakt een klant (debiteur) aan zoals Franca dat doet: naam als contactpersoon, geen aanhef.
 
-    De velden horen binnen <contact>; ernaast maakt Acumulus een lege relatie aan, ook in testmode.
+    Zonder bedrijf een particuliere klant (contactvattypeid 1). Met bedrijf een zakelijke klant
+    (contactvattypeid 2) met de bedrijfsnaam als naam en de persoon als contactpersoon, voor een
+    bestelling met bedrijfsnaam; met vrijgesteld een btw-vrijgesteld bedrijf (contactvattypeid 1,
+    zoals een huisartsenpraktijk). Optioneel een e-mailadres en een telefoonnummer. Weigert als de
+    naam (of de bedrijfsnaam) al bestaat. De velden horen binnen <contact>; ernaast maakt Acumulus een lege relatie aan, ook
+    in testmode. contact_manage negeert testmode, dus --test stuurt niets. Na het aanmaken wordt de
+    relatie opgehaald en vergeleken met wat er is verstuurd.
     """
-    bestaand = [c for c in lijst(call('contacts/contacts_list.php', {'filter': naam, 'rowcount': 50}),
-                                 'contacts', 'contact') if str(c.get('contactname')).lower() == naam.lower()]
-    if bestaand:
-        raise SystemExit('Er is al een relatie %s: contactid %s.' % (naam, ', '.join(c['contactid'] for c in bestaand)))
-    antwoord = call('contacts/contact_manage.php', {'contact': {
-        'contactperson': naam, 'contactsalutation': '', 'contacttype': 1, 'contactvattypeid': 1,
-        'contactcountrycode': 'NL'}})
-    c = antwoord.get('contact') or {}
-    if c.get('contactproc') != 'added' or c.get('contactperson') != naam:
+    if vrijgesteld and not bedrijf:
+        raise SystemExit('--btw-vrijgesteld hoort bij --bedrijf; een particuliere klant is al btw-type 1.')
+    if adres is not None and ('@' not in adres or any(t in adres for t in ' ,;')):
+        raise SystemExit('Geen geldig e-mailadres: %s' % adres)
+    for zoek in [naam] + ([bedrijf] if bedrijf else []):
+        bestaand = [c for c in lijst(call('contacts/contacts_list.php', {'filter': zoek, 'rowcount': 50}),
+                                     'contacts', 'contact') if str(c.get('contactname')).lower() == zoek.lower()]
+        if bestaand and (bedrijf is None or zoek == bedrijf):
+            raise SystemExit('Er is al een relatie %s: contactid %s.' % (zoek, ', '.join(c['contactid'] for c in bestaand)))
+        if bestaand:
+            print('Let op: er is al een relatie %s (contactid %s); de nieuwe zakelijke relatie komt ernaast.'
+                  % (zoek, ', '.join(c['contactid'] for c in bestaand)))
+    contact = {'contactperson': naam, 'contactsalutation': '', 'contacttype': 1,
+               'contactvattypeid': 2 if bedrijf and not vrijgesteld else 1, 'contactcountrycode': 'NL'}
+    if bedrijf:
+        contact['contactname1'] = bedrijf
+    if adres:
+        contact['contactemail'] = adres
+    if telefoon:
+        contact['contacttelephone'] = telefoon
+    if testmode:
+        for k, v in contact.items():
+            print('%s\t%s' % (k, v))
+        print('Test: er is niets naar Acumulus gestuurd.')
+        return
+    c = call('contacts/contact_manage.php', {'contact': contact}).get('contact') or {}
+    if c.get('contactproc') != 'added' or not c.get('contactid'):
         raise SystemExit('Acumulus gaf %s terug; kijk in Acumulus of de relatie goed is aangemaakt.' % c)
-    print('Relatie %s aangemaakt, contactid %s' % (naam, c.get('contactid')))
+    contactid = c['contactid']
+    na = relatie_ophalen(contactid)
+    anders = [(k, str(v), na.get(k, '')) for k, v in contact.items() if str(v) != na.get(k, '')]
+    if anders:
+        for k, verwacht, echt in anders:
+            print('AFWIJKING %s: verwacht %r, in Acumulus %r' % (k, verwacht, echt), file=sys.stderr)
+        raise SystemExit('Relatie %s (%s) is aangemaakt, maar met afwijkingen (zie hierboven): herstel ze in '
+                         'Acumulus.' % (contactid, bedrijf or naam))
+    print('Relatie %s aangemaakt, contactid %s' % ('%s (%s)' % (bedrijf, naam) if bedrijf else naam, contactid))
 
 
 # Velden die een databestand voor leverancier mag hebben, naast administratie en contactid.
@@ -272,50 +313,74 @@ def relatie_ophalen(contactid):
     return {k: ('' if v == {} or v is None else str(v)) for k, v in c.items()}
 
 
-def email(contactid, adres, testmode):
-    """Zet een e-mailadres bij een relatie zonder e-mailadres.
+def bijwerken(contactid, wijziging, testmode):
+    """Wijzigt velden van een bestaande relatie en controleert dat de rest gelijk blijft.
 
     contact_manage wist bij een update elk veld dat ontbreekt, dus de hele relatie gaat terug, met
-    alleen contactemail gewijzigd. Na de update wordt de relatie opnieuw opgehaald en vergeleken.
-    contact_manage negeert testmode (op 29-11-2026 werd een update in testmode echt uitgevoerd),
-    dus --test stuurt niets naar Acumulus. Een niet ingesteld standaard factuurtype
-    (contactvattype 0) zet Acumulus bij de update op 1 (gewone factuur); dat wordt gemeld.
+    alleen de velden in wijziging aangepast. Na de update wordt de relatie opnieuw opgehaald en
+    vergeleken (zonder de velden die Acumulus zelf afleidt). contact_manage negeert testmode (op
+    29-11-2026 werd een update in testmode echt uitgevoerd), dus --test stuurt niets naar Acumulus.
+    Een niet ingesteld standaard factuurtype (contactvattype 0) zet Acumulus bij de update op 1
+    (gewone factuur); dat wordt gemeld. Geeft de relatie van voor de update terug.
     """
-    if '@' not in adres or any(t in adres for t in ' ,;'):
-        raise SystemExit('Geen geldig e-mailadres: %s' % adres)
     voor = relatie_ophalen(contactid)
-    if voor.get('contactemail'):
-        raise SystemExit('Relatie %s (%s) heeft al een e-mailadres: %s' % (contactid, voor.get('contactname1'),
-                                                                          voor['contactemail']))
     contact = {k: v for k, v in voor.items() if k not in AFGELEID}
-    contact['contactemail'] = adres
+    contact.update({k: str(v) for k, v in wijziging.items()})
     contact['overwriteifexists'] = 1
     if testmode:
         for k, v in contact.items():
             print('%s\t%s' % (k, v))
-        print('Test: er is niets naar Acumulus gestuurd. Relatie %s (%s), e-mail %s'
-              % (contactid, voor.get('contactname1'), adres))
-        return
+        print('Test: er is niets naar Acumulus gestuurd. Relatie %s (%s): %s'
+              % (contactid, voor.get('contactname1') or voor.get('contactperson'),
+                 ', '.join('%s %r -> %r' % (k, voor.get(k, ''), str(v)) for k, v in wijziging.items())))
+        return voor
     antwoord = call('contacts/contact_manage.php', {'contact': contact})
     proc = (antwoord.get('contact') or {}).get('contactproc')
     if proc != 'updated':
         raise SystemExit('Acumulus gaf contactproc %s; kijk in Acumulus naar relatie %s.' % (proc, contactid))
     na = relatie_ophalen(contactid)
     anders = [(k, voor.get(k, ''), na.get(k, '')) for k in sorted(set(voor) | set(na))
-              if k != 'contactemail' and voor.get(k, '') != na.get(k, '')]
-    if na.get('contactemail') != adres:
-        anders.append(('contactemail', adres, na.get('contactemail', '')))
+              if k not in wijziging and k not in AFGELEID and voor.get(k, '') != na.get(k, '')]
+    anders += [(k, str(v), na.get(k, '')) for k, v in wijziging.items() if na.get(k, '') != str(v)]
     if ('contactvattype', '0', '1') in anders:
         anders.remove(('contactvattype', '0', '1'))
         print('Let op: standaard factuurtype (contactvattype) was niet ingesteld, Acumulus zette het op 1 '
               '(gewone factuur).')
     if anders:
         for k, oud, nieuw in anders:
-            print('AFWIJKING %s: was %r, nu %r' % (k, oud, nieuw), file=sys.stderr)
+            print('AFWIJKING %s: verwacht %r, nu %r' % (k, oud, nieuw), file=sys.stderr)
         raise SystemExit('Relatie %s is bijgewerkt, maar met afwijkingen (zie hierboven): herstel ze in Acumulus.'
                          % contactid)
-    print('E-mailadres %s gezet bij relatie %s (%s); de andere velden zijn ongewijzigd.'
-          % (adres, contactid, voor.get('contactname1')))
+    return voor
+
+
+def email(contactid, adres, testmode):
+    """Zet een e-mailadres bij een relatie zonder e-mailadres (zie bijwerken)."""
+    if '@' not in adres or any(t in adres for t in ' ,;'):
+        raise SystemExit('Geen geldig e-mailadres: %s' % adres)
+    if relatie_ophalen(contactid).get('contactemail'):
+        raise SystemExit('Relatie %s heeft al een e-mailadres.' % contactid)
+    voor = bijwerken(contactid, {'contactemail': adres}, testmode)
+    if not testmode:
+        print('E-mailadres %s gezet bij relatie %s (%s); de andere velden zijn ongewijzigd.'
+              % (adres, contactid, voor.get('contactname1') or voor.get('contactperson')))
+
+
+# contactvattypeid in Acumulus.
+BTWTYPES = {'1': 'particulier en/of btw-vrijgesteld', '2': 'zakelijk (btw-plichtig)'}
+
+
+def btwtype(contactid, typeid, testmode):
+    """Zet het btw-type van een relatie: 1 particulier en/of btw-vrijgesteld, 2 zakelijk (zie bijwerken)."""
+    if typeid not in BTWTYPES:
+        raise SystemExit('Onbekend btw-type %s; kies %s' % (typeid, ', '.join('%s (%s)' % kv for kv in BTWTYPES.items())))
+    huidig = relatie_ophalen(contactid).get('contactvattypeid')
+    if huidig == typeid:
+        raise SystemExit('Relatie %s heeft al btw-type %s (%s).' % (contactid, typeid, BTWTYPES[typeid]))
+    voor = bijwerken(contactid, {'contactvattypeid': typeid}, testmode)
+    if not testmode:
+        print('Btw-type van relatie %s (%s) gewijzigd van %s naar %s (%s); de andere velden zijn ongewijzigd.'
+              % (contactid, voor.get('contactname1') or voor.get('contactperson'), huidig, typeid, BTWTYPES[typeid]))
 
 
 def databestand(bestand):
@@ -471,12 +536,23 @@ if __name__ == '__main__':
         openstaand()
     elif args == ['producten']:
         producten()
-    elif args[:1] == ['relatie'] and len(args) == 2:
-        relatie(args[1])
+    elif args[:1] == ['relatie'] and len(args) >= 2:
+        opties, rest, i = {}, args[2:], 0
+        while i < len(rest):
+            if rest[i] in ('--test', '--btw-vrijgesteld') and rest[i] not in opties:
+                opties[rest[i]], i = True, i + 1
+            elif rest[i] in ('--bedrijf', '--email', '--telefoon') and i + 1 < len(rest) and rest[i][2:] not in opties:
+                opties[rest[i][2:]], i = rest[i + 1], i + 2
+            else:
+                raise SystemExit(__doc__)
+        relatie(args[1], opties.get('bedrijf'), opties.get('email'), opties.get('telefoon'),
+                opties.get('--btw-vrijgesteld', False), opties.get('--test', False))
     elif args[:1] == ['leverancier'] and len(args) in (2, 3) and args[2:] in ([], ['--test']):
         leverancier(args[1], args[2:] == ['--test'])
     elif args[:1] == ['email'] and len(args) in (3, 4) and args[3:] in ([], ['--test']):
         email(args[1], args[2], args[3:] == ['--test'])
+    elif args[:1] == ['btwtype'] and len(args) in (3, 4) and args[3:] in ([], ['--test']):
+        btwtype(args[1], args[2], args[3:] == ['--test'])
     elif args[:1] == ['factuur'] and len(args) in (2, 3) and args[2:] in ([], ['--test']):
         factuur(args[1], args[2:] == ['--test'])
     elif args[:1] == ['pdf'] and len(args) == 2:

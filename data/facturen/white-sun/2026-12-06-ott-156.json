@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11189186,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000156",
+  "issuedate": "2026-12-06",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000156",
+    "besteldatum": "2026-12-04",
+    "order_id": "dac0ae2a-1ccc-44c2-b04d-bba623e30019",
+    "lid": "51",
+    "klant": "Brenda Ott"
+  },
+  "regels": [
+    {
+      "product": "EHBO Wiel - eerste hulp bij overthinking",
+      "unitprice": "55.3719",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260339",
+  "entryid": "63726366"
+}

@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 10308831,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000155",
+  "issuedate": "2026-12-06",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000155",
+    "besteldatum": "2026-12-03",
+    "order_id": "629d8a49-b263-4ee9-bc2c-ced2862055ed",
+    "lid": "18",
+    "klant": "Fleur van der Starren"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Jaartraject 60 min - per maand",
+      "unitprice": "34.9587",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260334",
+  "entryid": "63726296"
+}

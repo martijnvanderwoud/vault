@@ -62,8 +62,8 @@ twijfel.
 
 ## 2. Wat het script niet klaarzet
 
-Het script zet een bestelling **niet** klaar bij: korting, terugboeking, btw verlegd, bedrijfsnaam,
-een andere status dan `completed` of `pending` (pending is meestal een lopende incasso en krijgt
+Het script zet een bestelling **niet** klaar bij: korting, terugboeking, btw verlegd, een
+bedrijfsnaam die niet in de koppeling van het lid staat, een andere status dan `completed` of `pending` (pending is meestal een lopende incasso en krijgt
 gewoon een factuur; waarschuw me bij mislukt en elke andere status), een ander land dan NL, een onbekend lid of een onbekend product,
 of als de prijs in de export afwijkt van Acumulus. Leg die aan mij voor met wat je ziet.
 
@@ -73,6 +73,13 @@ of als de prijs in de export afwijkt van Acumulus. Leg die aan mij voor met wat 
   export). Ontbreekt het e-mailadres en wil ik het erbij, dan `acumulus.py email <contactid>
   "<adres uit de export>"` (alleen bij een relatie zonder adres; een afwijkend adres leg je voor).
   Controleer de uitvoer: het script meldt elke afwijking in de andere velden.
+- **Bedrijfsnaam:** zoek de zakelijke relatie met `acumulus.py klanten "<bedrijfsnaam>"`. Is die
+  er niet, stel dan voor hem aan te maken met `acumulus.py relatie "<voornaam achternaam>" --bedrijf
+  "<bedrijfsnaam>" --email <adres uit de export>` (eerst met `--test`), ook als de persoon al een
+  particuliere relatie heeft. Vraag of het bedrijf btw-plichtig is (standaard) of vrijgesteld
+  (`--btw-vrijgesteld`, bijv. een huisarts) en of er een telefoonnummer bij moet (`--telefoon`).
+  Na mijn akkoord zet je de koppeling onder `leden` met `"bedrijf": "<bedrijfsnaam>"`. Een fout
+  btw-type herstel je met `acumulus.py btwtype <contactid> <1|2>`.
 - **Geen relatie:** vraag de volledige naam. Na mijn akkoord `acumulus.py relatie "<voornaam
   achternaam>"` (maakt een particuliere debiteur zonder aanhef; zie de valkuil in [[acumulus]]).
   Maak nooit zelf een relatie aan met andere velden.
@@ -102,7 +109,9 @@ acumulus.py factuur data/facturen/white-sun/<bestand>.json
 ```
 
 `--schrijf` maakt per klare bestelling `data/facturen/white-sun/<vandaag>-<achternaam>-<laatste 3
-cijfers van het bestelnummer>.json` en weigert als een bestand al bestaat. `--test` per bestand
+cijfers van het bestelnummer>.json` en weigert als een bestand al bestaat. Een bestelling die al
+een factuurbestand met factuurnummer heeft, slaat het script over (`al gefactureerd`); een bestand
+zonder factuurnummer laat het stoppen: meld dat. `--test` per bestand
 voordat je ze aanmaakt; de totalen moeten gelijk zijn aan de export. Het script `factuur` zet
 `factuurnummer` en `entryid` in het bestand en weigert een bestand dat al is aangemaakt. Geeft het
 een fout, stop en meld het.

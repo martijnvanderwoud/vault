@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 9456515,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000160",
+  "issuedate": "2026-12-06",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000160",
+    "besteldatum": "2026-12-06",
+    "order_id": "f2ecb7ae-8618-4530-b4ab-2342b76742f6",
+    "lid": "7",
+    "klant": "Rike Tollenaar"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Jaartraject 90 min - per maand",
+      "unitprice": "44.6281",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260338",
+  "entryid": "63726301"
+}

@@ -26,6 +26,11 @@
       "unitprice": "245.4545",
       "vatrate": 21,
       "aantal": "0.5"
+    },
+    "EHBO Wiel - eerste hulp bij overthinking": {
+      "acumulus": "EHBO Wiel - eerste hulp bij overthinking",
+      "unitprice": "55.3719",
+      "vatrate": 21
     }
   },
   "leden": {
@@ -48,6 +53,31 @@
     "45": {
       "relatie": "Sanne Heijneman",
       "contactid": 11148456
+    },
+    "18": {
+      "relatie": "Fleur van der Starren",
+      "contactid": 10308831
+    },
+    "26": {
+      "relatie": "Jet Kamphorst",
+      "contactid": 10172663
+    },
+    "31": {
+      "relatie": "Michel Gauthier",
+      "contactid": 9247824
+    },
+    "8": {
+      "relatie": "Sylvia Peters",
+      "contactid": 9758067
+    },
+    "7": {
+      "relatie": "Rike Tollenaar",
+      "contactid": 9456515
+    },
+    "51": {
+      "relatie": "Huisarts en Ouderenzorg (Brenda Ott)",
+      "contactid": 11189186,
+      "bedrijf": "Huisarts en Ouderenzorg"
     }
   }
 }
