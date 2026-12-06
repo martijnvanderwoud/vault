@@ -64,8 +64,9 @@ declarabel per klant, het jaar (declarabel, jaardoel, nog te gaan, nog gereserve
 en deze week (vastgezet weektarget, vrije dagen, declarabel doel, gewerkt, nog te gaan). `--tot` is de
 peildatum (standaard vandaag) en bepaalt het jaar; `--vanaf` geldt alleen voor declarabel per klant en mag
 vóór 2026 liggen. Gebruik `/usr/bin/python3 -I ~/vault/scripts/uren.py`. Met `--schrijf` (alleen
-standaardperiode) schrijft het ook [[uren-overzicht]] weg: het jaar, deze week, de weken tot nu (weektarget
-tegenover gewerkt) en de vrije dagen. Met `--zet-week` (peildatum een zondag) zet het het weektarget van de
+standaardperiode) schrijft het ook [[uren-overzicht]] weg: het jaar, deze week, de volgende week zodra
+die vastligt (vanaf de zondag ervoor, na `--zet-week`), de weken tot nu (weektarget tegenover gewerkt, de
+volgende week erbij zonder gewerkte uren) en de vrije dagen. Met `--zet-week` (peildatum een zondag) zet het het weektarget van de
 week erna vast; een week die al vaststaat, verandert niet. Het script is alleen-lezen richting LogMyTime,
 rondt niet af en leest de sleutel zelf uit `.env`. Gevalideerd tegen de Excel (oude logica): per 10-11-2026
 identiek; per 6-11-2026 Pompkracht 1079,65 u en Construct 0,55 u.

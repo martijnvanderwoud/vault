@@ -1,12 +1,12 @@
 ---
-description: Urenoverzicht 2026 (weekgebaseerd jaar) met jaardoel, weektarget, deze week, de weken tot nu en de vrije dagen
+description: Urenoverzicht 2026 (weekgebaseerd jaar) met jaardoel, weektarget, deze week, volgende week (als vastgezet), de weken tot nu en de vrije dagen
 tags: [werk, uren]
 ---
 
 # Urenoverzicht 2026
 
 > Gegenereerd door `scripts/uren.py --schrijf` (skill `/uren`) uit LogMyTime. Niet met de hand bewerken.
-> Peildatum **vr 04-12-2026**. Achtergrond en logica: [[urenregistratie]].
+> Peildatum **zo 06-12-2026**. Achtergrond en logica: [[urenregistratie]].
 
 ## Jaar
 
@@ -30,8 +30,16 @@ Weektarget = (nog te gaan + nog gereserveerd) / weken over. Het weektarget van e
 | Weektarget | 28,69 |
 | Vrije dagen | 0 |
 | Declarabel doel | 28,69 |
-| Gewerkt t/m vr 04-12-2026 | 29,10 |
+| Gewerkt t/m zo 06-12-2026 | 29,10 |
 | **Nog te gaan** | **-0,41** |
+
+## Volgende week
+
+| Week 50 (vanaf ma 07-12-2026) | Uren |
+|---|---:|
+| Weektarget | 28,59 |
+| Vrije dagen | 1 |
+| **Declarabel doel** | **22,99** |
 
 ## Weken tot nu
 
@@ -85,8 +93,9 @@ Weektarget = (nog te gaan + nog gereserveerd) / weken over. Het weektarget van e
 | 47 | 16-11-2026 | 27,00 | 0 | 27,00 | 27,25 |
 | 48 | 23-11-2026 | 28,79 | 0 | 28,79 | 29,30 |
 | 49 | 30-11-2026 | 28,69 | 0 | 28,69 | 29,10 |
+| 50 | 07-12-2026 | 28,59 | 1 | 22,99 |  |
 
-Weken zonder weektarget liggen voor het weektarget (sinds week 47). Bron: `data/weekplanning/weektargets.csv`.
+Weken zonder weektarget liggen voor het weektarget (sinds week 47); de volgende week staat erbij zodra het weektarget vastligt, nog zonder gewerkte uren. Bron: `data/weekplanning/weektargets.csv`.
 
 ## Vrije dagen
 

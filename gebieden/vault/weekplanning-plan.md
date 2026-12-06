@@ -224,7 +224,8 @@ weektarget (zie Beslissingen).
 - **Deze week:** het opgeslagen weektarget, de vrije dagen, het declarabele doel, wat ik deze week tot
   en met de peildatum werkte en wat er nog te gaan is. Dit gebruikt het herplannen in stap 9.
 - **Urenoverzicht** (`gebieden/werk/uren-overzicht.md`): het jaar, deze week, de weken tot nu
-  (target tegenover gewerkt) en de vrije dagen met datum. Per klant, per maand, target per dag, vrij
+  (target tegenover gewerkt) en de vrije dagen met datum. Sinds 6-12 ook de volgende week zodra het
+  weektarget daarvan vastligt (op zondag na `--zet-week`), als eigen sectie en als rij zonder gewerkte uren. Per klant, per maand, target per dag, vrij
   opgenomen en vrij na reservering gaan eruit.
 - **Weg uit de code:** `WEEKSCHEMAS`, het lezen van `werkuren.csv`, `target_uren`, de berekening
   van vrij opgenomen en de tabel per maand. `--vanaf` moet ook voor datums vóór 2026 werken (liep

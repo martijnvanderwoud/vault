@@ -27,7 +27,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[membirds]] — MemBirds, het platform van White Sun Qigong (Franca) voor bestellingen en betaalpagina's - de MCP-koppeling, het aparte beheerdersaccount voor Claude en hoe dat Franca's eigen koppeling niet raakt
 - [[pull-requests-mergen-pompkracht]] — Hoe ik bij Pompkracht een pull request merge - altijd een eigen onderwerpregel, nooit de standaardregel "Merge pull request #n from ..." van GitHub
 - [[schrijfstem]] — Hoe Martijn schrijft in mail, pull requests en YouTrack - aanhef, groet en toon per relatie, met voorbeeldzinnen uit zijn eigen mails
-- [[uren-overzicht]] — Urenoverzicht 2026 (weekgebaseerd jaar) met jaardoel, weektarget, deze week, de weken tot nu en de vrije dagen
+- [[uren-overzicht]] — Urenoverzicht 2026 (weekgebaseerd jaar) met jaardoel, weektarget, deze week, volgende week (als vastgezet), de weken tot nu en de vrije dagen
 - [[urenfactuur]] — Hoe ik aan het begin van de maand mijn gewerkte uren factureer per klant - het proces, het klantbestand, het uurtarief en de skill urenfactuur met scripts/urenfactuur.py
 - [[urenregistratie]] — Urenregistratie in LogMyTime, de logica van de urenstand (voorheen Excel) en de LogMyTime API
 - [[vodafone-doorbelasting]] — Hoe ik het Vodafone Family-abonnement (vier nummers) verdeel over The Crimson Cricket, White Sun Qigong en ons huishouden, met de vaste bedragen en wanneer die opnieuw moeten

@@ -1,0 +1,132 @@
+{
+  "plan": "Wind 90",
+  "week": 4,
+  "fase": "general phase",
+  "start": "2026-12-07",
+  "doel_km": 65,
+  "trainingen": [
+    {
+      "dag": "ma",
+      "boekdag": "di",
+      "dagsoort": "easy",
+      "omschrijving": "9 km easy",
+      "onderdelen": [
+        {
+          "km": 9,
+          "tempo": "easy"
+        }
+      ]
+    },
+    {
+      "dag": "di",
+      "boekdag": "wo",
+      "dagsoort": "zwaar",
+      "omschrijving": "2.5 km progressive warm-up + 4 strides, 10 km at 85% 5k, easy cool-down (15.6 km)",
+      "onderdelen": [
+        {
+          "km": 1,
+          "tempo": "very_easy"
+        },
+        {
+          "km": 1,
+          "tempo": "easy"
+        },
+        {
+          "km": 0.5,
+          "tempo": "moderate"
+        },
+        {
+          "strides": 4,
+          "s": 20
+        },
+        {
+          "km": 10,
+          "tempo": 85
+        },
+        {
+          "km": 2,
+          "tempo": "easy"
+        }
+      ]
+    },
+    {
+      "dag": "wo",
+      "boekdag": "do",
+      "dagsoort": "easy",
+      "omschrijving": "6 km very easy",
+      "onderdelen": [
+        {
+          "km": 6,
+          "tempo": "very_easy"
+        }
+      ]
+    },
+    {
+      "dag": "do",
+      "boekdag": "vr",
+      "dagsoort": "lang",
+      "omschrijving": "2 km progressive warm-up + 4 strides, 16 km at 75-80% 5k (19.1 km)",
+      "onderdelen": [
+        {
+          "km": 1,
+          "tempo": "very_easy"
+        },
+        {
+          "km": 0.5,
+          "tempo": "easy"
+        },
+        {
+          "km": 0.5,
+          "tempo": "moderate"
+        },
+        {
+          "strides": 4,
+          "s": 20
+        },
+        {
+          "km": 16,
+          "tempo": [
+            75,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "dag": "vr",
+      "boekdag": "za",
+      "dagsoort": "easy",
+      "omschrijving": "6 km easy progressing to moderate with 5 x 20 sec strides",
+      "onderdelen": [
+        {
+          "km": 3,
+          "tempo": "easy"
+        },
+        {
+          "km": 1.4,
+          "tempo": "moderate"
+        },
+        {
+          "strides": 5,
+          "s": 20
+        },
+        {
+          "km": 0.3,
+          "tempo": "easy"
+        }
+      ]
+    },
+    {
+      "dag": "zo",
+      "boekdag": "ma",
+      "dagsoort": "weekend_training",
+      "omschrijving": "10 km easy",
+      "onderdelen": [
+        {
+          "km": 10,
+          "tempo": "easy"
+        }
+      ]
+    }
+  ]
+}

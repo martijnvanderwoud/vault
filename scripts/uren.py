@@ -145,8 +145,8 @@ def schrijf_overzicht(tot, stand, s, w, targets):
     jaar_naam = s['begin'].isocalendar().year
     regels = [
         '---',
-        'description: Urenoverzicht %s (weekgebaseerd jaar) met jaardoel, weektarget, deze week, de weken tot nu'
-        ' en de vrije dagen' % jaar_naam,
+        'description: Urenoverzicht %s (weekgebaseerd jaar) met jaardoel, weektarget, deze week, volgende week'
+        ' (als vastgezet), de weken tot nu en de vrije dagen' % jaar_naam,
         'tags: [werk, uren]',
         '---',
         '',
@@ -187,6 +187,18 @@ def schrijf_overzicht(tot, stand, s, w, targets):
     else:
         regels += ['| Weektarget | niet vastgezet |',
                    '| Gewerkt t/m %s | %s |' % (dag_nl(tot), nl(w['gewerkt']))]
+    # Volgende week alleen als het weektarget al vastligt (op zondag, na --zet-week).
+    volgende = w['maandag'] + timedelta(days=7)
+    vast_volgende = targets.get(volgende)
+    if vast_volgende:
+        regels += ['',
+                   '## Volgende week',
+                   '',
+                   '| Week %d (vanaf %s) | Uren |' % (volgende.isocalendar().week, dag_nl(volgende)),
+                   '|---|---:|',
+                   '| Weektarget | %s |' % nl(vast_volgende['weektarget']),
+                   '| Vrije dagen | %g |' % vast_volgende['vrije_dagen'],
+                   '| **Declarabel doel** | **%s** |' % nl(vast_volgende['declarabel_doel'])]
     regels += ['',
                '## Weken tot nu',
                '',
@@ -201,9 +213,13 @@ def schrijf_overzicht(tot, stand, s, w, targets):
             nl(vast['weektarget']) if vast else '', '%g' % vast['vrije_dagen'] if vast else '',
             nl(vast['declarabel_doel']) if vast else '', nl(gewerkt)))
         maandag += timedelta(days=7)
+    if vast_volgende and volgende <= s['eind']:
+        regels.append('| %d | %s | %s | %g | %s |  |' % (
+            volgende.isocalendar().week, volgende.strftime('%d-%m-%Y'), nl(vast_volgende['weektarget']),
+            vast_volgende['vrije_dagen'], nl(vast_volgende['declarabel_doel'])))
     regels += ['',
-               'Weken zonder weektarget liggen voor het weektarget (sinds week 47). Bron:'
-               ' `data/weekplanning/weektargets.csv`.',
+               'Weken zonder weektarget liggen voor het weektarget (sinds week 47); de volgende week staat erbij'
+               ' zodra het weektarget vastligt, nog zonder gewerkte uren. Bron: `data/weekplanning/weektargets.csv`.',
                '',
                '## Vrije dagen',
                '',
