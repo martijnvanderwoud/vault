@@ -52,14 +52,25 @@ stappen. Kort:
   omschrijving, zoals "maandagavond Jolanda" of "Lieke Woensdag 2027", voor 112,00 of 140,00): een
   factuur met *Qigong | Seizoensreeks 60 min* (112,00) of *90 min* (140,00), net als een les zonder
   factuur. Is iemand halverwege ingestapt, dan betaalt die alleen de resterende lessen (een reeks is
-  7 lessen, 60 min = 7 × 16,00). Geen breuk als aantal: de API rondt het aantal af op twee
+  7 lessen, 60 min = 7 × 16,00). 2/7 kan niet als aantal: de API rondt het aantal af op twee
   decimalen (zie [[acumulus]]). Besloten 2026-11-29: een regel "Qigong | Seizoensreeks 60 min (2
   van 7 lessen)" met als aantal het aantal lessen en als prijs 16,00 incl. btw per les (13,2231
   excl.). Leg het aantal lessen voor als de omschrijving het niet zegt.
+- **Eén rit van een rittenkaart** (bijv. "Les vrijdag" voor 23,00 = 20% van een 5-rittenkaart 90
+  min van 115,00): factuur met het product zelf en aantal 0,2. Een breuk die precies in twee
+  decimalen past, kan wel als aantal (besloten 2026-12-06, Saskia Langbroek).
 - **Proefles voor een vriendin van een leerling**: een leerling neemt soms een vriendin mee en
   betaalt dan 10,00. Met Franca is afgesproken dat dit tegen proeflestarief mag: factuur met
   *Qigong | Proefles* op de leerling (2026-11-29, Tal de Vaal, omschrijving alleen "van T.M. de
   Vaal").
+- **Privéopname** (periodieke overboeking "Salaris" naar de gezamenlijke rekening van Franca en
+  Martijn): Martijn boekt hem zelf als privéopname (besloten 2026-12-06).
+- **Bankkosten** (Knab, "Kosten betaalverzoek …" of "Pakketkosten"): Martijn boekt ze zelf
+  (besloten 2026-12-06).
+- **Creditcard-incasso** (periodieke incasso "… betreffende uw creditcard ICS-klantnummer …"):
+  een interne overboeking tussen Knab en rekening Creditcard. Martijn boekt hem zelf (besloten
+  2026-12-06). De inkoopfacturen die met de creditcard betaald zijn, staan op rekening Creditcard
+  en horen niet bij deze verwerking.
 - **Les vergoed door werkgever**: Jennifer Colajezzi staat als contactpersoon bij Stichting Woonin
   (haar werkgever, die de les soms vergoedt). Haar lessen gaan op de stichting.
 
@@ -101,3 +112,23 @@ Membirds-bestellingen, 1 op Knab voor Stichting Woonin 297,00) en 3 inkoopfactur
 | 8 | 26-11 | +112,00 | A.J.M. Ypma | Lieke Woensdag 2027, 20261126161704TR | Nieuwe seizoensreeks. Factuur 20260328 (Seizoensreeks 60 min, 112,00) gemaakt door Claude |
 
 Martijn heeft alle acht mutaties in Acumulus verwerkt (matches, verwerklink, interne overboeking).
+
+### 2026-12-06: overzicht 29-11-2026 t/m 06-12-2026
+
+Elf transacties. Openstaand op dat moment: 6 verkoopfacturen (5 op rekening Mollie voor
+Membirds-bestellingen, 1 op Knab voor Stichting Woonin 297,00) en 4 inkoopfacturen (The Crimson
+Cricket 15,50 Vodafone, Google Cloud 13,60, Karbonkel 81,68 en Anthropic 18,00 op Creditcard).
+
+| # | Datum | Bedrag | Tegenpartij | Omschrijving | Beslissing |
+|---|---|---|---|---|---|
+| 1 | 29-11 | -15,50 | The Crimson Cricket Internet Services | 20260088 | Betaling inkoopfactuur 63670961 (Vodafone november); Martijn verwerkt via de verwerklink |
+| 2 | 30-11 | +10,00 | Mw JJ Kirpensteijn | Proefles jolanda | Nieuwe relatie Jolanda Kirpensteijn (11189007); factuur 20260331 (Proefles, 10,00) gemaakt door Claude |
+| 3 | 30-11 | +10,00 | C.L.M. Greeven e/o S.J. Tilma-Greev | Carla Proefles | Nieuwe relatie Carla Greeven (11189008); factuur 20260332 (Proefles, 10,00) gemaakt door Claude |
+| 4 | 01-12 | -1000,00 | Mw FE de Jonge, Hr MAE van der Woud | Salaris | Privéopname; Martijn boekt zelf |
+| 5 | 01-12 | -2,70 | KNAB | Kosten betaalverzoek november 2026 | Bankkosten; Martijn boekt zelf |
+| 6 | 01-12 | -81,68 | Karbonkel | factuur 2026-57 | Betaling inkoopfactuur 63691917 (huur cursusruimte november); Martijn verwerkt via de verwerklink |
+| 7 | 01-12 | -7,00 | Knab | Pakketkosten | Bankkosten; Martijn boekt zelf |
+| 8 | 02-12 | -18,00 | Jonge | Incasso nov 2026 creditcard ICS | Interne overboeking tussen Knab en Creditcard; Martijn boekt zelf |
+| 9 | 02-12 | +156,54 | Stichting Mollie Payments | REF T19287849.2612.01, T19287849.2612.0 | Interne overboeking Mollie naar Knab; Martijn boekt zelf |
+| 10 | 03-12 | +23,00 | S. Langbroek | Les vrijdag, 20261203140126TR | Saskia Langbroek (9784471), één rit van een 5-rittenkaart 90 min; factuur 20260333 (aantal 0,2, 23,00) gemaakt door Claude |
+| 11 | 04-12 | -13,60 | White Sun Qigong | APPS COMMERCE:whitesunqigong.nl:GG1, GG104M9058 | Betaling inkoopfactuur 63691931 (Google Workspace, incasso op naam White Sun Qigong); Martijn verwerkt via de verwerklink |

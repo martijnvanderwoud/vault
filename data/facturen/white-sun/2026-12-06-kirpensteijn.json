@@ -1,0 +1,25 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11189007,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-12-06",
+  "concept": 0,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6K30I13IK00001X",
+    "omschrijving": "Proefles jolanda"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Proefles",
+      "unitprice": "8.2645",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260331",
+  "entryid": "63725117"
+}

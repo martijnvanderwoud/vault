@@ -64,8 +64,11 @@ Zie [[betalingen-white-sun]], `Soorten transacties`:
 | Betaling verkoopfactuur | bijschrijving; bedrag en relatie gelijk aan een openstaande verkoopfactuur op Knab | match noemen; ik verwerk hem |
 | Seizoensreeks | bijschrijving met voornaam en lesdag ("maandagavond Jolanda"), 112,00 of 140,00 | factuur met Seizoensreeks 60 of 90 min (stap 3–5); een gedeeltelijke reeks (ingestapt in een lopende reeks): zie stap 3 |
 | Uitbetaling Mollie | bijschrijving van Stichting Mollie Payments, "REF T…" | niets: ik boek hem als interne overboeking vanaf rekening Mollie |
+| Privéopname | periodieke overboeking "Salaris" naar de gezamenlijke rekening van Franca en Martijn | niets: ik boek hem zelf |
+| Bankkosten | afschrijving van Knab: "Kosten betaalverzoek …" of "Pakketkosten" | niets: ik boek ze zelf |
+| Creditcard-incasso | periodieke incasso "… creditcard ICS-klantnummer …" | niets: ik boek hem als interne overboeking met rekening Creditcard |
 
-Een openstaande factuur op rekening **Mollie** is geen match voor een betaling op Knab.
+Een openstaande factuur op rekening **Mollie** of **Creditcard** is geen match voor een betaling op Knab.
 
 ## 3. Lessen: product en relatie
 
@@ -83,9 +86,13 @@ kolom incl. btw). Gebruikelijk:
 Past het bedrag bij geen product, of bij meer dan één, leg het voor.
 
 Gedeeltelijke seizoensreeks (iemand stapt in een lopende reeks, betaalt alleen de resterende
-lessen, bijv. 32,00 = 2 × 16,00): nooit een breuk als aantal, want de API rondt het aantal af op
-twee decimalen. Gebruik als regel `"product": "Qigong | Seizoensreeks 60 min (2 van 7 lessen)"`,
+lessen, bijv. 32,00 = 2 × 16,00): de API rondt het aantal af op twee decimalen, dus 2/7 kan niet
+als aantal. Gebruik als regel `"product": "Qigong | Seizoensreeks 60 min (2 van 7 lessen)"`,
 `"quantity"`: het aantal lessen, `"unitprice": "13.2231"` (16,00 incl. btw). Leg het voor.
+
+Een breuk die precies in twee decimalen past, kan wel als aantal, met het product zelf als regel.
+Bijv. een rit van een 5-rittenkaart 90 min (23,00 = 20% van 115,00): `"product": "Qigong |
+5-rittenkaart 90 min"`, `"unitprice": "95.0413"`, `"quantity": 0.2`.
 
 Relatie: neem de bekende relatie uit `knab.py`. Is er geen, zoek met `acumulus.py klanten
 "<achternaam>"` en stel de actieve relatie voor die past; zeg erbij als de voorletters het niet

@@ -1,0 +1,25 @@
+{
+  "administratie": "white-sun",
+  "contactid": 9784471,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-12-06",
+  "concept": 0,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6L03IP0EG000009",
+    "omschrijving": "Les vrijdag, 20261203140126TR"
+  },
+  "regels": [
+    {
+      "product": "Qigong | 5-rittenkaart 90 min",
+      "unitprice": "95.0413",
+      "vatrate": 21,
+      "quantity": 0.2
+    }
+  ],
+  "factuurnummer": "20260333",
+  "entryid": "63725119"
+}
