@@ -13,4 +13,5 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[ward-2026-11-27]] — Ward 2026-11-27 - warn, prd-k3s-6 en prd-k3s-7 kort onbereikbaar, bij hercontrole weer ok
 - [[ward-2026-12-01]] — Ward 2026-12-01 - warn, prd-k3s-5 t/m 8 kort onbereikbaar, bij nagaan weer ok
 - [[ward-2026-12-02]] — Ward 2026-12-02 - herstel: 4 host(s) weer ok
+- [[ward-2026-12-07-3]] — Ward 2026-12-07 - herstel: 4 host(s) weer ok
 - [[ward-2026-12-07]] — Ward 2026-12-07 - warn, shared-hosting onbereikbaar: ha-proxy-0 weigert de SSH-sleutel, k3s-0/1/2 erachter dus ook
