@@ -222,3 +222,28 @@ watcher of dashboard voor Ward veranderen.
   veranderd.
 - `log_uitlezen` crashte op een event `system/permission_denied`, waarin `message` tekst is in plaats
   van een object. Gevonden bij de test van Loes (zelfde code), in beide runners hersteld (07-12).
+
+## Stap 10: een job per check, subjects die geen host zijn (PKI-1171)
+
+- Voorbereiding op de herstartcheck (PKI-1172, elk uur), onder PKI-1170. Elke check heeft nu een
+  eigen launchd-job (`scripts/ward/nl.crimsoncricket.ward-<check>.plist`, `ward_runner.py --alleen
+  <check>`), alle vier nog elke dag om 9:00, en een eigen lock (`~/.ward/locks/`), status
+  (`~/.ward/status/`), log (`~/.ward/logs/<check>.log`), run-notitie en sessie met Ward. De oude job
+  `nl.crimsoncricket.ward` en `~/.ward/status.json` vervallen. Zonder `--alleen` draaien alle checks
+  na elkaar, elk apart.
+- De check `hosts` verhuisde uit de runner naar `scripts/ward/checks/hosts.py`. Een check geeft nu
+  `{subject: (uitkomst, details)}`; bij de bestaande checks is een subject nog steeds een host.
+- `kern` heet nu `fingerprint`, in de code en de documentatie (hetzelfde woord als bij Loes).
+- Meldingen heten nu `ward-<datum>-<check>.md`: twee checks die tegelijk een melding schrijven,
+  kiezen zo nooit hetzelfde pad.
+- Een fout in een check maakt de run `failed` (eerder bleef hij op `running`), en een onleesbaar
+  statusbestand is een fout in plaats van een lege status.
+- `interval` in [[ward]] is per check: `[hosts 2d, cpu 2d, schijf 2d, pvc 2d]`.
+- Getest zonder SSH: offline tests in `scripts/ward/test_ward.py` (fingerprints, veranderingen,
+  `hosts`, lock en status per check, twee checks naast elkaar, een fout in een check, een mislukte
+  sessie, de runner met `--dry-run --uitkomsten`). De veranderingen en aandachtspunten van de oude
+  en de nieuwe runner vergeleken op alle combinaties van nagemaakte uitkomsten per check (124
+  gevallen): gelijk.
+- Overgezet (07-12): `~/.ward/status.json` gesplitst in `~/.ward/status/{hosts,cpu,schijf}.json`
+  (`pvc` had nog geen geslaagde run; het oude bestand staat als `status.json.voor-pki-1171`), de oude
+  job uit launchd gehaald en de vier nieuwe geladen.

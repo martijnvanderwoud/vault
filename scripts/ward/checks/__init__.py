@@ -2,14 +2,17 @@
 
 - `NAAM`: de naam van de check, ook de sleutel van zijn deel in data/ward/baseline.json
 - `check(hosts, referentie)`: krijgt de hostlijst en zijn deel van de referentie, en geeft
-  {host: (uitkomst, details)} terug, met uitkomst `ok`, `warn` of `alarm`
-- optioneel `kern(details)`: het deel van de details bij `warn` of `alarm` dat telt als verandering,
-  voor details met een waarde die elke dag anders is (zoals het schijfgebruik). Zonder `kern` telt
-  de hele reden.
+  {subject: (uitkomst, details)} terug, met uitkomst `ok`, `warn` of `alarm`. Een subject is waar
+  een uitkomst over gaat: bij de huidige checks een host, maar het kan ook iets anders zijn, zoals
+  een workload (de pods ervan verhuizen tussen nodes).
+- optioneel `fingerprint(details)`: het deel van de details bij `warn` of `alarm` dat bepaalt of een
+  bevinding veranderd is, voor details met een waarde die elke dag anders is (zoals het
+  schijfgebruik). Zonder `fingerprint` telt de hele reden.
 
-Een nieuwe check komt in `CHECKS`.
+Een nieuwe check komt in `CHECKS` en krijgt een eigen launchd-job (scripts/ward/).
 """
-from . import cpu, pvc, schijf
+from . import cpu, hosts, pvc, schijf
 
-CHECKS = [cpu, schijf, pvc]
+CHECKS = [hosts, cpu, schijf, pvc]
+PER_NAAM = {check.NAAM: check for check in CHECKS}
 UITKOMSTEN = ['ok', 'warn', 'alarm']  # van goed naar slecht

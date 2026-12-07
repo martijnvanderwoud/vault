@@ -25,16 +25,25 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   een stille fout is uitgesloten.
 - **Dagelijks om 9:00, met launchd.** launchd haalt een gemiste run in na slaapstand, maar niet als
   de laptop uit staat.
+- **Een launchd-job per check** (PKI-1171), zoals bij Fien (een job per taak). Checks hebben een
+  ander ritme nodig (herstarts van pods elk uur, de CPU-flags dagelijks), en zo houdt een mislukte
+  of trage check de andere niet op. Elke check heeft daarom ook een eigen lock, status, run-notitie
+  en sessie met Ward. Wat ze nog delen is de runner zelf; een fout daarin raakt alle checks, net als
+  de SSH- en mailcode die Ward en Loes delen.
 - **De agent heet Ward,** van *ward* (bewaken, vergelijk *warden*) en omdat het een Nederlandse
   naam is. De naam staat in de sessienaam, in de meldingen en in de onderwerpregel van de mails.
 
 ## Checks en uitkomsten
 
 - **De checks zijn deterministisch, Ward is een agent.** Een gewone dag kost geen model. De runner
-  start alleen een sessie met Ward als een host slechter wordt.
+  start alleen een sessie met Ward als een subject slechter wordt.
 - **Checks als losse modules** in `scripts/ward/checks/`, met één interface: hostlijst en referentie
-  erin, per host `ok`, `warn` of `alarm` met details eruit. Het vergelijken van de hostlijst zit in
-  de runner als check `hosts`, want dat geldt voor alle checks.
+  erin, per subject `ok`, `warn` of `alarm` met details eruit. Ook de check `hosts` (de hostlijst
+  tegenover de referentie) is sinds PKI-1171 zo'n module, zodat hij een eigen job kan hebben; eerder
+  zat hij in de runner.
+- **Een subject in plaats van een host** (PKI-1171). Tot PKI-1171 gaf een check per host een
+  uitkomst. Een herstart van een pod hoort bij een workload, niet bij een node: pods verhuizen tussen
+  nodes. Een host is daarom één soort subject; de runner kijkt niet wat een subject is.
 - **Drie uitkomsten:** `ok`, `warn` (ander CPU-model, host onbereikbaar, host erbij of weg) en
   `alarm` (`avx512vbmi` aanwezig). Een ander model zonder VBMI is nog niet gevaarlijk, maar wel een
   vroeg teken dat TransIP iets verandert.
@@ -62,8 +71,9 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
 
 ## Alleen melden bij een verandering
 
-- **Vergelijken met de laatste geslaagde run** in `~/.ward/status.json`, buiten de vault, zodat er
-  niet elke dag een bestand in git wijzigt. Een verandering is een andere uitkomst, of bij `warn`
+- **Vergelijken met de laatste geslaagde run van dezelfde check** in `~/.ward/status/<check>.json`
+  (tot PKI-1171 één `status.json` voor alle checks), buiten de vault, zodat er niet elke dag een
+  bestand in git wijzigt. Een verandering is een andere uitkomst, of bij `warn`
   of `alarm` een andere reden. Een bekend probleem levert niet elke dag een nieuwe mail op.
 - **Bij onbereikbaar telt de foutmelding van ssh niet,** want die verschilt van dag tot dag. Een
   host die er vorige keer niet was, telt als vorige `ok`.
@@ -74,16 +84,24 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
 - **Bij `schijf` telt alleen de band, niet het percentage** (PKI-1161). Het percentage verandert
   elke dag; zat het in de vergelijking, dan startte een host boven de drempel elke dag een sessie
   met Ward. De details beginnen daarom met de band (`75% of meer: 82% van / gebruikt, ...`), en de
-  module heeft een `kern(details)` die alleen de band teruggeeft. De runner gebruikt die bij het
+  module heeft een `fingerprint(details)` die alleen de band teruggeeft. De runner gebruikt die bij het
   vergelijken en voor de aandachtspunten op het dashboard (de watcher meldt elk nieuw aandachtspunt,
   dus ook die moeten stabiel zijn). Het percentage staat in de run-notitie en in de prompt van Ward.
   Van `warn` naar `alarm` en terug is wel een verandering.
 - **Bij `pvc` telt per node welke PVC in welke band zit** (PKI-1162). Een node kan meerdere
   bevindingen hebben, dus de details beginnen met alle bevindingen zonder percentage (gescheiden
-  door `; `), dan ` | ` en de percentages. `kern` geeft het deel voor ` | `.
+  door `; `), dan ` | ` en de percentages. `fingerprint` geeft het deel voor ` | `.
+- **`fingerprint`, niet `kern`** (PKI-1171), voor het deel van een bevinding dat bepaalt of hij
+  veranderd is: hetzelfde woord als bij Loes, en duidelijker.
 - **Mislukt Ward, dan blijft de oude status staan.** Zo probeert de volgende run het opnieuw, in
   plaats van dat een alarm alleen in een gemiste macOS-melding staat.
-- **Een lock** (`flock` op `~/.ward/runner.lock`), zodat twee runs niet overlappen.
+- **Een lock per check** (`flock` op `~/.ward/locks/<check>.lock`), zodat twee runs van dezelfde
+  check niet overlappen, terwijl verschillende checks wel tegelijk mogen draaien.
+- **Een onleesbaar statusbestand is een fout,** geen lege status (PKI-1171). Als lege status zou
+  elke bekende bevinding opnieuw een sessie en een mail opleveren, zonder dat duidelijk is waarom.
+  Alleen een check die nog nooit geslaagd is, heeft geen status.
+- **Een fout in een check maakt de run `failed`** (PKI-1171), met de reden op het dashboard. Eerder
+  bleef de run dan op `running` staan tot het dashboard zag dat het proces weg was.
 
 ## De sessie met Ward
 
@@ -102,8 +120,9 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   auto-commit van de vault niet meedoen. Ward mag alleen zijn eigen melding schrijven.
 - **De runner schrijft de status, niet het model,** en keurt de sessie pas goed als de melding er
   is, een mail gelukt is en Ward `WARD_STATUS: done` meldt.
-- **Ward krijgt de veranderingen in de prompt** (`[vorige, nu]` per host), naast alle hosts die niet
-  `ok` zijn. Melding en mail gaan over de verandering.
+- **Ward krijgt de veranderingen in de prompt** (`[vorige, nu]` per subject), naast alle subjects
+  die niet `ok` zijn, van één check: elke check met een verandering naar slechter heeft een eigen
+  sessie. Melding en mail gaan over de verandering.
 
 ## Dashboard en geschiedenis
 
@@ -112,14 +131,15 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
 - **Eén run-notitie per check, bij elke run opnieuw geschreven.** Zo staat de status per check op
   het dashboard, en houdt de watcher per notitie bij wat hij gemeld heeft, waardoor een bekende
   bevinding niet elke dag een nieuwe melding geeft. Tijdens `running` blijven de aandachtspunten
-  van de vorige run staan, om dezelfde reden. Dat de rijen op aparte runs lijken, neem ik voor lief
-  (18-11): met meer checks zie je zo meteen welke check een probleem heeft.
-- **Hosts die niet `ok` zijn, zijn aandachtspunten** en blijven op het dashboard tot de host weer
+  van de vorige run staan, om dezelfde reden. Sinds PKI-1171 is elke rij ook echt een aparte run.
+- **Subjects die niet `ok` zijn, zijn aandachtspunten** en blijven op het dashboard tot het subject weer
   `ok` is of ik de referentie aanpas. `resolved` zetten helpt niet: de volgende run schrijft de
   notitie opnieuw.
 - **`failed` alleen voor de checks waarvoor Ward nodig was.** De melding komt van de watcher, niet
   van de runner, zodat er niet twee komen.
-- **Een verouderde run valt op via `interval: 2d`** (het blok `Stil` op het dashboard).
+- **Een verouderde run valt op via `interval`, per check** (het blok `Stil` op het dashboard), zoals
+  bij Fien: `[hosts 2d, cpu 2d, schijf 2d, pvc 2d]`. Een check met een ander schedule krijgt een
+  eigen duur.
 - **De run-notities staan niet in git:** ze wijzigen elke dag, en de geschiedenis staat elders.
 - **De geschiedenis staat in `meldingen/`, niet in `inbox/`.** Een melding per bevinding of herstel
   is geschiedenis, en die vervuilt de inbox.

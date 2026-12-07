@@ -6,7 +6,7 @@ die boven de `warn`-drempel blijft, heeft een probleem dat image-GC niet oplost.
 host die niet antwoordt en bij uitvoer die niet te lezen is, nooit `ok`.
 
 Het percentage verandert elke dag. Daarom begint `details` bij `warn` en `alarm` met de band
-(bijvoorbeeld `75% of meer`), gevolgd door `: ` en het percentage; `kern` geeft alleen de band, en
+(bijvoorbeeld `75% of meer`), gevolgd door `: ` en het percentage; `fingerprint` geeft alleen de band, en
 alleen die telt als verandering. Zo start een host die in dezelfde band blijft niet elke dag een
 sessie met Ward.
 """
@@ -49,7 +49,7 @@ def beoordeel(returncode, stdout, stderr, referentie):
     return 'ok', gebruik
 
 
-def kern(details):
+def fingerprint(details):
     """Wat telt als verandering: bij een drempel alleen de band, anders de hele reden."""
     voor, scheiding, _ = details.partition(': ')
     if scheiding and voor.endswith('% of meer'):

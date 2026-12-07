@@ -15,9 +15,9 @@ over SSH: geen tunnel en geen lokale poorten. Welke node dat is, staat per clust
 niet antwoordt, uitvoer die niet te lezen is, een PVC waarvan de naam niet te vinden is (de uuid
 blijft dan in de details staan) en een k3s-node van een cluster dat niet in de referentie staat.
 
-Per node kunnen meerdere PVC's een bevinding hebben. De details beginnen daarom met de kern: per
+Per node kunnen meerdere PVC's een bevinding hebben. De details beginnen daarom met de fingerprint: per
 bevinding de band of de reden, zonder percentage, gescheiden door `; `. Daarna `` | `` en het
-percentage en wat er vrij is. `kern` geeft alleen het deel voor `` | ``, en alleen dat telt als
+percentage en wat er vrij is. `fingerprint` geeft alleen het deel voor `` | ``, en alleen dat telt als
 verandering: een PVC die in dezelfde band blijft, start niet elke dag een sessie met Ward.
 """
 import re
@@ -83,7 +83,7 @@ def namen_lezen(returncode, stdout, stderr):
 
 
 def samenvatten(bevindingen, ok_tekst):
-    """(uitkomst, details) uit een lijst (uitkomst, kern, detail) voor één node."""
+    """(uitkomst, details) uit een lijst (uitkomst, fingerprint, detail) voor één node."""
     niet_ok = sorted((b for b in bevindingen if b[0] != 'ok'), key=lambda b: (-UITKOMSTEN.index(b[0]), b[1]))
     if not niet_ok:
         return 'ok', ok_tekst
@@ -119,7 +119,7 @@ def beoordeel(uitvoer, namen, namen_fout, referentie):
     return samenvatten(bevindingen, ', '.join(gebruik) or 'geen PVC\'s gemount')
 
 
-def kern(details):
+def fingerprint(details):
     """Wat telt als verandering: het deel voor de scheiding, zonder percentages."""
     return details.partition(SCHEIDING)[0]
 
