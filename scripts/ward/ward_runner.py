@@ -53,7 +53,7 @@ from checks import CHECKS, UITKOMSTEN  # noqa: E402
 VAULT = Path(__file__).resolve().parent.parent.parent
 REFERENTIE = VAULT / 'data/ward/baseline.json'
 HEADLESS = Path(__file__).resolve().parent / 'headless'
-MAIL_HOOK = Path(__file__).resolve().parent / 'mail_hook.py'
+MAIL_HOOK = VAULT / 'scripts/agent_mail_hook.py'
 MELDINGEN = VAULT / 'gebieden/werk/ward-bewaking/meldingen'  # bevindingen en herstel, de geschiedenis van Ward
 
 HOME = Path.home()
@@ -220,7 +220,7 @@ def claude_args(notitie):
     # Mijn globale CLAUDE.md noemt tools en scripts die Ward niet mag.
     settings['claudeMdExcludes'] = [str(HOME / '.claude/CLAUDE.md')]
     settings['hooks'] = {'PreToolUse': [{'matcher': 'mcp__claude_ai_Gmail__.*', 'hooks': [
-        {'type': 'command', 'command': '/usr/bin/python3 -I "%s"' % MAIL_HOOK}]}]}
+        {'type': 'command', 'command': '/usr/bin/python3 -I "%s" Ward' % MAIL_HOOK}]}]}
     # Geen --strict-mcp-config: dat zet de claude.ai-koppelingen uit, en de mail gaat via Gmail daar.
     return ['--add-dir', str(MELDINGEN), '--setting-sources', 'project,local', '--settings', json.dumps(settings),
             '--permission-mode', 'dontAsk', '--permission-prompts', 'none']

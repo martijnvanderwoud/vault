@@ -1,0 +1,21 @@
+{
+  "server": "pompkracht-prd-k3s-0",
+  "namespace": "prd-1",
+  "overlap_minuten": 5,
+  "eigen_pakketten": ["nl.pompkracht."],
+  "apps": {
+    "rostering-engine": {"release": "rostering-engine", "formaat": "spring", "repo": "rostering-engine"},
+    "rostering-application": {"release": "rostering-application", "formaat": "spring", "repo": "rostering-application"},
+    "rostering-api": {"release": "rostering-api", "formaat": "tslog", "repo": "rostering-api"},
+    "iam": {"release": "web-app-iam", "formaat": "spring", "repo": "iam"},
+    "more": {"release": "web-app-more", "formaat": "spring", "repo": "more"},
+    "roep": {"release": "web-app-roep", "formaat": "spring", "repo": "roep"},
+    "cata": {"release": "web-app-cata", "formaat": "spring", "repo": "cata"},
+    "ats": {"release": "web-app-ats", "formaat": "spring", "repo": "ats"},
+    "insights": {"release": "web-app-insights", "formaat": "spring", "repo": "insights"},
+    "notifications": {"release": "notifications", "formaat": ["logback", "logfmt", "jul"], "repo": "notifications"},
+    "portal": {"release": "web-app-portal", "formaat": "spring", "repo": "portal"},
+    "profile-presentation-ui": {"release": "profile-presentation-ui", "formaat": "nextjs", "repo": "profile-presentation-ui",
+      "normaliseren": [["(presentation id) \\S+", "\\1 <id>"]]}
+  }
+}

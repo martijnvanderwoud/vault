@@ -1,0 +1,9 @@
+[
+  {
+    "fingerprint": "10f6fc3f1750",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "[Connection] Response Heartbeat(key: <n>, version: <n>)",
+    "reden": "Rebalance of the consumer group at a pod start or rollout: kafkajs logs the heartbeat response 'The group is rebalancing, so a rejoin is needed' as ERROR and rejoins by itself. Suppressing it in rostering-api would need a custom logCreator; not worth it for a short burst per rollout (decided 2026-12-07)."
+  }
+]

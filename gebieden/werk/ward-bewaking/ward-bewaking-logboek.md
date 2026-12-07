@@ -213,3 +213,10 @@ watcher of dashboard voor Ward veranderen.
   is de server van shared-hosting. `shared-hosting-k3s-2` heeft geen PVC's. De `warn`:
   `prd-1/data-sonatype-nexus3-0` op `pompkracht-prd-k3s-7` zit op 85% (20,7 GB vrij). Verder het
   hoogst: `prd-1/backups-bareos-storage-0` 73%, `staging/testdata-manager` 68%.
+
+## Stap 9: mailhook gedeeld met Loes (PKI-1166)
+
+- `mail_hook.py` kreeg de naam van de agent als argument, zodat Loes ([[loes-logbewaking]])
+  dezelfde hook gebruikt, en verhuisde naar `scripts/agent_mail_hook.py`, naast `agentruns.py`.
+  Zonder naam weigert de hook elke aanroep. De runner van Ward geeft `Ward` mee; verder is er niets
+  veranderd.

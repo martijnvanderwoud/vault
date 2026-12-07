@@ -130,7 +130,7 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 | --- | --- |
 | Runner en checks | `scripts/ward/ward_runner.py`, `ssh.py`, `checks/` |
 | Referentie | `data/ward/baseline.json` |
-| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node), `mail_hook.py` (alleen mail aan mij) |
+| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node), `scripts/agent_mail_hook.py Ward` (alleen mail aan mij, gedeeld met Loes) |
 | Schedule | `scripts/ward/nl.crimsoncricket.ward.plist`, geladen in `~/Library/LaunchAgents/` |
 | Meldingen (bevindingen en herstel) | `meldingen/ward-<datum>.md` in deze map |
 | Run-notities voor het dashboard | `runs/ward-<check>.md` in deze map, niet in git |

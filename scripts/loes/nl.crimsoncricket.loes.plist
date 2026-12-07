@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>nl.crimsoncricket.loes</string>
+    <key>ProgramArguments</key>
+    <array>
+        <!-- launchd breidt ~ en $HOME niet uit, de shell wel: zo staan er geen absolute paden in -->
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>mkdir -p "$HOME/.loes/logs" &amp;&amp; exec /usr/bin/python3 -I "$HOME/vault/scripts/loes/loes_runner.py" &gt;&gt; "$HOME/.loes/logs/runner.log" 2&gt;&amp;1</string>
+    </array>
+    <!-- Elk uur. Na slaapstand start launchd één gemiste run; de runner haalt op vanaf de laatst
+         geziene regel, dus de tussenliggende uren gaan niet verloren (zolang kubectl ze nog heeft). -->
+    <key>StartInterval</key>
+    <integer>3600</integer>
+</dict>
+</plist>

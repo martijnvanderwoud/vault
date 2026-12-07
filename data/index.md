@@ -9,6 +9,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 
 - [[data/facturen/index|facturen]]
 - [[data/hardlopen/index|hardlopen]]
+- [[data/loes/index|loes]]
 - [[data/relaties/index|relaties]]
 - [[data/uitgaven/index|uitgaven]]
 - [[data/urenfactuur/index|urenfactuur]]

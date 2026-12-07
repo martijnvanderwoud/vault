@@ -33,3 +33,5 @@ __pycache__/
 gebieden/agents/dashboard.md
 # Run-notities van Ward: elke dag opnieuw geschreven, de geschiedenis staat in meldingen/
 gebieden/werk/ward-bewaking/runs/
+# Run-notitie van Loes: elk uur opnieuw geschreven, de geschiedenis staat in meldingen/
+gebieden/werk/loes-logbewaking/runs/

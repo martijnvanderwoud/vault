@@ -9,6 +9,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 
 - [[gebieden/werk/dependabot-routine/index|dependabot-routine]]
 - [[gebieden/werk/docker-images-opruimen/index|docker-images-opruimen]]
+- [[gebieden/werk/loes-logbewaking/index|loes-logbewaking]]
 - [[gebieden/werk/logmytime-archiveren/index|logmytime-archiveren]]
 - [[gebieden/werk/npm-develop-versies-opruimen/index|npm-develop-versies-opruimen]]
 - [[gebieden/werk/productie-releases/index|productie-releases]]

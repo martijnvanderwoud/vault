@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Gmail__send_message",
+      "Bash(/usr/bin/python3 -I ~/vault/scripts/loes/nagaan.py *)",
+      "Read(~/IdeaProjects/pompkracht/**)",
+      "Bash(date *)",
+      "Bash(date)"
+    ],
+    "deny": [
+      "Read(~/IdeaProjects/pompkracht/**/.env)",
+      "Read(~/IdeaProjects/pompkracht/**/.env.*)",
+      "Read(~/IdeaProjects/pompkracht/**/secrets.yaml)",
+      "Read(~/IdeaProjects/pompkracht/**/*.pem)",
+      "Read(~/IdeaProjects/pompkracht/**/*.key)"
+    ]
+  }
+}
