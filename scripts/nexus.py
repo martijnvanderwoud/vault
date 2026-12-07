@@ -1,4 +1,5 @@
-"""Toegang tot de REST API van Nexus (sonatype.pompkracht.nl), voor het opruimen van npm-develop-versies.
+"""Toegang tot de REST API van Nexus (sonatype.pompkracht.nl), voor het opruimen van npm-develop-versies
+en Docker-tags.
 
 De servicegebruiker komt uit NEXUS_USERNAME en NEXUS_PASSWORD in ~/vault/.env en wordt nooit getoond.
 
@@ -48,13 +49,14 @@ def packument(pakket, repo=REPO):
 
 
 def verwijder(component_id):
-    """Verwijdert een component (een versie van een package) met alle assets."""
+    """Verwijdert een component (een versie van een package, of een Docker-tag) met alle assets."""
     verzoek(NEXUS + '/components/' + urllib.parse.quote(component_id), method='DELETE')
 
 
-def componenten(repo=REPO):
-    """Alle componenten in de repo, over alle pagina's van /search heen."""
-    params = {'repository': repo}
+def componenten(repo=REPO, **filters):
+    """Alle componenten in de repo, over alle pagina's van /search heen. `filters` gaan mee als
+    zoekparameters, bijvoorbeeld name='pompkracht/cata'."""
+    params = dict(filters, repository=repo)
     while True:
         antwoord = nexus('/search', params)
         yield from antwoord['items']

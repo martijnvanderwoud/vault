@@ -1,28 +1,35 @@
 #!/usr/bin/python3
-"""Runner van Fien: ruimt op wat af is, zonder model. Twee taken:
+"""Runner van Fien: ruimt op wat af is, zonder model. Drie taken:
 
 - `taken`: archiveert de LogMyTime-taken waarvan het issue af is, met logmytime_taken_archiveren.py
   (hooguit --max taken, standaard 100). Plan: gebieden/vault/logmytime-taken-archiveren-plan.md.
 - `npm`: verwijdert de oude develop-versies van onze npm-packages uit Nexus, met nexus_opruimen.py
   (hooguit --max-npm versies, standaard 50). Zie gebieden/werk/npm-develop-versies-opruimen/.
+- `docker`: verwijdert de oude tags van onze Docker-images uit Nexus, met nexus_docker_opruimen.py
+  (hooguit --max-docker tags, standaard 50). Zie gebieden/werk/docker-images-opruimen/.
 
-    fien_runner.py [--dry-run] [--alleen taken|npm] [--max N] [--max-npm N]
+    fien_runner.py [--dry-run] [--alleen taken|npm|docker] [--max N] [--max-npm N] [--max-docker N]
 
-Zonder --alleen draait de runner beide taken na elkaar; mislukt de ene, dan draait de andere toch.
-launchd start ze apart: `taken` elke maandag om 8:00 (scripts/fien/nl.crimsoncricket.fien.plist) en
-`npm` elke dag om 8:05 (scripts/fien/nl.crimsoncricket.fien-npm.plist). Logs in ~/.fien/logs/.
+Zonder --alleen draait de runner alle taken na elkaar; mislukt de ene, dan draaien de andere toch.
+launchd start ze apart: `taken` elke maandag om 8:00 (scripts/fien/nl.crimsoncricket.fien.plist),
+`npm` elke dag om 8:05 (scripts/fien/nl.crimsoncricket.fien-npm.plist) en `docker` elke dag om 8:10
+(scripts/fien/nl.crimsoncricket.fien-docker.plist). Logs in ~/.fien/logs/.
 
 Voor het agents-dashboard schrijft de runner per taak een run-notitie in
 gebieden/werk/logmytime-archiveren/runs/ (gebieden/agents/agent-runs.md): `fien-<jaar>-w<week>.md`
-(onderwerp `taken`, één per week) en `fien-<jjjj-mm-dd>-npm.md` (onderwerp `npm`, één per dag). Bij
-de start `running`, aan het eind `done` of `failed`.
+(onderwerp `taken`, één per week), `fien-<jjjj-mm-dd>-npm.md` (onderwerp `npm`, één per dag) en
+`fien-<jjjj-mm-dd>-docker.md` (onderwerp `docker`, één per dag). Bij de start `running`, aan het eind
+`done` of `failed`.
 Aandachtspunten bij `taken`: taken die door `--max` of een fout blijven liggen en taken met een
 issue-ID dat YouTrack niet kent. Bij `npm`: versies die door `--max-npm` of een fout blijven liggen
 en packages die zijn overgeslagen omdat een publicatietijd ontbreekt. Wat gearchiveerd of verwijderd
 is, taken zonder issue-ID en een verschoven `latest` (verwacht, nexus-public #437) staan alleen in de
-tekst. Verandert een andere dist-tag dan `latest`, dan stopt `npm` als `failed`. Zonder
+tekst. Verandert een andere dist-tag dan `latest`, dan stopt `npm` als `failed`. Bij `docker`: tags
+die door `--max-docker` of een fout blijven liggen en onbekende tags buiten het schema; de bekende
+uitzonderingen staan alleen in de tekst. Verdwijnt bij het verwijderen ook een andere tag, dan stopt
+`docker` als `failed`. Zonder
 aandachtspunten wacht een run niet op mij. De melding komt van de watcher. Een tweede run in dezelfde
-week (`taken`) of op dezelfde dag (`npm`) schrijft dezelfde notitie opnieuw.
+week (`taken`) of op dezelfde dag (`npm`, `docker`) schrijft dezelfde notitie opnieuw.
 
 `--dry-run` toont alleen de plannen, zonder run-notitie en zonder iets te veranderen.
 Draai met /usr/bin/python3: de pyenv-python3 heeft geen SSL.
@@ -39,6 +46,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agentruns  # noqa: E402
 import logmytime_taken_archiveren as archief  # noqa: E402
+import nexus_docker_opruimen  # noqa: E402
 import nexus_opruimen  # noqa: E402
 
 VAULT = Path(__file__).resolve().parent.parent
@@ -46,7 +54,8 @@ RUNS = VAULT / 'gebieden/werk/logmytime-archiveren/runs'
 VELDEN = ('description', 'agent', 'onderwerp', 'status', 'started', 'ended', 'reason', 'step', 'aandacht',
           'resume', 'pid', 'gearchiveerd', 'wacht', 'open', 'verwijderd', 'over')
 RESUME = {'taken': 'launchctl kickstart gui/$(id -u)/nl.crimsoncricket.fien',
-          'npm': 'launchctl kickstart gui/$(id -u)/nl.crimsoncricket.fien-npm'}
+          'npm': 'launchctl kickstart gui/$(id -u)/nl.crimsoncricket.fien-npm',
+          'docker': 'launchctl kickstart gui/$(id -u)/nl.crimsoncricket.fien-docker'}
 
 
 def nu_lokaal():
@@ -233,12 +242,94 @@ def npm(moment, path, args):
     return bool(fout)
 
 
+def docker_verslag(moment, images, te_verwijderen, gedaan, maximum, fout):
+    delen = ['# Fien: Docker-tags %s' % moment.date().isoformat(), '',
+             'Run van %s. Per image blijven de nieuwste en de vorige productieversie met hun release '
+             'candidates, de release candidates boven de nieuwste productieversie, `latest`, de bekende '
+             'uitzonderingen en tags met de digest van een tag die blijft; de andere tags gaan weg uit '
+             'docker-repo op sonatype.pompkracht.nl. Regel en uitleg: [[docker-images-opruimen]].' % (
+                 moment.isoformat())]
+    if fout:
+        delen += ['', '**Mislukt:** %s' % fout]
+    delen += ['', '## Verwijderd (%d)' % len(gedaan), '',
+              '\n'.join('- %s:%s' % (t.image, t.tag) for t in gedaan) or '- geen']
+    over = te_verwijderen[len(gedaan):]
+    if over:
+        delen += ['', '## Blijven liggen (%d, %s)' % (len(over), 'door de fout' if fout else '--max-docker %d' % maximum),
+                  '', '\n'.join('- %s:%s' % (t.image, t.tag) for t in over)]
+    onbekend = [t for i in images for t in i.onbekend]
+    if onbekend:
+        delen += ['', '## Onbekende tags (%d)' % len(onbekend), '',
+                  'Buiten het schema `X.Y.Z`, `X.Y.Z-rc.N` en `latest`, en niet bij de bekende uitzonderingen. '
+                  'Ze blijven staan.', '', '\n'.join('- %s:%s' % (t.image, t.tag) for t in onbekend)]
+    bekend = [(t, reden) for i in images for t, reden in i.blijft if reden.startswith('bekende uitzondering')]
+    if bekend:
+        delen += ['', '## Bekende uitzonderingen (%d)' % len(bekend), '',
+                  '\n'.join('- %s:%s' % (t.image, t.tag) for t, _ in bekend)]
+    delen += ['', '## Per image, vóór de run (%d)' % len(images), '',
+              '\n'.join('- %s: %d tags, %d blijven, %d weg' % (i.naam, len(i.tags), len(i.blijft), len(i.weg))
+                        for i in images) or '- geen',
+              '', 'De runner schrijft deze notitie; zie [[fien]].']
+    return '\n'.join(delen) + '\n'
+
+
+def docker_aandacht(images, te_verwijderen, gedaan, fout):
+    over = te_verwijderen[len(gedaan):]
+    reden = 'door de fout' if fout else '--max-docker'
+    return (['blijft liggen (%s): %s:%s' % (reden, t.image, t.tag) for t in over]
+            + ['onbekende tag: %s:%s' % (t.image, t.tag) for i in images for t in i.onbekend])
+
+
+def docker(moment, path, args):
+    """Taak `docker`: oude Docker-tags uit Nexus verwijderen. Geeft True als de taak mislukte."""
+    titel = 'Fien: Docker-tags %s' % moment.date().isoformat()
+    if not args.dry_run:
+        run_starten(path, 'docker', moment, titel)
+    stap, gedaan, plan = 'plan', [], None
+    try:
+        plan = nexus_docker_opruimen.opruimplan()
+        images, te_verwijderen = plan
+        print('docker: %d images, %d tags weg, %d onbekend' % (
+            len(images), len(te_verwijderen), sum(len(i.onbekend) for i in images)))
+        if args.dry_run:
+            for t in te_verwijderen:
+                print('  verwijderen: %s:%s' % (t.image, t.tag))
+            for i in images:
+                for t in i.onbekend:
+                    print('  onbekend: %s:%s' % (t.image, t.tag))
+            return False
+        stap = 'verwijderen'
+        for t in nexus_docker_opruimen.verwijderen(images, te_verwijderen, args.max_docker):
+            gedaan.append(t)
+            print('  verwijderd: %s:%s' % (t.image, t.tag))
+        fout = None
+    except Exception as e:  # noqa: BLE001 - elke fout moet als `failed` op het dashboard komen
+        traceback.print_exc()
+        fout = '%s: %s' % (type(e).__name__, e)
+        if args.dry_run:
+            return True
+
+    velden = eindvelden('docker', moment, stap, fout)
+    if plan:
+        images, te_verwijderen = plan
+        velden.update(aandacht=docker_aandacht(images, te_verwijderen, gedaan, fout), verwijderd=len(gedaan),
+                      over=len(te_verwijderen) - len(gedaan))
+        tekst = docker_verslag(moment, images, te_verwijderen, gedaan, args.max_docker, fout)
+    else:
+        tekst = mislukt_bij_plan(titel, fout)
+    run_schrijven(path, 'docker', velden, tekst)
+    print('docker %s: %s, %d verwijderd' % (velden['status'], path.name, len(gedaan)))
+    return bool(fout)
+
+
 def main():
-    parser = argparse.ArgumentParser(description='Runner van Fien: LogMyTime-taken archiveren en npm-versies opruimen.')
+    parser = argparse.ArgumentParser(description='Runner van Fien: LogMyTime-taken archiveren, npm-versies en Docker-tags opruimen.')
     parser.add_argument('--dry-run', action='store_true', help='alleen de plannen tonen')
-    parser.add_argument('--alleen', choices=('taken', 'npm'), help='alleen deze taak draaien')
+    parser.add_argument('--alleen', choices=('taken', 'npm', 'docker'), help='alleen deze taak draaien')
     parser.add_argument('--max', type=int, default=100, help='hooguit zoveel taken archiveren (standaard 100)')
     parser.add_argument('--max-npm', type=int, default=50, help='hooguit zoveel npm-versies verwijderen (standaard 50)')
+    parser.add_argument('--max-docker', type=int, default=50,
+                        help='hooguit zoveel Docker-tags verwijderen (standaard 50)')
     args = parser.parse_args()
     sys.stdout.reconfigure(line_buffering=True)
     moment = nu_lokaal()
@@ -251,6 +342,9 @@ def main():
     if args.alleen in (None, 'npm'):
         start = nu_lokaal()
         mislukt |= npm(start, RUNS / ('fien-%s-npm.md' % start.date().isoformat()), args)
+    if args.alleen in (None, 'docker'):
+        start = nu_lokaal()
+        mislukt |= docker(start, RUNS / ('fien-%s-docker.md' % start.date().isoformat()), args)
     if not args.dry_run:
         subprocess.run([sys.executable, str(VAULT / 'scripts/build_index.py')], check=False, capture_output=True)
     sys.exit(1 if mislukt else 0)

@@ -33,8 +33,8 @@ Waarom [[npm-develop-versies-opruimen]] werkt zoals het werkt. Hoe het zo gekome
 - **Servicegebruiker via infra, niet met de hand:** rol `nx-npm-cleanup` (browse, read en delete op
   `npm-repo`) en gebruiker `repo-cleanup` in `helm/charts/sonatype/values.yaml` (PKI-1142). Het
   npm-token werkt niet op de REST API, daarvoor is een Nexus-gebruiker nodig.
-- **Eén gebruiker voor alle opruimtaken, een rol per repository.** Een latere Docker-opruiming krijgt
-  een eigen rol op dezelfde gebruiker (daarvoor komt een apart plan).
+- **Eén gebruiker voor alle opruimtaken, een rol per repository.** De Docker-opruiming kreeg
+  een eigen rol op dezelfde gebruiker (PKI-1164, zie [[docker-images-opruimen]]).
 - **Geen recht `edit` (20-11).** Het recht om dist-tags te zetten (PKI-1143) werkte wel voor andere
   tags, maar Nexus weigert `latest` altijd. Andere tags hoeven niet hersteld te worden, want het
   script verwijdert nooit een versie met een dist-tag. Het recht ging weer weg (PKI-1144), ook omdat
