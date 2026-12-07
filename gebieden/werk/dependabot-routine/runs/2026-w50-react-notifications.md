@@ -19,6 +19,7 @@ kosten: 1.49
 beurten: 84
 geweigerd: 0
 log: "~/dependabot-runs/.logs/2026-w50-react-notifications.jsonl"
+issue_state: "In Progress"
 ---
 # Debbie-run react-notifications
 

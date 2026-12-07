@@ -94,4 +94,4 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w49-rostering-engine]] — Debbie-run rostering-engine, gestart 2026-12-02 06:16: done (RPAAS-543)
 - [[2026-w49-rostering-ui]] — Debbie-run rostering-ui, gestart 2026-11-30 09:49: done (RPAAS-541)
 - [[2026-w50-react-notifications]] — Debbie-run react-notifications, gestart 2026-12-07 07:22: done (PRC-71)
-- [[2026-w50-rostering-application]] — Debbie-run rostering-application, gestart 2026-12-07 07:27: running
+- [[2026-w50-rostering-application]] — Debbie-run rostering-application, gestart 2026-12-07 07:27: done (RPAAS-544)
