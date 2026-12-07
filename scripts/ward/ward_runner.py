@@ -103,12 +103,18 @@ def aantallen(per_host):
     return {u: sum(1 for v, _ in per_host.values() if v == u) for u in UITKOMSTEN}
 
 
-def kern(uitkomst, details):
+KERNEN = {check.NAAM: check.kern for check in CHECKS if hasattr(check, 'kern')}  # kern is optioneel
+
+
+def kern(naam, uitkomst, details):
     """Wat telt als verandering. Bij `ok` alleen de uitkomst; bij onbereikbaar niet de foutmelding
-    van ssh, die van dag tot dag kan verschillen."""
+    van ssh, die van dag tot dag kan verschillen; anders de reden, of wat de `kern` van de check
+    ervan overhoudt (bij `schijf` de band zonder het percentage)."""
     if uitkomst == 'ok':
         return uitkomst, ''
-    return uitkomst, 'onbereikbaar' if details.startswith('onbereikbaar') else details
+    if details.startswith('onbereikbaar'):
+        return uitkomst, 'onbereikbaar'
+    return uitkomst, KERNEN[naam](details) if naam in KERNEN else details
 
 
 def veranderingen(vorige, uitkomsten):
@@ -119,7 +125,7 @@ def veranderingen(vorige, uitkomsten):
         oud, nieuw = vorige.get(naam, {}), uitkomsten.get(naam, {})
         for host in list(nieuw) + [h for h in oud if h not in nieuw]:
             was, is_ = tuple(oud.get(host, ('ok', ''))), tuple(nieuw.get(host, ('ok', '')))
-            if kern(*was) != kern(*is_):
+            if kern(naam, *was) != kern(naam, *is_):
                 result.setdefault(naam, {})[host] = [list(was), list(is_)]
     return result
 
@@ -305,10 +311,11 @@ def onderwerpen():
     return ['hosts'] + [check.NAAM for check in CHECKS]
 
 
-def aandacht(per_host):
+def aandacht(onderwerp, per_host):
     """De hosts die niet `ok` zijn, als aandachtspunten. Met de kern van de details, zodat dezelfde
-    bevinding elke dag dezelfde tekst heeft en de watcher hem niet elke dag opnieuw meldt."""
-    return ['%s: %s, %s' % (host, *kern(*v)) for host, v in per_host.items() if v[0] != 'ok']
+    bevinding elke dag dezelfde tekst heeft en de watcher hem niet elke dag opnieuw meldt. De volledige
+    details (zoals het percentage van `schijf`) staan in de tekst van de run-notitie."""
+    return ['%s: %s, %s' % (host, *kern(onderwerp, *v)) for host, v in per_host.items() if v[0] != 'ok']
 
 
 def run_schrijven(onderwerp, velden, tekst):
@@ -339,7 +346,7 @@ def runs_afsluiten(uitkomsten, veranderd, moment, gelukt, reden, sessie):
         per_host = uitkomsten.get(onderwerp, {})
         nodig = any(nu[0] != 'ok' for _, nu in veranderd.get(onderwerp, {}).values()) and sessie is not None
         mislukt = nodig and not gelukt
-        punten = aandacht(per_host)
+        punten = aandacht(onderwerp, per_host)
         velden = {'status': 'failed' if mislukt else 'done', 'started': moment.isoformat(),
                   'ended': nu_lokaal().isoformat(), 'aandacht': punten,
                   'reason': 'sessie met Ward mislukt: %s' % reden if mislukt else None,
@@ -353,6 +360,9 @@ def runs_afsluiten(uitkomsten, veranderd, moment, gelukt, reden, sessie):
                 '%s %s -> %s' % (host, was[0], nu[0]) for host, (was, nu) in veranderd[onderwerp].items()))
         if nodig:
             regels.append('Ward: %s ([[%s]]).' % ('klaar' if gelukt else 'mislukt, %s' % reden, sessie['notitie']))
+        niet_ok = ['- `%s`: %s, %s' % (host, u, d) for host, (u, d) in per_host.items() if u != 'ok']
+        if niet_ok:
+            regels += ['', 'Niet `ok`:', ''] + niet_ok
         regels += ['', 'De runner schrijft deze notitie bij elke run opnieuw; zie [[ward-bewaking]].']
         run_schrijven(onderwerp, velden, '\n'.join(regels) + '\n')
 

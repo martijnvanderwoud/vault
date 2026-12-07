@@ -20,6 +20,13 @@ COMMANDO_S = {
     'uname': 'uname -a',
     'uptime': 'uptime',
     'dmi': 'cat /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name 2>/dev/null',
+    # sudo alleen als het zonder wachtwoord kan (-n vraagt nooit); anders zonder, en dat staat erbij.
+    # Mappen die er niet zijn (geen k3s op de HAProxy-hosts) of die niet leesbaar zijn, geven een
+    # foutregel van du in de uitvoer.
+    'schijf': ("df -h /; echo; "
+               "if sudo -n true 2>/dev/null; then S='sudo -n'; "
+               "else S=''; echo '(geen sudo zonder wachtwoord: du telt alleen wat leesbaar is)'; fi; "
+               "$S du -xsh /var/lib/rancher/k3s/agent/containerd /var/log 2>&1"),
 }
 MAX = 20000  # tekens per stroom
 

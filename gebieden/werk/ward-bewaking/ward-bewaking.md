@@ -11,8 +11,10 @@ Ward controleert elke ochtend om 9:00 de 20 hosts van Pompkracht (`pompkracht-pr
 iets verandert. Het draait op mijn laptop, onder launchd.
 
 De eerste check hoort bij Java4Shell (CVE-2026-114938, PKI-1132): zolang de hosts een CPU zonder
-`avx512vbmi` hebben, zijn we niet kwetsbaar. Verschijnt die flag, dan is een hotfix nodig. Later
-komen er meer checks bij, zoals schijfruimte, certificaten, kernelversies en back-ups.
+`avx512vbmi` hebben, zijn we niet kwetsbaar. Verschijnt die flag, dan is een hotfix nodig. Sinds
+PKI-1161 controleert Ward ook elke dag de schijfruimte, die eerder alleen in de maandelijkse
+systeemcheck met de hand werd bekeken. Later komen er meer checks bij, zoals certificaten,
+kernelversies en back-ups.
 
 ## Hoe een run verloopt
 
@@ -52,10 +54,18 @@ flowchart TD
 | --- | --- | --- | --- |
 | `hosts` | de hostlijst in `~/.ssh/config` tegenover de referentie | een host erbij of verdwenen | - |
 | `cpu` | CPU-model en flags uit `/proc/cpuinfo` | ander model dan Cascadelake, of host onbereikbaar | `avx512vbmi` aanwezig |
+| `schijf` | gebruik van `/` uit `df -P /` | 75% of meer, host onbereikbaar, of uitvoer van `df` niet te lezen | 90% of meer |
 
 Een ander CPU-model zonder VBMI is nog niet gevaarlijk, maar wel een vroeg teken dat TransIP iets
 verandert. Alles wat niet `ok` is, blijft als aandachtspunt op het dashboard staan tot de host weer
 `ok` is of ik de referentie aanpas.
+
+De drempels van `schijf` staan in de referentie (`warn` en `alarm`, in procenten). Bij `schijf` telt
+alleen een andere band als verandering (`75% of meer`, `90% of meer`), niet een ander percentage:
+een host die boven 75% blijft, levert niet elke dag een mail op. Het aandachtspunt op het dashboard
+noemt daarom alleen de band; het percentage en wat er vrij is, staan in de run-notitie
+`runs/ward-schijf.md`. Op de k3s-nodes ruimt de kubelet zelf images op boven 70% en zet hij pods uit
+bij 95% (PKI-1160).
 
 ## Wat ik doe bij een melding
 
@@ -63,6 +73,12 @@ verandert. Alles wat niet `ok` is, blijft als aandachtspunt op het dashboard sta
   image, of `JAVA_TOOL_OPTIONS=-XX:-UseBASE64Intrinsics` als er nog geen gepatcht Temurin-image is.
 - **`warn`, ander CPU-model:** nagaan wat TransIP veranderd heeft. Is het bewust en veilig, dan pas
   ik `model` in de referentie aan.
+- **`alarm`, schijf 90% of meer:** vandaag ingrijpen, want bij 95% zet de kubelet pods uit. In de
+  melding staat waar de ruimte zit (containerd-images of `/var/log`).
+- **`warn`, schijf 75% of meer:** binnen een paar dagen uitzoeken wat er groeit. Image-GC lost het
+  niet op, dus het zijn images in gebruik, logs of iets anders.
+- **`warn`, uitvoer van `df` niet te lezen:** met de hand `df -P /` op de host draaien en de check
+  aanpassen als de uitvoer er anders uitziet.
 - **`warn`, host erbij of weg:** klopt de wijziging in `~/.ssh/config`, dan pas ik `hosts` in de
   referentie aan.
 - **`warn`, onbereikbaar:** de host bekijken. Verdwijnt vanzelf zodra de host weer antwoordt.
@@ -79,12 +95,15 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 - Alleen de uitkomsten bekijken, zonder sessie, status of dashboard:
   `/usr/bin/python3 -I ~/vault/scripts/ward/ward_runner.py --dry-run`. Dit moet ik zelf doen: in
   een Claude-sessie in auto mode is SSH naar de hosts geblokkeerd.
-- Een `warn` testen: `--referentie` met een kopie van de referentie met een ander `model`.
+- Een `warn` testen: `--referentie` met een kopie van de referentie met een ander `model`, of met
+  lagere drempels voor `schijf`.
 - Ward testen met nagemaakte uitkomsten: `--uitkomsten PAD` (JSON `{check: {host: [uitkomst,
   details]}}`). Ward krijgt dan te horen dat het een test is, en `TEST` komt in het onderwerp. Een
   test raakt de echte status alleen met `--status PAD`.
 - Een andere check toevoegen: een module in `scripts/ward/checks/` met `NAAM` en
-  `check(hosts, referentie)`, een eigen deel in de referentie, en een regel in `CHECKS`.
+  `check(hosts, referentie)`, een eigen deel in de referentie, en een regel in `CHECKS`. Bevatten
+  de details een waarde die elke dag verschilt, geef de module dan ook `kern(details)`, met alleen
+  wat als verandering telt (zoals `schijf`).
 - De plist gewijzigd: `launchctl bootout gui/$(id -u)/nl.crimsoncricket.ward`, opnieuw kopiëren
   naar `~/Library/LaunchAgents/` en `launchctl bootstrap gui/$(id -u) <plist>`.
 
@@ -94,17 +113,17 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 | --- | --- |
 | Runner en checks | `scripts/ward/ward_runner.py`, `ssh.py`, `checks/` |
 | Referentie | `data/ward/baseline.json` |
-| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's), `mail_hook.py` (alleen mail aan mij) |
+| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`), `mail_hook.py` (alleen mail aan mij) |
 | Schedule | `scripts/ward/nl.crimsoncricket.ward.plist`, geladen in `~/Library/LaunchAgents/` |
 | Meldingen (bevindingen en herstel) | `meldingen/ward-<datum>.md` in deze map |
 | Run-notities voor het dashboard | `runs/ward-<check>.md` in deze map, niet in git |
 | Status, lock en logs | `~/.ward/` (`status.json`, `runner.lock`, `logs/runner.log`, per sessie `logs/<melding>.jsonl`) |
 | Agentnotitie voor het dashboard | [[ward]] |
-| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix) |
+| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck) |
 
 ## Openstaand
 
-- Meer checks: schijfruimte, certificaten, kernelversies, back-ups.
+- Meer checks: certificaten, kernelversies, back-ups.
 - Het log toont elke dag de hele tabel (ruim 40 regels). Korter maken als het te groot wordt.
 
 ## Meer

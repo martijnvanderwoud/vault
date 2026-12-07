@@ -39,6 +39,11 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   `alarm` (`avx512vbmi` aanwezig). Een ander model zonder VBMI is nog niet gevaarlijk, maar wel een
   vroeg teken dat TransIP iets verandert.
 - **De referentie pas ik met de hand aan, nooit automatisch** (`data/ward/baseline.json`).
+- **Drempels van `schijf`: `warn` vanaf 75%, `alarm` vanaf 90%** (PKI-1161). De kubelet ruimt
+  sinds PKI-1160 boven 70% zelf ongebruikte images op (tot 60%) en zet pods uit bij 95%
+  (`evictionHard` 5% in de k3s-standaard). Boven 75% lost image-GC het dus niet op; 90% laat nog
+  ruimte om in te grijpen voor de evictie. Dezelfde drempels gelden voor de HAProxy-hosts, die geen
+  k3s hebben. Uitvoer van `df` die niet te lezen is, is `warn` met de reden, nooit `ok`.
 - **Een `alarm` komt van de host, niet van de referentie.** Testen kan daarom alleen met nagemaakte
   uitkomsten (`--uitkomsten`), niet met een aangepaste referentie.
 
@@ -53,6 +58,13 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   geen mail. Mailen kan alleen via de claude.ai-koppeling, dus via een sessie, en daar is herstel
   de kosten niet waard. Wordt tegelijk een host slechter, dan start Ward en staat het herstel in
   zijn prompt.
+- **Bij `schijf` telt alleen de band, niet het percentage** (PKI-1161). Het percentage verandert
+  elke dag; zat het in de vergelijking, dan startte een host boven de drempel elke dag een sessie
+  met Ward. De details beginnen daarom met de band (`75% of meer: 82% van / gebruikt, ...`), en de
+  module heeft een `kern(details)` die alleen de band teruggeeft. De runner gebruikt die bij het
+  vergelijken en voor de aandachtspunten op het dashboard (de watcher meldt elk nieuw aandachtspunt,
+  dus ook die moeten stabiel zijn). Het percentage staat in de run-notitie en in de prompt van Ward.
+  Van `warn` naar `alarm` en terug is wel een verandering.
 - **Mislukt Ward, dan blijft de oude status staan.** Zo probeert de volgende run het opnieuw, in
   plaats van dat een alarm alleen in een gemiste macOS-melding staat.
 - **Een lock** (`flock` op `~/.ward/runner.lock`), zodat twee runs niet overlappen.

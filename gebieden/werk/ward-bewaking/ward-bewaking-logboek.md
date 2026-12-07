@@ -166,3 +166,28 @@ watcher of dashboard voor Ward veranderen.
   had zelf al een `: ` na de uitkomst. Nu vraagt de prompt om quotes (en heeft de opbouw geen `: `
   meer), en schrijft de runner na de sessie de frontmatter opnieuw met `agentruns`, dat altijd
   quotes zet. Getest op een kopie van de testmelding.
+
+## Stap 7: schijfcheck (PKI-1161)
+
+- De schijfruimte werd alleen in de maandelijkse systeemcheck bekeken (`df -h /` op elke host).
+  Nu een check `schijf` in `scripts/ward/checks/schijf.py`: één SSH-commando per host (`df -P /`),
+  drempels in de referentie (`warn` 75, `alarm` 90). Waarom deze drempels: zie
+  [[ward-bewaking-beslissingen]].
+- Het percentage verandert elke dag, dus checks kunnen nu een `kern(details)` hebben: wat als
+  verandering telt. De runner gebruikt die bij het vergelijken en voor de aandachtspunten; de
+  volledige details van de hosts die niet `ok` zijn, staan nu in de tekst van elke run-notitie.
+- `nagaan.py` kreeg het onderwerp `schijf`: `df -h /` en `du -xsh` van
+  `/var/lib/rancher/k3s/agent/containerd` en `/var/log`, met `sudo -n` als dat zonder wachtwoord
+  kan en anders zonder (dat staat dan in de uitvoer). De prompt van Ward zegt wat hij met een
+  bevinding van `schijf` doet.
+- Getest zonder SSH (geblokkeerd in auto mode): parsing van `df -P` (ok, 75, 89, 90, 100%,
+  onbereikbaar, foutmelding, rommel, lege uitvoer), de veranderingen (ok naar `warn` en `warn`
+  naar `alarm` wel, 80 naar 83% en 92 naar 95% niet, `alarm` naar ok als herstel) en een dry-run
+  met nagemaakte uitkomsten en een tijdelijke status.
+- Echte dry-run (11:12, door mij): `schijf` 20 keer `ok`, alle regels van `df` gelezen. Het hoogst
+  zitten `pompkracht-prd-k3s-2` (68%) en `pompkracht-dev-k3s-4` (65%).
+- Sessie met Ward getest met nagemaakte uitkomsten (`alarm` 92% op `pompkracht-dev-k3s-0`, `warn`
+  78% op `pompkracht-dev-k3s-1`): één sessie, $0,27, 7 beurten, niets geweigerd. Ward draaide de
+  checks opnieuw en `nagaan.py ... schijf` op beide hosts, schreef de melding en mailde. `sudo -n`
+  werkt op de k3s-nodes zonder wachtwoord, dus de `du`-tellingen zijn volledig (containerd 7,6 en
+  11 GB, `/var/log` ongeveer 4 GB).

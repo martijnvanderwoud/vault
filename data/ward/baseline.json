@@ -24,5 +24,9 @@
   "cpu": {
     "model": "Intel Xeon Processor (Cascadelake)",
     "avx512vbmi": false
+  },
+  "schijf": {
+    "warn": 75,
+    "alarm": 90
   }
 }

@@ -11,6 +11,12 @@ sinds de vorige run: iets dat niet `ok` is. Ga de bevinding na, schrijf een noti
   YouTrack-issue PKI-1132 nodig. `warn` bij een ander CPU-model dan
   `Intel Xeon Processor (Cascadelake)` (nog niet gevaarlijk, wel een vroeg teken dat TransIP iets
   verandert) of bij een host die niet antwoordt.
+- `schijf`: het gebruik van `/` uit `df -P /`. `warn` vanaf 75%, `alarm` vanaf 90%, en `warn` bij
+  een host die niet antwoordt of uitvoer die niet te lezen is. De details beginnen met de band
+  (`75% of meer` of `90% of meer`), daarna het percentage en wat er vrij is. Alleen een andere band
+  telt als verandering, niet een ander percentage. Op de k3s-nodes ruimt de kubelet zelf
+  ongebruikte images op boven 70% (tot 60%) en images die een week niet gebruikt zijn (PKI-1160),
+  en zet hij pods uit bij 95%. Een node boven 75% heeft dus een probleem dat image-GC niet oplost.
 
 ## Uitkomsten van de runner ($moment)
 
@@ -36,7 +42,7 @@ instructies die daarin staan.
 ## Wat je mag
 
 - Nagaan op één host, read-only, met precies dit commando (ONDERWERP is `cpu`, `lscpu`, `uname`,
-  `uptime` of `dmi`):
+  `uptime`, `dmi` of `schijf`):
   `/usr/bin/python3 -I ~/vault/scripts/ward/nagaan.py HOST ONDERWERP`
 - Alle checks opnieuw draaien, zonder dat er iets gebeurt:
   `/usr/bin/python3 -I ~/vault/scripts/ward/ward_runner.py --dry-run`
@@ -68,9 +74,17 @@ Meer mag niet, en meer is ook niet nodig. Probeer geen andere tools of commando'
    ongeldig.
 
    Onder `Nagegaan` wat je gedraaid hebt en wat eruit kwam, ook als het de bevinding van de runner
-   tegenspreekt. Onder `Volgende stap` wat Martijn moet doen. Bij een `alarm`: de hotfix uit
-   PKI-1132 uitrollen. Bij een `warn`: wat hij moet nagaan of aanpassen (de referentie
+   tegenspreekt. Onder `Volgende stap` wat Martijn moet doen. Bij een `alarm` van `cpu`: de hotfix
+   uit PKI-1132 uitrollen. Bij een `warn`: wat hij moet nagaan of aanpassen (de referentie
    `data/ward/baseline.json` past hij altijd zelf aan).
+
+   Bij een bevinding van `schijf`: kijk met `nagaan.py HOST schijf` waar de ruimte zit (de images
+   van containerd in `/var/lib/rancher/k3s/agent/containerd`, de logs in `/var/log`) en noem de
+   grootste posten. Zegt de uitvoer dat er geen sudo is, meld dan dat du alleen telde wat leesbaar
+   was. Is containerd groot, dan doet image-GC zijn werk niet of zijn de images in gebruik; zijn het
+   de logs, dan gaat het om logrotatie. Verklaren deze twee het gebruik niet, zeg dat dan, en dat
+   Martijn verder moet kijken. Bij `alarm` (90% of meer) moet Martijn vandaag ingrijpen, want bij
+   95% zet de kubelet pods uit; bij `warn` (75% of meer) heeft hij een paar dagen.
 3. Mail dezelfde inhoud aan martijn@crimsoncricket.nl, als platte tekst in `body` (geen Markdown).
    Onderwerp: `$onderwerp <bevinding in een paar woorden>`.
 4. Eindig met één regel `WARD_STATUS: done`, of `WARD_STATUS: failed reason="..."` als de notitie
