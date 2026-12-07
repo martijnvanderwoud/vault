@@ -13,8 +13,9 @@ iets verandert. Het draait op mijn laptop, onder launchd.
 De eerste check hoort bij Java4Shell (CVE-2026-114938, PKI-1132): zolang de hosts een CPU zonder
 `avx512vbmi` hebben, zijn we niet kwetsbaar. Verschijnt die flag, dan is een hotfix nodig. Sinds
 PKI-1161 controleert Ward ook elke dag de schijfruimte, die eerder alleen in de maandelijkse
-systeemcheck met de hand werd bekeken. Later komen er meer checks bij, zoals certificaten,
-kernelversies en back-ups.
+systeemcheck met de hand werd bekeken, en sinds PKI-1162 het gebruik van de persistent volume
+claims in de k3s-clusters. Later komen er meer checks bij, zoals certificaten, kernelversies en
+back-ups.
 
 ## Hoe een run verloopt
 
@@ -55,6 +56,7 @@ flowchart TD
 | `hosts` | de hostlijst in `~/.ssh/config` tegenover de referentie | een host erbij of verdwenen | - |
 | `cpu` | CPU-model en flags uit `/proc/cpuinfo` | ander model dan Cascadelake, of host onbereikbaar | `avx512vbmi` aanwezig |
 | `schijf` | gebruik van `/` uit `df -P /` | 75% of meer, host onbereikbaar, of uitvoer van `df` niet te lezen | 90% of meer |
+| `pvc` | gebruik van de gemounte PVC's per k3s-node (`sudo -n df -P -a`), met namen uit `k3s kubectl get pv` op de server-node | een PVC op 80% of meer, node onbereikbaar, uitvoer niet te lezen, naam van een PVC niet te vinden, of k3s-node van een onbekend cluster | een PVC op 90% of meer |
 
 Een ander CPU-model zonder VBMI is nog niet gevaarlijk, maar wel een vroeg teken dat TransIP iets
 verandert. Alles wat niet `ok` is, blijft als aandachtspunt op het dashboard staan tot de host weer
@@ -67,6 +69,13 @@ noemt daarom alleen de band; het percentage en wat er vrij is, staan in de run-n
 `runs/ward-schijf.md`. Op de k3s-nodes ruimt de kubelet zelf images op boven 70% en zet hij pods uit
 bij 95% (PKI-1160).
 
+De check `pvc` werkt hetzelfde: drempels `warn` en `alarm` in de referentie, en alleen een andere
+bevinding telt (welke PVC in welke band zit), niet een ander percentage. In de referentie staat ook
+per cluster de server-node (`clusters`), waar de runner over SSH `sudo -n k3s kubectl get pv` draait
+voor de namen (`namespace/naam`) bij de uuid's: geen tunnel, dus geen conflict met mijn eigen
+tunnels. De nodes van een cluster zijn de hosts die met `<cluster>-k3s-` beginnen. Alleen PVC's die
+op een pod gemount zijn, tellen mee; local-path-volumes staan op `/` en vallen onder `schijf`.
+
 ## Wat ik doe bij een melding
 
 - **`alarm` (`avx512vbmi`):** de hotfix uit PKI-1132 uitrollen: alleen de upgrade van het base
@@ -77,6 +86,14 @@ bij 95% (PKI-1160).
   melding staat waar de ruimte zit (containerd-images of `/var/log`).
 - **`warn`, schijf 75% of meer:** binnen een paar dagen uitzoeken wat er groeit. Image-GC lost het
   niet op, dus het zijn images in gebruik, logs of iets anders.
+- **`alarm`, PVC 90% of meer:** vandaag de PVC vergroten of opruimen; een volle PVC laat de
+  database of app vastlopen.
+- **`warn`, PVC 80% of meer:** binnen een paar dagen vergroten of uitzoeken wat er groeit. Rond 60%
+  is een goede benutting.
+- **`warn`, naam van een PVC niet te vinden, of namen niet op te halen:** met `nagaan.py SERVER pv`
+  kijken of de PV bestaat en een claim heeft, of waarom `kubectl` op de server-node faalt.
+- **`warn`, k3s-node van een onbekend cluster:** het cluster met zijn server-node toevoegen aan
+  `pvc.clusters` in de referentie.
 - **`warn`, uitvoer van `df` niet te lezen:** met de hand `df -P /` op de host draaien en de check
   aanpassen als de uitvoer er anders uitziet.
 - **`warn`, host erbij of weg:** klopt de wijziging in `~/.ssh/config`, dan pas ik `hosts` in de
@@ -96,7 +113,7 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
   `/usr/bin/python3 -I ~/vault/scripts/ward/ward_runner.py --dry-run`. Dit moet ik zelf doen: in
   een Claude-sessie in auto mode is SSH naar de hosts geblokkeerd.
 - Een `warn` testen: `--referentie` met een kopie van de referentie met een ander `model`, of met
-  lagere drempels voor `schijf`.
+  lagere drempels voor `schijf` of `pvc`.
 - Ward testen met nagemaakte uitkomsten: `--uitkomsten PAD` (JSON `{check: {host: [uitkomst,
   details]}}`). Ward krijgt dan te horen dat het een test is, en `TEST` komt in het onderwerp. Een
   test raakt de echte status alleen met `--status PAD`.
@@ -113,13 +130,13 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 | --- | --- |
 | Runner en checks | `scripts/ward/ward_runner.py`, `ssh.py`, `checks/` |
 | Referentie | `data/ward/baseline.json` |
-| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`), `mail_hook.py` (alleen mail aan mij) |
+| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node), `mail_hook.py` (alleen mail aan mij) |
 | Schedule | `scripts/ward/nl.crimsoncricket.ward.plist`, geladen in `~/Library/LaunchAgents/` |
 | Meldingen (bevindingen en herstel) | `meldingen/ward-<datum>.md` in deze map |
 | Run-notities voor het dashboard | `runs/ward-<check>.md` in deze map, niet in git |
 | Status, lock en logs | `~/.ward/` (`status.json`, `runner.lock`, `logs/runner.log`, per sessie `logs/<melding>.jsonl`) |
 | Agentnotitie voor het dashboard | [[ward]] |
-| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck) |
+| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check) |
 
 ## Openstaand
 

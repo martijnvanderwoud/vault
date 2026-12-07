@@ -28,5 +28,14 @@
   "schijf": {
     "warn": 75,
     "alarm": 90
+  },
+  "pvc": {
+    "warn": 80,
+    "alarm": 90,
+    "clusters": {
+      "shared-hosting": "shared-hosting-k3s-0",
+      "pompkracht-dev": "pompkracht-dev-k3s-0",
+      "pompkracht-prd": "pompkracht-prd-k3s-0"
+    }
   }
 }

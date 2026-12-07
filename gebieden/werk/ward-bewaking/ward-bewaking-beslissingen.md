@@ -39,6 +39,19 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   `alarm` (`avx512vbmi` aanwezig). Een ander model zonder VBMI is nog niet gevaarlijk, maar wel een
   vroeg teken dat TransIP iets verandert.
 - **De referentie pas ik met de hand aan, nooit automatisch** (`data/ward/baseline.json`).
+- **Drempels van `pvc`: `warn` vanaf 80%, `alarm` vanaf 90%** (PKI-1162). Rond 60% is een goede
+  benutting; boven 80% wordt het krap. De PVC's zijn klein (1 tot 6 GB), dus 90% laat soms maar
+  100 MB over: hoger dan 90 gaat `alarm` niet.
+- **Namen van de PVC's via `k3s kubectl` op de server-node, niet via een tunnel** (PKI-1162). Een
+  tunnel vanaf de laptop vraagt eigen lokale poorten (anders botst hij met de tunnels uit het
+  infra-project) en een tunnelproces dat ook na een afgebroken run opgeruimd moet worden. Over SSH
+  blijft Ward bij wat hij al doet. Welke node per cluster server is, staat in de referentie
+  (`pvc.clusters`), niet afgeleid: dev en prd uit de Ansible-inventaris van infra
+  (`k3s_api_host`), shared-hosting aangenomen (`shared-hosting-k3s-0`, niet in infra). Is een naam
+  niet te vinden, dan is dat `warn` en blijft de uuid staan, nooit stil alleen de uuid.
+- **`sudo -n df -P -a` voor de PVC's** (PKI-1162): root omdat `df` anders de mounts onder
+  `/var/lib/kubelet/pods` niet leest, en `-a` omdat `df` van een dubbel gemount device (pod-mount
+  en globalmount van de CSI-driver) zonder `-a` er één kiest, niet per se de pod-mount.
 - **Drempels van `schijf`: `warn` vanaf 75%, `alarm` vanaf 90%** (PKI-1161). De kubelet ruimt
   sinds PKI-1160 boven 70% zelf ongebruikte images op (tot 60%) en zet pods uit bij 95%
   (`evictionHard` 5% in de k3s-standaard). Boven 75% lost image-GC het dus niet op; 90% laat nog
@@ -65,6 +78,9 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   vergelijken en voor de aandachtspunten op het dashboard (de watcher meldt elk nieuw aandachtspunt,
   dus ook die moeten stabiel zijn). Het percentage staat in de run-notitie en in de prompt van Ward.
   Van `warn` naar `alarm` en terug is wel een verandering.
+- **Bij `pvc` telt per node welke PVC in welke band zit** (PKI-1162). Een node kan meerdere
+  bevindingen hebben, dus de details beginnen met alle bevindingen zonder percentage (gescheiden
+  door `; `), dan ` | ` en de percentages. `kern` geeft het deel voor ` | `.
 - **Mislukt Ward, dan blijft de oude status staan.** Zo probeert de volgende run het opnieuw, in
   plaats van dat een alarm alleen in een gemiste macOS-melding staat.
 - **Een lock** (`flock` op `~/.ward/runner.lock`), zodat twee runs niet overlappen.

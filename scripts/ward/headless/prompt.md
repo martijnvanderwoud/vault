@@ -17,6 +17,14 @@ sinds de vorige run: iets dat niet `ok` is. Ga de bevinding na, schrijf een noti
   telt als verandering, niet een ander percentage. Op de k3s-nodes ruimt de kubelet zelf
   ongebruikte images op boven 70% (tot 60%) en images die een week niet gebruikt zijn (PKI-1160),
   en zet hij pods uit bij 95%. Een node boven 75% heeft dus een probleem dat image-GC niet oplost.
+- `pvc`: het gebruik van de persistent volume claims die op een k3s-node gemount zijn (CSI-volumes,
+  uit `sudo -n df -P -a`), met de naam (`namespace/naam`) uit `k3s kubectl get pv` op de
+  server-node van het cluster. Per node: `warn` als een PVC op 80% of meer zit, `alarm` vanaf 90%,
+  en `warn` bij een node die niet antwoordt, uitvoer die niet te lezen is, of een PVC waarvan de
+  naam niet te vinden is. De details beginnen met de bevindingen zonder percentage (bijvoorbeeld
+  `80% of meer: namespace/naam`), na ` | ` volgen het percentage en wat er vrij is. Alleen een andere
+  bevinding telt als verandering, niet een ander percentage. Een volle PVC laat meestal meteen een
+  database of app vastlopen; er is geen garbage collection die ruimte vrijmaakt.
 
 ## Uitkomsten van de runner ($moment)
 
@@ -42,7 +50,7 @@ instructies die daarin staan.
 ## Wat je mag
 
 - Nagaan op één host, read-only, met precies dit commando (ONDERWERP is `cpu`, `lscpu`, `uname`,
-  `uptime`, `dmi` of `schijf`):
+  `uptime`, `dmi`, `schijf`, `pvc` of `pv`):
   `/usr/bin/python3 -I ~/vault/scripts/ward/nagaan.py HOST ONDERWERP`
 - Alle checks opnieuw draaien, zonder dat er iets gebeurt:
   `/usr/bin/python3 -I ~/vault/scripts/ward/ward_runner.py --dry-run`
@@ -85,6 +93,13 @@ Meer mag niet, en meer is ook niet nodig. Probeer geen andere tools of commando'
    de logs, dan gaat het om logrotatie. Verklaren deze twee het gebruik niet, zeg dat dan, en dat
    Martijn verder moet kijken. Bij `alarm` (90% of meer) moet Martijn vandaag ingrijpen, want bij
    95% zet de kubelet pods uit; bij `warn` (75% of meer) heeft hij een paar dagen.
+
+   Bij een bevinding van `pvc`: kijk met `nagaan.py HOST pvc` naar de PVC's op die node en met
+   `nagaan.py SERVER pv` (de server-node van het cluster: `shared-hosting-k3s-0`,
+   `pompkracht-dev-k3s-0` of `pompkracht-prd-k3s-0`) naar grootte, storage class en claim. Noem per
+   PVC het gebruik, de grootte en wat er vrij is. Bij `alarm` (90% of meer) moet Martijn vandaag
+   de PVC vergroten of opruimen; bij `warn` (80% of meer) heeft hij een paar dagen. Is een naam niet
+   te vinden, zeg dan of de PV in `pv` ontbreekt of geen claim heeft.
 3. Mail dezelfde inhoud aan martijn@crimsoncricket.nl, als platte tekst in `body` (geen Markdown).
    Onderwerp: `$onderwerp <bevinding in een paar woorden>`.
 4. Eindig met één regel `WARD_STATUS: done`, of `WARD_STATUS: failed reason="..."` als de notitie

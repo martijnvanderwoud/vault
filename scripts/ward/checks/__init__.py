@@ -9,7 +9,7 @@
 
 Een nieuwe check komt in `CHECKS`.
 """
-from . import cpu, schijf
+from . import cpu, pvc, schijf
 
-CHECKS = [cpu, schijf]
+CHECKS = [cpu, schijf, pvc]
 UITKOMSTEN = ['ok', 'warn', 'alarm']  # van goed naar slecht

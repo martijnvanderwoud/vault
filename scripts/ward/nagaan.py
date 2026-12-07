@@ -27,6 +27,10 @@ COMMANDO_S = {
                "if sudo -n true 2>/dev/null; then S='sudo -n'; "
                "else S=''; echo '(geen sudo zonder wachtwoord: du telt alleen wat leesbaar is)'; fi; "
                "$S du -xsh /var/lib/rancher/k3s/agent/containerd /var/log 2>&1"),
+    # PKI-1162: de gemounte PVC's op een k3s-node, en de PV's en PVC's van het cluster op de
+    # server-node (de namen bij de uuid's, de grootte en de storage class).
+    'pvc': "sudo -n df -h -a | awk 'NR == 1 || /kubernetes\\.io~csi\\/pvc-/'",
+    'pv': 'sudo -n k3s kubectl get pv,pvc -A -o wide',
 }
 MAX = 20000  # tekens per stroom
 

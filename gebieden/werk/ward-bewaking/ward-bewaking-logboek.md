@@ -191,3 +191,25 @@ watcher of dashboard voor Ward veranderen.
   checks opnieuw en `nagaan.py ... schijf` op beide hosts, schreef de melding en mailde. `sudo -n`
   werkt op de k3s-nodes zonder wachtwoord, dus de `du`-tellingen zijn volledig (containerd 7,6 en
   11 GB, `/var/log` ongeveer 4 GB).
+
+## Stap 8: PVC-check (PKI-1162)
+
+- Het gebruik van de PVC's werd maandelijks met de hand bekeken (`sudo df -h | grep pvc` op de
+  nodes). Nu een check `pvc` in `scripts/ward/checks/pvc.py`: per k3s-node `sudo -n df -P -a`,
+  alleen de pod-mounts van CSI-volumes, en per cluster `sudo -n k3s kubectl get pv` op de
+  server-node voor de namen. Drempels en server-nodes in de referentie (`pvc`). Waarom zo: zie
+  [[ward-bewaking-beslissingen]].
+- `nagaan.py` kreeg de onderwerpen `pvc` (de gemounte PVC's op een node, `df -h -a`) en `pv`
+  (`kubectl get pv,pvc -A -o wide` op een server-node). De prompt van Ward zegt wat hij met een
+  bevinding van `pvc` doet.
+- Getest zonder SSH (geblokkeerd in auto mode), met nagemaakte uitvoer: dubbel gemounte PV en
+  globalmount (één keer geteld), twee PVC's boven de drempels op één node (`alarm`, beide in de
+  kern), naam onbekend, `kubectl` faalt (`warn`, namen niet op te halen), node onbereikbaar,
+  `sudo` met wachtwoord, onleesbare regel, geen PVC's, k3s-node van een onbekend cluster, HAProxy
+  overgeslagen, en `warn` niet onder `alarm` (fout). Veranderingen: 81 naar 86% niet, naar `alarm`
+  wel, een tweede PVC in de band wel. Dry-run van de runner met nagemaakte uitkomsten.
+- Echte dry-run (11:36, door mij): `pvc` 16 keer `ok`, 1 keer `warn`. `sudo -n df` en
+  `sudo -n k3s kubectl` werken op alle nodes, alle PVC's hebben een naam, en `shared-hosting-k3s-0`
+  is de server van shared-hosting. `shared-hosting-k3s-2` heeft geen PVC's. De `warn`:
+  `prd-1/data-sonatype-nexus3-0` op `pompkracht-prd-k3s-7` zit op 85% (20,7 GB vrij). Verder het
+  hoogst: `prd-1/backups-bareos-storage-0` 73%, `staging/testdata-manager` 68%.
