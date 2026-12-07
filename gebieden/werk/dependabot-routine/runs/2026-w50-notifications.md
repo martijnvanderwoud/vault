@@ -1,18 +1,21 @@
 ---
-description: "Debbie-run notifications, gestart 2026-12-07 19:08: running"
+description: "Debbie-run notifications, gestart 2026-12-07 19:08: done (PN-70)"
 agent: "debbie"
-status: "running"
+status: "done"
 onderwerp: "notifications"
-issue: ""
+issue: "PN-70"
 session_id: "7aa8fc23-40d9-4983-ac03-f6695f823fba"
 started: "2026-12-07T19:08:25+01:00"
-resume: "cd ~/dependabot-runs/notifications && claude --resume 7aa8fc23-40d9-4983-ac03-f6695f823fba"
+ended: "2026-12-07T19:14:15+01:00"
 aandacht: []
 prs:
   - "#173@ca507ce"
 model: "claude-opus-5-5"
-pid: 15840
+kosten: 0.75
+beurten: 37
+geweigerd: 0
 log: "~/dependabot-runs/.logs/2026-w50-notifications.jsonl"
+issue_state: "Done"
 ---
 # Debbie-run notifications
 
