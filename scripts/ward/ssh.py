@@ -5,10 +5,13 @@ fout op in plaats van een hangende run. De sleutels komen uit de agent, die ze o
 uit de keychain laadt (UseKeychain en AddKeysToAgent, zie stap 1 in gebieden/werk/ward-bewaking/ward-bewaking-logboek.md).
 """
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
+import fcntl
 import subprocess
 
 SSH_CONFIG = Path.home() / '.ssh/config'
+SSH_LOCK = Path.home() / '.ward/locks/ssh.lock'  # gedeeld door alle checks, zie ssh_lock
 SSH = '/usr/bin/ssh'
 OPTIES = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10']
 TIMEOUT = 45  # seconden per host, ruim genoeg voor een ProxyJump
@@ -38,7 +41,24 @@ def uitvoeren(host, commando):
     return proc.returncode, proc.stdout, proc.stderr
 
 
+@contextmanager
+def ssh_lock(path=None):
+    """Wacht op de gedeelde SSH-lock van Ward. Elke check heeft een eigen launchd-job, en die starten
+    tegelijk (zelfde tijd, of samen ingehaald na slaapstand). Twee checks die elk 20 hosts tegelijk
+    benaderen, zijn te veel verbindingen voor de HAProxy-hosts waar de k3s-nodes via ProxyJump achter
+    zitten: die weigeren ze dan of laten ze in een timeout lopen, en dan lijken nodes onbereikbaar
+    (PKI-1171). Daarom gaan de checks om de beurt over SSH."""
+    path = path or SSH_LOCK
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, 'a+') as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+
+
 def op_alle(hosts, commando):
-    """{host: (returncode, stdout, stderr)}, alle hosts tegelijk."""
-    with ThreadPoolExecutor(max_workers=max(1, len(hosts))) as pool:
+    """{host: (returncode, stdout, stderr)}, alle hosts tegelijk, met de gedeelde SSH-lock."""
+    with ssh_lock(), ThreadPoolExecutor(max_workers=max(1, len(hosts))) as pool:
         return dict(zip(hosts, pool.map(lambda h: uitvoeren(h, commando), hosts)))

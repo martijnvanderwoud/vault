@@ -97,6 +97,12 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   plaats van dat een alarm alleen in een gemiste macOS-melding staat.
 - **Een lock per check** (`flock` op `~/.ward/locks/<check>.lock`), zodat twee runs van dezelfde
   check niet overlappen, terwijl verschillende checks wel tegelijk mogen draaien.
+- **Om de beurt over SSH** (`flock` op `~/.ward/locks/ssh.lock` in `ssh.op_alle`, PKI-1171). Binnen
+  een check gaan alle hosts tegelijk, maar twee checks samen waren te veel verbindingen voor de
+  HAProxy-hosts waar de k3s-nodes via `ProxyJump` achter zitten: die weigerden ze of lieten ze in een
+  timeout lopen, en dan leken nodes onbereikbaar. Schedules een paar minuten uit elkaar zetten helpt
+  niet genoeg: na slaapstand haalt launchd gemiste runs samen in. Vergelijken, de sessie met Ward en
+  het dashboard blijven per check los van elkaar.
 - **Een onleesbaar statusbestand is een fout,** geen lege status (PKI-1171). Als lege status zou
   elke bekende bevinding opnieuw een sessie en een mail opleveren, zonder dat duidelijk is waarom.
   Alleen een check die nog nooit geslaagd is, heeft geen status.

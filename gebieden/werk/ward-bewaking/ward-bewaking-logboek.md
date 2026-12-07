@@ -253,3 +253,11 @@ watcher of dashboard voor Ward veranderen.
   `prd-1/backups-bareos-storage-0` op `pompkracht-prd-k3s-8` 83% (42,4 GB vrij), om 11:36 nog 73%.
   Omdat `pvc` nog geen status had, zijn beide een verandering; de eerste run van `ward-pvc` start
   daarom een sessie met Ward.
+- Eerste runs onder launchd (17:15, `hosts`, `cpu` en `schijf` met `launchctl kickstart`, tegelijk):
+  `hosts` goed, maar `cpu` en `schijf` zagen 8 en 9 k3s-nodes als onbereikbaar
+  (`Connection to UNKNOWN port 65535 timed out` of `Connection closed by UNKNOWN port 65535`) en
+  startten elk een sessie met Ward. Oorzaak: twee checks met elk 20 SSH-verbindingen tegelijk, via
+  `ProxyJump` over de HAProxy-hosts; de oude runner deed de checks na elkaar. Beide sessies gestopt
+  voordat ze mailden (de runs werden `failed`, de status bleef staan). Daarna gaan de checks om de
+  beurt over SSH, met een gedeelde lock in `ssh.op_alle` (test in `test_ward.py`, die zonder de lock
+  faalt). Opnieuw tegelijk gestart (17:16): `cpu` en `schijf` 20 keer `ok`, `veranderd: niets`, `done`.

@@ -39,7 +39,8 @@ flowchart TD
 
 1. **Check.** Elke check heeft een eigen launchd-job (`nl.crimsoncricket.ward-<check>`), die de
    runner met `--alleen <check>` start. Nu draaien alle vier elke dag om 9:00, tegelijk: elke check
-   heeft een eigen lock en status. Een script maakt per host één SSH-verbinding en vergelijkt het
+   heeft een eigen lock en status. Alleen over SSH gaan ze om de beurt (een gedeelde lock), want
+   tegelijk zijn het te veel verbindingen voor de HAProxy-hosts. Een script maakt per host één SSH-verbinding en vergelijkt het
    resultaat met de referentie in `data/ward/baseline.json`. Er is geen model bij betrokken. Een
    check geeft per subject een uitkomst: bij de huidige checks is een subject een host, maar het kan
    ook iets anders zijn, zoals een workload waarvan de pods tussen nodes verhuizen.
@@ -156,7 +157,7 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 | Schedule | per check `scripts/ward/nl.crimsoncricket.ward-<check>.plist`, geladen in `~/Library/LaunchAgents/` |
 | Meldingen (bevindingen en herstel) | `meldingen/ward-<datum>-<check>.md` in deze map (eerder `ward-<datum>.md`) |
 | Run-notities voor het dashboard | `runs/ward-<check>.md` in deze map, niet in git |
-| Status, locks en logs | `~/.ward/`, per check: `status/<check>.json`, `locks/<check>.lock`, `logs/<check>.log`; per sessie `logs/<melding>.jsonl` |
+| Status, locks en logs | `~/.ward/`, per check: `status/<check>.json`, `locks/<check>.lock`, `logs/<check>.log`; gedeeld: `locks/ssh.lock`; per sessie `logs/<melding>.jsonl` |
 | Agentnotitie voor het dashboard | [[ward]] |
 | YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check), PKI-1171 (job per check, subjects) |
 

@@ -91,6 +91,36 @@ class Hosts(unittest.TestCase):
             'b': ('warn', 'ontbreekt in %s' % hosts.ssh.SSH_CONFIG)})
 
 
+class SshLock(unittest.TestCase):
+    """Twee checks die tegelijk draaien, gaan om de beurt over SSH (PKI-1171: tegelijk waren het te veel
+    verbindingen voor de HAProxy-hosts)."""
+
+    def test_om_de_beurt(self):
+        import threading
+        import time
+        import ssh
+        bezig, max_bezig, slot = [0], [0], threading.Lock()
+
+        def uitvoeren(host, commando):
+            with slot:
+                bezig[0] += 1
+                max_bezig[0] = max(max_bezig[0], bezig[0])
+            time.sleep(0.05)
+            with slot:
+                bezig[0] -= 1
+            return 0, 'ok', ''
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(ssh, 'SSH_LOCK', Path(tmp) / 'ssh.lock'), \
+                mock.patch.object(ssh, 'uitvoeren', uitvoeren):
+            checks = [threading.Thread(target=ssh.op_alle, args=(['a', 'b', 'c'], 'x')) for _ in range(2)]
+            for t in checks:
+                t.start()
+            for t in checks:
+                t.join()
+        self.assertEqual(max_bezig[0], 3, 'binnen een check alle hosts tegelijk, nooit twee checks samen')
+
+
 class PerCheck(unittest.TestCase):
     """Lock, status en run-notitie per check, en twee checks die elkaar niet raken."""
 
