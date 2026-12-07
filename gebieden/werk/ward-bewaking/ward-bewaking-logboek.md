@@ -247,3 +247,9 @@ watcher of dashboard voor Ward veranderen.
 - Overgezet (07-12): `~/.ward/status.json` gesplitst in `~/.ward/status/{hosts,cpu,schijf}.json`
   (`pvc` had nog geen geslaagde run; het oude bestand staat als `status.json.voor-pki-1171`), de oude
   job uit launchd gehaald en de vier nieuwe geladen.
+- Echte dry-run per check (17:08, door mij, `--dry-run --alleen <check>`): `hosts`, `cpu` en
+  `schijf` 20 keer `ok`, `veranderd: niets` (de opgesplitste status klopt). `pvc` 15 keer `ok` en 2
+  keer `warn`: `prd-1/data-sonatype-nexus3-0` op `pompkracht-prd-k3s-7` 85% (bekend), en nieuw
+  `prd-1/backups-bareos-storage-0` op `pompkracht-prd-k3s-8` 83% (42,4 GB vrij), om 11:36 nog 73%.
+  Omdat `pvc` nog geen status had, zijn beide een verandering; de eerste run van `ward-pvc` start
+  daarom een sessie met Ward.
