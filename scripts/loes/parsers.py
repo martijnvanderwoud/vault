@@ -17,8 +17,10 @@ Elke applicatie heeft een `formaat` in data/loes/config.json:
   `2026-12-01 14:36:51.768<TAB>ERROR<TAB>dist/server.js:58<TAB>bericht`, en de JSON-regels van de
   logger van kafkajs (`{"level":"ERROR","logger":"kafkajs","message":...}`).
 - `nextjs`: profile-presentation-ui. Een entry begint met `ERROR:`, `WARN:` of `INFO:` (eigen
-  berichten via `console.log`) of met `⨯` (fouten van Next.js zelf, level ERROR); alleen regels die
-  met `    at ` beginnen, horen erbij. Andere regels (requestlog, geheugenregels) vallen weg.
+  berichten via `console.log`), of met `⨯` of een kale `Error: ...`/`TypeError: ...` (fouten van
+  Next.js zelf, level ERROR); alleen regels die met `    at ` of `Read more: ` beginnen, horen erbij.
+  De requestlog (`proxy.ts`) en de geheugenregels (`actions.ts`) beginnen met `[ISO-tijd]`: die tellen
+  als herkend, maar zijn geen entry.
 
 Een applicatie kan meer formaten door elkaar hebben (een lijst in de configuratie); een regel begint
 een entry als een van de formaten hem herkent. Behalve bij `nextjs` hoort elke regel tot de volgende
@@ -55,7 +57,10 @@ TSLOG = re.compile(
     r'(?P<logger>[^\t]*)\t(?P<bericht>.*)$')
 NEXTJS = re.compile(r'^(?P<level>ERROR|WARN|INFO):\s?(?P<bericht>.*)$')
 NEXTJS_EIGEN = re.compile(r'^\s*⨯\s?(?P<bericht>.*)$')
-NEXTJS_FRAME = re.compile(r'^    at ')
+NEXTJS_FOUT = re.compile(r'^(?P<bericht>(?:[A-Z]\w*)?Error(?: \[[^\]]+\])?: .*)$')
+NEXTJS_TIJDREGEL = re.compile(r'^\[\d{4}-\d{2}-\d{2}T[\d:.]+Z\] ')
+NEXTJS_VERVOLG = re.compile(r'^(    at |Read more: )')
+CHUNK_HASH = re.compile(r'__[0-9a-z]{6,}(?=\._?\.js)')
 
 JAVA_FRAME = re.compile(r'^\s+at (?:[\w.$/-]+/)?(?P<methode>[\w.$<>]+)\((?P<bron>[^)]*)\)')
 NODE_FRAME = re.compile(r'^\s+at (?:(?P<functie>[^(]+?) \()?(?P<pad>[^():]+(?::\d+)*)\)?\s*$')
@@ -138,7 +143,7 @@ def _start(formaat, regel, jul_logger):
     elif formaat == 'nextjs':
         m = NEXTJS.match(regel)
         if not m:
-            eigen = NEXTJS_EIGEN.match(regel)
+            eigen = NEXTJS_EIGEN.match(regel) or NEXTJS_FOUT.match(regel)
             return ('ERROR', 'next.js', eigen.group('bericht')) if eigen else None
         return m.group('level'), '', m.group('bericht')
     else:
@@ -163,6 +168,10 @@ def ontleden(formaat, regels):
                 huidige, jul_logger = None, kop.group('logger')
                 herkend += 1
                 continue
+        if formaten == ['nextjs'] and NEXTJS_TIJDREGEL.match(regel):  # requestlog of geheugenregel
+            huidige = None
+            herkend += 1
+            continue
         start = next((s for s in (_start(f, regel, jul_logger) for f in formaten) if s), None)
         jul_logger = None
         if start:
@@ -172,10 +181,10 @@ def ontleden(formaat, regels):
         elif huidige is None:
             continue
         elif formaten == ['nextjs']:
-            if NEXTJS_FRAME.match(regel):
+            if NEXTJS_VERVOLG.match(regel):
                 huidige.regels.append(regel)
             else:
-                huidige = None  # requestlog of geheugenregel: de entry is af
+                huidige = None  # een regel zonder level: de entry is af
         else:
             huidige.regels.append(regel)
     return entries, herkend
@@ -195,7 +204,7 @@ def bovenste_frame(entry, eigen):
             pad = node.group('pad')
             if 'node_modules' in pad or pad.startswith(('node:', 'internal/')) or '<anonymous>' in pad:
                 continue
-            pad = re.sub(r'(?::\d+)+$', '', pad.strip())
+            pad = CHUNK_HASH.sub('__<hash>', re.sub(r'(?::\d+)+$', '', pad.strip()))  # hash wisselt per build
             functie = (node.groupdict().get('functie') or '').strip()
             return normaliseren('%s (%s)' % (functie, pad) if functie else pad)
     return ''

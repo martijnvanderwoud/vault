@@ -5,5 +5,54 @@
     "level": "ERROR",
     "bericht": "[Connection] Response Heartbeat(key: <n>, version: <n>)",
     "reden": "Rebalance of the consumer group at a pod start or rollout: kafkajs logs the heartbeat response 'The group is rebalancing, so a rejoin is needed' as ERROR and rejoins by itself. Suppressing it in rostering-api would need a custom logCreator; not worth it for a short burst per rollout (decided 2026-12-07)."
+  },
+  {
+    "fingerprint": "79828007b0a6",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "Processing exception handler is not enabled for the GlobalThread. It's recommended to set `processing.exception.handler.global.enabled` to true ...",
+    "reden": "Notice from the Kafka Streams configuration at startup about a default that changes in Kafka 5.0; one line per topology per start. The new behaviour comes with the upgrade to Kafka 5.0 (decided 2026-12-07)."
+  },
+  {
+    "fingerprint": "bee1ea4219ce",
+    "app": "iam",
+    "level": "WARN",
+    "bericht": "Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]",
+    "reden": "A client sent a POST to an endpoint that only supports GET; Spring answers 405. A client error (scanner or wrong URL), not an error of iam (decided 2026-12-07)."
+  },
+  {
+    "fingerprint": "cf572e1ce885",
+    "app": "notifications",
+    "level": "WARN",
+    "bericht": "OpenTelemetry API usage issue detected. To see more details, enable FINEST logging for io.opentelemetry.usage. ...",
+    "reden": "Warning from the OpenTelemetry API about its use by kurrentdb-client (OpenTelemetry raised to 1.68.0 for CVE-2026-45292); logged once after reconnecting to KurrentDB, no tracing backend in use (decided 2026-12-07)."
+  },
+  {
+    "fingerprint": "dbcaaaf74dc8",
+    "app": "portal",
+    "level": "WARN",
+    "bericht": "Authorization Request failed: org.springframework.security.oauth<n>.client.web.InvalidClientRegistrationIdException: Invalid Client Registration with Id: favicon.ico",
+    "reden": "Request for /oauth2/authorization/favicon.ico (a relative favicon request on the login redirect, or a bot); Spring treats favicon.ico as an unknown OAuth2 client. No effect for users (decided 2026-12-07)."
+  },
+  {
+    "fingerprint": "5262d2e1df5a",
+    "app": "profile-presentation-ui",
+    "level": "WARN",
+    "bericht": "No verification code found in query parameters with presentation id <id>",
+    "reden": "Scanners requesting paths such as .env, docker-compose.yml or *.php as presentation id (664 of 665 in the first week). Only ids that are not a uuid are normalised to <id> (see normaliseren in config.json); real presentations without a code have their own fingerprint (presentation id <uuid>), which is not ignored (decided 2026-12-07)."
+  },
+  {
+    "fingerprint": "739264c0c171",
+    "app": "rostering-api",
+    "level": "WARN",
+    "bericht": "[Runner] The group is rebalancing, re-joining",
+    "reden": "Rebalance of the consumer group at a pod start or rollout, the WARN half of 10f6fc3f1750; kafkajs rejoins by itself (decided 2026-12-07)."
+  },
+  {
+    "fingerprint": "ada732a1edae",
+    "app": "profile-presentation-ui",
+    "level": "ERROR",
+    "bericht": "Error: The Server Reference ID did not match the expected format. Received \"x\".",
+    "reden": "Scanner probing Next.js Server Actions with a bogus action id (\"x\") in a POST /; Next.js rejects it. A failing real Server Action gives a different fingerprint (decided 2026-12-07)."
   }
 ]

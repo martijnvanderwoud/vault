@@ -14,7 +14,9 @@ fingerprints; een sessie met Loes start alleen als er een nieuwe fingerprint is.
 [[loes-logbewaking]].
 
 - Run-notitie: `gebieden/werk/loes-logbewaking/runs/loes-logs.md`, bij elke run opnieuw
-  geschreven. Problemen met ophalen of lezen van de logs staan erin als aandachtspunten.
+  geschreven. Aandachtspunten: de problemen met ophalen of lezen van de logs in die run, en elke
+  gemelde fingerprint die ik nog niet heb afgehandeld (in `data/loes/negeren.json` of
+  `data/loes/afgehandeld.json`). Die blijven bij elke run staan tot ik ze afhandel.
 - `interval: 12h`: de runner draait elk uur, maar 's nachts slaapt de laptop. Pas na twaalf uur
   zonder run staat Loes onder `Stil`.
 - `proces: Python`: de runner draait als `/usr/bin/python3`, en dat heet `Python` in `ps`.

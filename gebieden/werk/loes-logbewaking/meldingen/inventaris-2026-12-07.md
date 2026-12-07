@@ -7,6 +7,21 @@ tags:
 
 De run van 2026-12-07T15:35:22+01:00 zonder sessie met Loes vond 15 fingerprints die nog niet bekend waren en niet genegeerd worden (ats 5, cata 1, iam 1, more 1, notifications 1, portal 1, profile-presentation-ui 1, roep 1, rostering-api 3). Ze zijn nu bekend. Neem ze door: elk komt op de lijst met genegeerde fingerprints (`data/loes/negeren.json`, met een reden) of krijgt een eigen issue in het project van de applicatie. Zie [[loes-logbewaking]].
 
+## Beslissingen (doorgenomen op 2026-12-07)
+
+| Fingerprint | Applicatie | Wat | Beslissing |
+| --- | --- | --- | --- |
+| `fe79d29bb4ea`, `e8b632301585`, `5e6c0aaf4d03`, `a752cc58d387` | ats, cata, more, roep | JWKS van iam niet op te halen: `UnknownHostException: iam.pompkracht.nl` op 2-12 16:56 en 3-12 13:38, een hapering van de DNS-upstream van TransIP (iam niet herstart) | Bekend, niet genegeerd. PKI-1169: de JWKS onbeperkt cachen in de vier servlet-apps (subtaken PA-1118, PCATA-629, PM-376, ROEP-1094); insights en notifications doen dat al |
+| `54fa699db1f1` | rostering-api | 2134 CSRF-blokkades van Apollo, als ERROR gelogd door `formatError`, in uitbarstingen | Bekend, niet genegeerd. RPAAS-546: uitzoeken wie het is (RPAAS-547) en clientfouten als WARN loggen (RPAAS-548) |
+| `10f6fc3f1750`, `739264c0c171` | rostering-api | Rebalance van de consumer group bij het starten van de pod (kafkajs) | Genegeerd; een eigen `logCreator` is het niet waard |
+| `79828007b0a6` | ats | Aankondiging van Kafka Streams over `processing.exception.handler.global.enabled` (Kafka 5.0) | Genegeerd |
+| `9427701ff2a7`, `a8d6aa714d97`, `595bd359735c` | ats | Reconnects van de FeatBit-SDK naar featbit-els | Bekend, niet genegeerd: een piek betekent dat FeatBit eruit ligt |
+| `bee1ea4219ce` | iam | POST naar een endpoint dat alleen GET kent (405) | Genegeerd |
+| `cf572e1ce885` | notifications | Waarschuwing van de OpenTelemetry-API over het gebruik door kurrentdb-client | Genegeerd |
+| `dbcaaaf74dc8` | portal | `/oauth2/authorization/favicon.ico` opgevraagd | Genegeerd |
+| `5262d2e1df5a` | profile-presentation-ui | Scanners die paden opvragen als presentation id (alle 665, ook `<uuid>.html`) | Genegeerd. De normalisatie is gesplitst: echte presentaties zonder code (een kale uuid) hebben een eigen fingerprint, die niet genegeerd wordt |
+| `ada732a1edae` | profile-presentation-ui | 12× `Error: The Server Reference ID did not match the expected format. Received "x"` na een `POST /`: een scanner op Server Actions. Gemist in deze inventaris omdat de parser de kale `Error:` van Next.js nog niet kende (zie het logboek, stap 5) | Genegeerd |
+
 ### `fe79d29bb4ea` (ats, ERROR, 2x in deze run)
 
 - logger: `o.a.c.c.C.[.[.[/].[dispatcherServlet]`

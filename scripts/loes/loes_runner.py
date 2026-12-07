@@ -20,7 +20,9 @@ per fingerprint per uur (~/.loes/tellingen.jsonl, voor PKI-1167). Een tweede run
 ~/.loes/logs/.
 Voor het agents-dashboard schrijft de runner één run-notitie, gebieden/werk/loes-logbewaking/runs/loes-logs.md
 (gebieden/agents/agent-runs.md): bij de start `running`, aan het eind `done`, of `failed` als de
-sessie met Loes mislukt. Problemen met het ophalen of lezen van de logs zijn aandachtspunten.
+sessie met Loes mislukt. Aandachtspunten zijn de problemen met het ophalen of lezen van de logs in
+deze run, en elke gemelde fingerprint die ik nog niet heb afgehandeld: die staat niet in
+data/loes/negeren.json en niet in data/loes/afgehandeld.json, en blijft zo bij elke run staan.
 
 `--dry-run` haalt op en toont, zonder lock, status, sessie of dashboard. `--zonder-loes` is voor
 de eerste run: alles wat nieuw is, wordt bekend zonder sessie, en de lijst met fingerprints komt in
@@ -52,6 +54,7 @@ import parsers  # noqa: E402
 VAULT = Path(__file__).resolve().parent.parent.parent
 CONFIG = VAULT / 'data/loes/config.json'
 NEGEREN = VAULT / 'data/loes/negeren.json'
+AFGEHANDELD = VAULT / 'data/loes/afgehandeld.json'
 HEADLESS = Path(__file__).resolve().parent / 'headless'
 MAIL_HOOK = VAULT / 'scripts/agent_mail_hook.py'
 MAP = VAULT / 'gebieden/werk/loes-logbewaking'
@@ -99,16 +102,43 @@ def config_lezen(path):
     return config
 
 
-def negeren_lezen(path):
-    """{fingerprint: regel} uit de lijst met genegeerde fingerprints. Elke regel moet een reden hebben."""
+def lijst_lezen(path, veld):
+    """{fingerprint: regel} uit een lijst met fingerprints. Elke regel moet `veld` hebben, niet leeg."""
     result = {}
     for regel in json.loads(path.read_text()):
-        if not str(regel.get('fingerprint', '')).strip() or not str(regel.get('reden', '')).strip():
-            raise ValueError('regel zonder fingerprint of reden in %s: %s' % (path, json.dumps(regel)))
+        if not str(regel.get('fingerprint', '')).strip() or not str(regel.get(veld, '')).strip():
+            raise ValueError('regel zonder fingerprint of %s in %s: %s' % (veld, path, json.dumps(regel)))
         if regel['fingerprint'] in result:
             raise ValueError('fingerprint %s staat twee keer in %s' % (regel['fingerprint'], path))
         result[regel['fingerprint']] = regel
     return result
+
+
+def negeren_lezen(path):
+    """De genegeerde fingerprints: nooit gemeld, en niet meegeteld voor pieken. Elk met een reden."""
+    return lijst_lezen(path, 'reden')
+
+
+def afgehandeld_lezen(path, negeren):
+    """De afgehandelde fingerprints: gemeld en door mij afgehandeld (een issue, of bewust bekend
+    gelaten), maar niet genegeerd. Elk met een notitie. Een fingerprint staat in één van beide lijsten."""
+    afgehandeld = lijst_lezen(path, 'notitie')
+    dubbel = sorted(set(afgehandeld) & set(negeren))
+    if dubbel:
+        raise ValueError('fingerprint(s) zowel genegeerd als afgehandeld: %s' % ', '.join(dubbel))
+    return afgehandeld
+
+
+def openstaand(status, negeren, afgehandeld):
+    """[(fingerprint, velden)]: wat bekend is, maar niet genegeerd en niet afgehandeld. Die blijven als
+    aandachtspunt op het dashboard tot ik ze afhandel. De ERRORs eerst."""
+    open_ = [(fp, v) for fp, v in status['fingerprints'].items() if fp not in negeren and fp not in afgehandeld]
+    return sorted(open_, key=lambda fv: (fv[1]['level'] != 'ERROR', fv[1]['app'], fv[0]))
+
+
+def aandachtspunt(fp, velden):
+    """Een stabiele tekst per fingerprint, zodat de watcher hem één keer meldt."""
+    return '%s %s `%s`: %s' % (velden['app'], velden['level'], fp, velden['bericht'][:120])
 
 
 def status_lezen(map_):
@@ -251,7 +281,8 @@ def fingerprints(run, config):
 
 def status_bijwerken(status, run, fps, gemeld):
     """De nieuwe status: de containers van de pods die er nog zijn (met de oude stand als het ophalen
-    mislukte), en per fingerprint wanneer hij voor het eerst en het laatst gezien is."""
+    mislukte), en per fingerprint wanneer hij voor het eerst en het laatst gezien is. `gemeld` is
+    {fingerprint: (moment, melding)} voor wat deze run meldde, met de notitie waarin het staat."""
     containers = {k: v for k, v in status['containers'].items() if k in run.actief}
     containers.update(run.containers)
     bekend = dict(status['fingerprints'])
@@ -260,8 +291,9 @@ def status_bijwerken(status, run, fps, gemeld):
         if id_ in bekend:
             bekend[id_] = dict(bekend[id_], laatst=laatst, totaal=bekend[id_]['totaal'] + fp['aantal'])
         else:
+            moment, melding = gemeld.get(id_, ('', ''))
             bekend[id_] = dict(fp['velden'], eerst=logs.tijd_lokaal(fp['eerst']), laatst=laatst,
-                               totaal=fp['aantal'], gemeld=gemeld.get(id_, ''))
+                               totaal=fp['aantal'], gemeld=moment, melding=melding)
     return {'containers': containers, 'fingerprints': bekend}
 
 
@@ -353,7 +385,10 @@ def log_uitlezen(log):
             continue  # stderr staat ook in de log
         if event.get('type') == 'result':
             result = event
-        for blok in (event.get('message') or {}).get('content') or []:
+        bericht = event.get('message')
+        if not isinstance(bericht, dict):  # bij system-events (zoals permission_denied) is het tekst
+            continue
+        for blok in bericht.get('content') or []:
             if not isinstance(blok, dict):
                 continue
             if blok.get('type') == 'tool_use' and blok.get('name') == SEND:
@@ -445,9 +480,11 @@ def run_starten(moment):
                    'pid': os.getpid()}, '# Loes: logs\n\nDe runner draait sinds %s.\n' % moment.isoformat())
 
 
-def run_afsluiten(moment, run, fout, nieuw, fps, gelukt, reden, sessie):
+def run_afsluiten(moment, run, fout, nieuw, fps, gelukt, reden, sessie, open_):
+    """Aandachtspunten: de problemen van deze run, en alle fingerprints die nog openstaan (ook van
+    eerdere runs), zodat een melding blijft staan tot ik hem afhandel."""
     mislukt = not gelukt
-    punten = ([fout] if fout else []) + (run.problemen if run else [])
+    punten = ([fout] if fout else []) + (run.problemen if run else []) + [aandachtspunt(fp, v) for fp, v in open_]
     regels = ['# Loes: logs', '', 'Laatste run: %s.' % moment.isoformat()]
     if fout:
         regels += ['', 'De pods waren niet op te halen: %s. De status is niet bijgewerkt.' % fout]
@@ -463,6 +500,12 @@ def run_afsluiten(moment, run, fout, nieuw, fps, gelukt, reden, sessie):
         for kop, lijst in (('Problemen', run.details), ('Gemiste pods', run.gemist), ('Herstarts', run.herstarts)):
             if lijst:
                 regels += ['', '%s:' % kop, ''] + ['- %s' % r for r in lijst]
+    if open_:
+        regels += ['', 'Openstaand: gemeld, nog niet afgehandeld. Afhandelen met een regel in '
+                   '`data/loes/negeren.json` (met een reden) of `data/loes/afgehandeld.json` (met een notitie).', '']
+        regels += ['- `%s` %s %s: %s (sinds %s%s)' % (
+            fp, v['app'], v['level'], v['bericht'][:160], v.get('gemeld') or v['eerst'],
+            ', [[%s]]' % v['melding'] if v.get('melding') else '') for fp, v in open_]
     regels += ['', 'De runner schrijft deze notitie bij elke run opnieuw; zie [[loes-logbewaking]].']
     velden_run = {'status': 'failed' if mislukt else 'done', 'started': moment.isoformat(),
                   'ended': nu_lokaal().isoformat(), 'aandacht': punten,
@@ -495,6 +538,7 @@ def main():
     moment = nu_lokaal()
     print('--- %s' % moment.isoformat())
     config, negeren = config_lezen(CONFIG), negeren_lezen(NEGEREN)
+    afgehandeld = afgehandeld_lezen(AFGEHANDELD, negeren)
     dashboard = bool(statusmap) and not args.dry_run and not test
     if dashboard:
         run_starten(moment)
@@ -506,7 +550,7 @@ def main():
     if fout:
         print('! %s' % fout)
         if dashboard:
-            run_afsluiten(moment, None, fout, [], {}, True, '', None)
+            run_afsluiten(moment, None, fout, [], {}, True, '', None, openstaand(status, negeren, afgehandeld))
             build_index()
         sys.exit(2)
 
@@ -519,18 +563,22 @@ def main():
 
     gelukt, reden, sessie, gemeld = True, '', None, {}
     if nieuw and args.zonder_loes:
-        print('inventaris: %s' % tilde(inventaris_schrijven(nieuw, fps, config, moment)))
+        inventaris = inventaris_schrijven(nieuw, fps, config, moment)
+        print('inventaris: %s' % tilde(inventaris))
+        gemeld = {fp: (moment.isoformat(), inventaris.stem) for fp in nieuw}
     elif nieuw:
         gelukt, reden, sessie = loes_starten(run, nieuw, fps, config, args.model, test)
         print('Loes: %s' % ('klaar, %s' % reden if gelukt else 'mislukt, %s' % reden))
-        gemeld = {fp: moment.isoformat() for fp in nieuw} if gelukt else {}
+        gemeld = {fp: (moment.isoformat(), sessie['notitie']) for fp in nieuw} if gelukt else {}
         if not gelukt and not dashboard:  # anders meldt de watcher de `failed`-run
             agentruns.melden('Loes-run mislukt', reden)
     if gelukt and statusmap:
-        status_schrijven(statusmap, status_bijwerken(status, run, fps, gemeld),
-                         per_uur, moment)
+        status = status_bijwerken(status, run, fps, gemeld)
+        status_schrijven(statusmap, status, per_uur, moment)
+    open_ = openstaand(status, negeren, afgehandeld)
+    print('openstaand: %d' % len(open_))
     if dashboard:
-        run_afsluiten(moment, run, None, nieuw, fps, gelukt, reden, sessie)
+        run_afsluiten(moment, run, None, nieuw, fps, gelukt, reden, sessie, open_)
         build_index()
     sys.exit(0 if gelukt else 1)
 

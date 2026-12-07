@@ -60,9 +60,67 @@ PKI-1167 (pieken, na twee weken tellingen).
   rostering-engine, rostering-application en insights geen.
 - De tests hebben nu ook regels uit de echte logs (23 tests).
 
-## Nog te doen
+## Stap 3: eerste run en inventaris (07-12)
 
-- Een sessie met Loes testen met nagemaakte logs (`--invoer`).
-- De eerste run met `--zonder-loes`, de inventaris doornemen en elke fingerprint negeren of een
-  issue geven.
-- De launchd-job installeren.
+- Martijn draaide `--zonder-loes` om 15:35: 12 containers, 15 fingerprints, allemaal bekend, en
+  de inventaris in [[inventaris-2026-12-07]].
+- Samen een voor een doorgenomen; de beslissingen staan in de inventaris. Kort samengevat:
+  - 7 genegeerd (in `data/loes/negeren.json`).
+  - 8 bekend laten zonder negeren, omdat een piek ervan een signaal is (DNS, FeatBit, de CSRF-blokkades).
+  - Twee issues: PKI-1169 (de JWKS cachen in ats, cata, more en roep, na de DNS-haperingen) en
+    RPAAS-546 (de CSRF-blokkades in rostering-api).
+- Belangrijk inzicht: na de eerste run is elke fingerprint al bekend en start hij nooit meer een
+  sessie. Negeren legt de reden vast en haalt de fingerprint uit de piekdetectie van PKI-1167. Ruis
+  waarvan ook een piek niets zegt (scanners) wordt genegeerd; iets waarvan een piek wel telt, blijft
+  bekend.
+- De normalisatie van profile-presentation-ui is gesplitst: alleen een id die geen uuid is, wordt
+  `<id>`. De scanners hielden zo hun fingerprint (`5262d2e1df5a`, genegeerd), en echte presentaties
+  zonder code krijgen een eigen (`... presentation id <uuid>`, niet genegeerd en nog niet bekend: de
+  eerste die opduikt, start een sessie met Loes). Het ene voorbeeld met een uuid bleek in stap 5
+  `<uuid>.html` te zijn, dus ook een scanner.
+
+## Stap 4: sessie met Loes getest (07-12)
+
+- Nagemaakte invoer: de 12 echte pods, en in cata één ERROR (Elasticsearch weigert de verbinding
+  in `OrganizationQueryService.organizationsWithSearchTerm`, een echte methode). Gedraaid door
+  Martijn met `--invoer` en een tijdelijke `--status`.
+- Eén sessie: 15 beurten, $0,59. Loes vond de methode en de configuratie van Elasticsearch in de
+  broncode, keek naar pods, events en de echte logs (`nagaan.py`), stelde vast dat de echte log de
+  fout niet laat zien, schreef [[loes-2026-12-07]] (`TEST` in de titel) en mailde.
+- De runner crashte daarna bij het uitlezen van de log: een event `system/permission_denied` heeft
+  `message` als tekst. Hersteld in Loes en in Ward (dezelfde code), met een test. Op de log van deze
+  sessie keurt de runner de sessie nu goed.
+- Loes heeft geen Grep-tool. `grep` via Bash mag binnen de toegevoegde mappen, maar een
+  `--include=*.kt` zonder quotes faalt in zsh, en grep op opgeslagen uitvoer (buiten die mappen)
+  werd geweigerd. De prompt zegt nu hoe ze zoekt en dat ze grote uitvoer met Read leest.
+
+## Stap 5: launchd en de eerste uurlijkse run (07-12)
+
+- Martijn installeerde `nl.crimsoncricket.loes` en startte hem met `launchctl kickstart` (met alleen
+  `StartInterval` start launchd niet bij het laden). De run om 16:29 slaagde: SSH via de keychain
+  werkt onder launchd, en Loes staat op het dashboard.
+- Eén vals aandachtspunt: `profile-presentation-ui: logformaat niet herkend`. Het uur had alleen
+  requestlog, en bij `nextjs` telde alleen een regel met level als herkend. Nu tellen de regels met
+  `[ISO-tijd]` vooraan ook.
+- Daarbij bleek dat Next.js zijn eigen fouten ook als kale `Error: ...` logt, met `Read more:` en
+  `    at ` eronder: 12 keer `The Server Reference ID did not match the expected format. Received "x"`
+  (een scanner op Server Actions), gemist in de inventaris. De parser herkent ze nu; de fingerprint
+  (`ada732a1edae`) is genegeerd. De chunk-hash in het frame wordt genormaliseerd.
+- De uitzondering voor uuid's bij profile-presentation-ui is strenger: alleen een kale uuid, want het
+  enige voorbeeld was `<uuid>.html`.
+- 26 tests.
+
+## Stap 6: meldingen blijven staan tot ze afgehandeld zijn (07-12)
+
+- Vraag van Martijn: blijven aandachtspunten staan als er een nieuwe run komt? Voor problemen met de
+  logs wel (elke run bepaalt ze opnieuw), maar een nieuwe fingerprint was nooit een aandachtspunt:
+  na de mail was hij een uur later van het dashboard verdwenen.
+- Nu blijft elke bekende fingerprint die niet genegeerd en niet afgehandeld is, als aandachtspunt
+  staan, in elke run, met een link naar de melding (de status bewaart `melding` per fingerprint).
+  Afhandelen met een regel in `data/loes/negeren.json` of in het nieuwe
+  `data/loes/afgehandeld.json` (met een notitie).
+- De 8 fingerprints die bij de inventaris bekend bleven (JWKS/DNS, CSRF, FeatBit), staan in
+  `afgehandeld.json` met de beslissing en het issue. Er staat nu niets open.
+- 28 tests.
+
+Alle acceptatiecriteria van PKI-1166 zijn gehaald.

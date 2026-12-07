@@ -211,13 +211,39 @@ class Echt(unittest.TestCase):
         with self.assertRaises(ValueError):
             parsers.formaten_van(['nextjs', 'spring'])
 
+    def test_nextjs_requestlog_en_eigen_fouten(self):
+        regels = ['2026-12-06T14:27:15.649+01:00 [2026-12-06T13:27:15.649Z] GET /api/health/live',
+                  '2026-12-06T14:27:19.607+01:00 [2026-12-06T13:27:19.607Z] POST /',
+                  '2026-12-06T14:27:19.608+01:00 Error: The Server Reference ID did not match the expected format. '
+                  'Received "x".',
+                  '2026-12-06T14:27:19.609+01:00 Read more: https://nextjs.org/docs/messages/failed-to-find-server-action',
+                  '2026-12-06T14:27:19.610+01:00     at Object.get (.next/server/chunks/[root-of-the-server]'
+                  '__15bjnu5yieigz._.js:2:2682)',
+                  '2026-12-06T14:27:19.630+01:00 [2026-12-06T13:27:19.630Z] POST /']
+        entries, herkend = parsers.ontleden('nextjs', logs.regels_lezen('\n'.join(regels))[0])
+        self.assertEqual(herkend, 4)  # drie regels requestlog en de fout
+        self.assertEqual([(e.level, e.logger, len(e.regels)) for e in entries], [('ERROR', 'next.js', 3)])
+        _, velden = parsers.fingerprint('profile-presentation-ui', entries[0], EIGEN)
+        self.assertEqual(velden['frame'], 'Object.get (.next/server/chunks/[root-of-the-server]__<hash>._.js)')
+        alleen_requestlog, herkend = parsers.ontleden('nextjs', logs.regels_lezen(regels[0])[0])
+        self.assertEqual((alleen_requestlog, herkend), ([], 1))  # geen 'logformaat niet herkend'
+
     def test_eigen_normalisatie(self):
-        import re
-        extra = [(re.compile(r'(presentation id) \S+'), r'\1 <id>')]
-        berichten = ['No verification code found in query parameters with presentation id %s' % i
-                     for i in ('.env', 'local-config%252ephp', '3f2a9c1d-1111-4222-8333-444455556666')]
-        ids = {parsers.fingerprint('ppu', parsers.Entry('WARN', '', b), EIGEN, extra)[0] for b in berichten}
-        self.assertEqual(len(ids), 1)
+        # Zoals in data/loes/config.json: paden van scanners worden <id>, echte presentaties (uuid) niet.
+        config = loes_runner.config_lezen(loes_runner.CONFIG)
+        extra = config['apps']['profile-presentation-ui']['normalisaties']
+        bericht = 'No verification code found in query parameters with presentation id %s'
+
+        def fp(i):
+            return parsers.fingerprint('profile-presentation-ui', parsers.Entry('WARN', '', bericht % i), EIGEN, extra)
+
+        scanners = {fp(i)[0] for i in ('.env', 'local-config%252ephp', 'BDKR28WP.php',
+                                       '3f2a9c1d-1111-4222-8333-444455556666.html')}
+        echt = {fp(i)[0] for i in ('3f2a9c1d-1111-4222-8333-444455556666', '9E8D7C6B-AAAA-4BBB-8CCC-DDDDEEEEFFFF')}
+        self.assertEqual((len(scanners), len(echt)), (1, 1))
+        self.assertNotEqual(scanners, echt)
+        self.assertEqual(scanners, {'5262d2e1df5a'})  # de genegeerde fingerprint van de scanners
+        self.assertTrue(fp('3f2a9c1d-1111-4222-8333-444455556666')[1]['bericht'].endswith('presentation id <uuid>'))
 
 
 CONFIG = {'server': 'x', 'namespace': 'prd-1', 'overlap_minuten': 5, 'eigen_pakketten': EIGEN,
@@ -310,16 +336,33 @@ class Runs(unittest.TestCase):
                 loes_runner.negeren_lezen(path)
 
 
+class LogUitlezen(unittest.TestCase):
+    def test_permission_denied_met_tekst(self):
+        events = [
+            {'type': 'system', 'subtype': 'permission_denied', 'tool_name': 'Bash', 'message': 'Permission denied'},
+            {'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'id': 't1', 'name': loes_runner.SEND}]}},
+            {'type': 'user', 'message': {'content': [{'type': 'tool_result', 'tool_use_id': 't1', 'is_error': False}]}},
+            {'type': 'result', 'is_error': False, 'result': 'LOES_STATUS: done'},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / 'log.jsonl'
+            log.write_text('\n'.join(json.dumps(e) for e in events) + '\nstderr-regel\n')
+            result, mails = loes_runner.log_uitlezen(log)
+        self.assertEqual((result['result'], mails), ('LOES_STATUS: done', [True]))
+
+
 class Sessies(unittest.TestCase):
     """De runner als geheel, met --invoer en een tijdelijke statusmap; de sessie met Loes is nagemaakt."""
 
-    def main(self, tmp, invoer, negeren, gelukt=True):
+    def main(self, tmp, invoer, negeren, gelukt=True, afgehandeld=()):
         (Path(tmp) / 'negeren.json').write_text(json.dumps(negeren))
+        (Path(tmp) / 'afgehandeld.json').write_text(json.dumps(list(afgehandeld)))
         (Path(tmp) / 'config.json').write_text(json.dumps(CONFIG))
         (Path(tmp) / 'invoer.json').write_text(json.dumps(invoer))
         sessie = mock.Mock(return_value=(gelukt, 'melding' if gelukt else 'geen mail verstuurd', {'notitie': 'x'}))
         argv = ['loes_runner.py', '--invoer', str(Path(tmp) / 'invoer.json'), '--status', str(Path(tmp) / 'status')]
         with mock.patch.object(loes_runner, 'NEGEREN', Path(tmp) / 'negeren.json'), \
+                mock.patch.object(loes_runner, 'AFGEHANDELD', Path(tmp) / 'afgehandeld.json'), \
                 mock.patch.object(loes_runner, 'CONFIG', Path(tmp) / 'config.json'), \
                 mock.patch.object(loes_runner, 'LOCK', Path(tmp) / 'lock'), \
                 mock.patch.object(loes_runner, 'loes_starten', sessie), \
@@ -348,6 +391,34 @@ class Sessies(unittest.TestCase):
         negeren = [{'fingerprint': parsers.fingerprint('cata', e, EIGEN)[0], 'reden': 'test'} for e in entries[1:]]
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(self.main(tmp, self.invoer(SPRING), negeren).call_count, 0)
+
+    def openstaand(self, tmp, negeren=(), afgehandeld=()):
+        status = json.loads((Path(tmp) / 'status/status.json').read_text())
+        return [fp for fp, _ in loes_runner.openstaand(status, {r['fingerprint']: r for r in negeren},
+                                                        {r['fingerprint']: r for r in afgehandeld})]
+
+    def test_gemeld_blijft_openstaan_tot_afgehandeld(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.main(tmp, self.invoer(SPRING), [])
+            status = json.loads((Path(tmp) / 'status/status.json').read_text())
+            fps = sorted(status['fingerprints'])
+            self.assertEqual([status['fingerprints'][fp]['melding'] for fp in fps], ['x', 'x'])  # de notitie van de nagemaakte sessie
+            self.main(tmp, self.invoer(SPRING), [])  # volgende run: niets nieuw, maar nog open
+            self.assertEqual(sorted(self.openstaand(tmp)), fps)
+            negeren = [{'fingerprint': fps[0], 'reden': 'ruis'}]
+            afgehandeld = [{'fingerprint': fps[1], 'notitie': 'issue PKI-1'}]
+            self.assertEqual(self.openstaand(tmp, negeren), [fps[1]])
+            self.assertEqual(self.openstaand(tmp, negeren, afgehandeld), [])
+
+    def test_zowel_genegeerd_als_afgehandeld(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'afgehandeld.json'
+            path.write_text(json.dumps([{'fingerprint': 'abc', 'notitie': 'issue'}]))
+            with self.assertRaises(ValueError):
+                loes_runner.afgehandeld_lezen(path, {'abc': {'fingerprint': 'abc', 'reden': 'ruis'}})
+            path.write_text(json.dumps([{'fingerprint': 'def', 'notitie': ''}]))
+            with self.assertRaises(ValueError):
+                loes_runner.afgehandeld_lezen(path, {})
 
     def test_mislukte_sessie_probeert_opnieuw(self):
         with tempfile.TemporaryDirectory() as tmp:

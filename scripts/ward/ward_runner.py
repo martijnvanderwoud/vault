@@ -246,7 +246,10 @@ def log_uitlezen(log):
             continue  # stderr staat ook in de log
         if event.get('type') == 'result':
             result = event
-        for blok in (event.get('message') or {}).get('content') or []:
+        bericht = event.get('message')
+        if not isinstance(bericht, dict):  # bij system-events (zoals permission_denied) is het tekst
+            continue
+        for blok in bericht.get('content') or []:
             if not isinstance(blok, dict):
                 continue
             if blok.get('type') == 'tool_use' and blok.get('name') == SEND:

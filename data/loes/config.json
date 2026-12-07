@@ -16,6 +16,6 @@
     "notifications": {"release": "notifications", "formaat": ["logback", "logfmt", "jul"], "repo": "notifications"},
     "portal": {"release": "web-app-portal", "formaat": "spring", "repo": "portal"},
     "profile-presentation-ui": {"release": "profile-presentation-ui", "formaat": "nextjs", "repo": "profile-presentation-ui",
-      "normaliseren": [["(presentation id) \\S+", "\\1 <id>"]]}
+      "normaliseren": [["(presentation id) (?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?:\\s|$))\\S+", "\\1 <id>"]]}
   }
 }

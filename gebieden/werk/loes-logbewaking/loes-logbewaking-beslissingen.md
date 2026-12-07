@@ -65,9 +65,12 @@ Waarom [[loes-logbewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat 
   kapt de threadnaam af op 15 tekens, zodat er een `]` midden in kan staan (`[agaProcessor]-0]`).
 - **Eigen normalisaties per applicatie** in de configuratie, voor ids die de algemene regels niet
   herkennen. Zo blijven de algemene regels voorzichtig, en staat wat specifiek is bij de applicatie.
-- **Next.js:** `⨯` telt als ERROR, want daarmee logt Next.js zijn eigen fouten en die mist een grep
-  op `ERROR`. Alleen regels die met `    at ` beginnen, horen bij een entry; de requestlog en de
-  geheugenregels zonder level vallen weg.
+- **Next.js:** `⨯` en een kale `Error: ...` (of `TypeError: ...`) tellen als ERROR, want zo logt
+  Next.js zijn eigen fouten, en die mist een grep op `ERROR`. Alleen regels die met `    at ` of
+  `Read more: ` beginnen, horen bij een entry. De requestlog en de geheugenregels (`[ISO-tijd]` vooraan)
+  tellen als herkend, maar zijn geen entry: anders gaf een rustig uur `logformaat niet herkend`.
+- **De chunk-hash in een frame van Next.js telt niet** (`__15bjnu5yieigz._.js` wordt `__<hash>._.js`):
+  die verandert bij elke build, en dan kreeg elke release nieuwe fingerprints.
 - **Niets herkend is een aandachtspunt.** Nieuwe regels zonder één herkende start betekenen een
   andere opmaak, en dan zou Loes stil niets meer vinden.
 - **Fingerprint:** applicatie + level + logger + genormaliseerd bericht + de bovenste stack frame uit
@@ -105,8 +108,15 @@ Waarom [[loes-logbewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat 
 - **Aantallen per fingerprint per uur** in `~/.loes/tellingen.jsonl`, per uur van de logregel (UTC),
   niet per run: een run na een gemiste run bevat meerdere uren. Voor de piekregel van PKI-1167.
 - **Eén run-notitie, elk uur opnieuw geschreven,** zoals bij Ward, niet in git. Aandachtspunten zijn
-  alleen problemen met het ophalen en lezen van de logs, met een vaste tekst per applicatie (zonder
-  podnaam), zodat de watcher ze niet elk uur opnieuw meldt. Nieuwe fingerprints meldt Loes zelf per
-  mail.
+  de problemen met het ophalen en lezen van de logs in die run (met een vaste tekst per applicatie,
+  zonder podnaam) en elke gemelde fingerprint die nog openstaat (met een vaste tekst per
+  fingerprint). Zo meldt de watcher elk punt één keer, en blijft het staan zolang het geldt.
+- **Een melding blijft staan tot ik hem afhandel** (07-12). Eerst meldde Loes nieuwe fingerprints
+  alleen per mail, en was er een uur later op het dashboard niets meer van te zien, terwijl ik niet
+  alles binnen een uur afhandel. Nu is elke bekende fingerprint die niet genegeerd en niet
+  afgehandeld is, een aandachtspunt. Afhandelen gaat met een regel in git: `negeren.json` (met een
+  reden, ook uit de piekdetectie) of `afgehandeld.json` (met een notitie, zoals het issue; telt nog
+  mee voor pieken). Twee lijsten, omdat "bekend laten" iets anders is dan negeren: van een
+  DNS-hapering of een uitval van FeatBit wil ik een piek wel zien.
 - **`interval: 12h`:** de laptop slaapt 's nachts, en `Stil` na een paar uur zou elke ochtend
   vals alarm zijn.

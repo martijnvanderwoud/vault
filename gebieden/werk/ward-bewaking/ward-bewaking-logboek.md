@@ -220,3 +220,5 @@ watcher of dashboard voor Ward veranderen.
   dezelfde hook gebruikt, en verhuisde naar `scripts/agent_mail_hook.py`, naast `agentruns.py`.
   Zonder naam weigert de hook elke aanroep. De runner van Ward geeft `Ward` mee; verder is er niets
   veranderd.
+- `log_uitlezen` crashte op een event `system/permission_denied`, waarin `message` tekst is in plaats
+  van een object. Gevonden bij de test van Loes (zelfde code), in beide runners hersteld (07-12).

@@ -1,0 +1,58 @@
+[
+  {
+    "fingerprint": "fe79d29bb4ea",
+    "app": "ats",
+    "level": "ERROR",
+    "bericht": "Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception",
+    "notitie": "JWKS of iam not reachable during a DNS hiccup (UnknownHostException, 2026-12-02 and 2026-12-03). Kept known, not ignored: a peak matters. Follow-up: PKI-1169 (cache the JWKS), subtask PA-1118. (decided 2026-12-07)"
+  },
+  {
+    "fingerprint": "e8b632301585",
+    "app": "cata",
+    "level": "ERROR",
+    "bericht": "Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception",
+    "notitie": "JWKS of iam not reachable during a DNS hiccup (UnknownHostException, 2026-12-02 and 2026-12-03). Kept known, not ignored: a peak matters. Follow-up: PKI-1169 (cache the JWKS), subtask PCATA-629. (decided 2026-12-07)"
+  },
+  {
+    "fingerprint": "5e6c0aaf4d03",
+    "app": "more",
+    "level": "ERROR",
+    "bericht": "Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception",
+    "notitie": "JWKS of iam not reachable during a DNS hiccup (UnknownHostException, 2026-12-02 and 2026-12-03). Kept known, not ignored: a peak matters. Follow-up: PKI-1169 (cache the JWKS), subtask PM-376. (decided 2026-12-07)"
+  },
+  {
+    "fingerprint": "a752cc58d387",
+    "app": "roep",
+    "level": "ERROR",
+    "bericht": "Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception",
+    "notitie": "JWKS of iam not reachable during a DNS hiccup (UnknownHostException, 2026-12-02 and 2026-12-03). Kept known, not ignored: a peak matters. Follow-up: PKI-1169 (cache the JWKS), subtask ROEP-1094. (decided 2026-12-07)"
+  },
+  {
+    "fingerprint": "54fa699db1f1",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "This operation has been blocked as a potential Cross-Site Request Forgery (CSRF). Please either specify a 'content-type' header (with a type that is not one of application/x-www-form-urlencoded, multi",
+    "notitie": "CSRF-blocked GraphQL requests, logged as ERROR by formatError. Kept known, not ignored until it is known who sends them. Follow-up: RPAAS-546 (RPAAS-547 find the sender, RPAAS-548 log client errors as WARN). (decided 2026-12-07)"
+  },
+  {
+    "fingerprint": "9427701ff2a7",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "FB JAVA SDK: streaming webSocket will reconnect because of Failed to connect to featbit-els.pompkracht.nl/<n>.<n>.<n>.<n>:<n>",
+    "notitie": "Reconnect of the FeatBit SDK to featbit-els. Kept known, not ignored: a peak means FeatBit is down. (decided 2026-12-07)"
+  },
+  {
+    "fingerprint": "a8d6aa714d97",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "FB JAVA SDK: streaming webSocket will reconnect because of Connection reset",
+    "notitie": "Reconnect of the FeatBit SDK to featbit-els. Kept known, not ignored: a peak means FeatBit is down. (decided 2026-12-07)"
+  },
+  {
+    "fingerprint": "595bd359735c",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "FB JAVA SDK: streaming webSocket will reconnect because of null",
+    "notitie": "Reconnect of the FeatBit SDK to featbit-els. Kept known, not ignored: a peak means FeatBit is down. (decided 2026-12-07)"
+  }
+]

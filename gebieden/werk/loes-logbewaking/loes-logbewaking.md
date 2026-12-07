@@ -65,26 +65,36 @@ productie (`prd-1`): staging gebruiken alleen Hendrik en ik, en Hendrik meldt wa
 | `logfmt` | notifications | `timestamp=... level=... message="..." location=...` (de logger van ZIO) |
 | `jul` | notifications | kopregel `Dec 04, 2026 12:32:19 AM klasse methode`, dan `WARNING: ...` (java.util.logging, via OpenTelemetry) |
 | `tslog` | rostering-api (Node) | `yyyy-MM-dd HH:mm:ss.SSS<TAB>LEVEL<TAB>bestand:regel<TAB>`, en de JSON-regels van kafkajs |
-| `nextjs` | profile-presentation-ui | `ERROR:`, `WARN:`, `INFO:` of `⨯`; alleen regels met `    at ` horen erbij |
+| `nextjs` | profile-presentation-ui | `ERROR:`, `WARN:`, `INFO:`, `⨯` of een kale `Error: ...` van Next.js zelf; alleen regels met `    at ` of `Read more: ` horen erbij |
 
 Notifications logt in drie formaten door elkaar; het formaat in de configuratie is dan een lijst
 (`["logback", "logfmt", "jul"]`). Behalve bij `nextjs` hoort elke regel tot de volgende start bij
-de entry. Bij `nextjs` vallen regels
-zonder level (requestlog in `proxy.ts`, geheugenregels in `actions.ts`) weg. Wordt in de nieuwe
-regels van een container geen enkele regel herkend, dan is dat een aandachtspunt
-(`logformaat niet herkend`), nooit stil niets.
+de entry. Bij `nextjs` tellen de requestlog (`proxy.ts`) en de geheugenregels (`actions.ts`), die
+met `[ISO-tijd]` beginnen, als herkend maar niet als entry; zo levert een uur met alleen
+health checks geen vals alarm op. Wordt in de nieuwe regels van een container geen enkele regel
+herkend, dan is dat een aandachtspunt (`logformaat niet herkend`), nooit stil niets.
 
 Ids die de algemene normalisatie niet herkent, krijgen een eigen regel in de configuratie
 (`normaliseren`, een lijst `[patroon, vervanging]` per applicatie). Bij profile-presentation-ui is
 dat de presentation id: scanners vragen daar paden op als `.env` of `id_rsa`, en zonder die regel
-gaven 665 WARNs 402 fingerprints in plaats van één.
+gaven 665 WARNs 402 fingerprints. Alleen een id die geen uuid is, wordt `<id>`: zo hebben de
+scanners één fingerprint (genegeerd) en echte presentaties zonder code een eigen (`<uuid>`, niet
+genegeerd), zodat een piek van echte bezoekers zonder code, zoals door een kapotte link, niet wegvalt.
+Alleen een kale uuid telt: `<uuid>.html` is ook een scanner.
 
 ## Wat ik doe bij een melding
 
-- **Mail van Loes:** per fingerprint de beoordeling. Een echt probleem krijgt een eigen issue in
-  het project van de applicatie. Ruis of verwacht gedrag komt op de lijst met genegeerde
-  fingerprints, `data/loes/negeren.json`, met een reden (Loes stelt de regel voor). Die lijst pas
-  ik altijd zelf aan; een regel zonder reden laat de runner stoppen.
+- **Mail van Loes:** per fingerprint de beoordeling. Elke gemelde fingerprint blijft als
+  aandachtspunt op het dashboard staan, ook in de runs daarna, tot ik hem afhandel met een regel in
+  één van twee lijsten:
+  - `data/loes/negeren.json`, met een `reden`: ruis of verwacht gedrag, waarvan ook een piek niets
+    zegt (Loes stelt de regel voor). Nooit meer gemeld, en niet meegeteld voor pieken (PKI-1167).
+  - `data/loes/afgehandeld.json`, met een `notitie`: een echt probleem met een eigen issue in het
+    project van de applicatie, of iets dat ik bewust bekend laat omdat een piek ervan wel telt.
+    Het telt nog mee voor pieken.
+
+  Die lijsten pas ik altijd zelf aan. Een regel zonder reden of notitie, of een fingerprint in
+  beide lijsten, laat de runner stoppen. De watcher meldt elk aandachtspunt één keer.
 - **`<app>: geen pods`:** de applicatie draait niet, of het label klopt niet meer. Nagaan met
   `nagaan.py APP pods` of in het cluster, en zo nodig `release` in de configuratie aanpassen.
 - **`<app>: logs niet op te halen`:** in de run-notitie staat de foutmelding van kubectl. De oude
@@ -128,6 +138,7 @@ met genegeerde fingerprints of krijgt een eigen issue.
 | Runner | `scripts/loes/loes_runner.py`, `logs.py` (ophalen over SSH), `parsers.py` (entries en fingerprints) |
 | Configuratie | `data/loes/config.json` (server-node, namespace, overlap, applicaties) |
 | Genegeerde fingerprints | `data/loes/negeren.json` (elk met een reden) |
+| Afgehandelde fingerprints | `data/loes/afgehandeld.json` (elk met een notitie: het issue, of waarom bekend gelaten) |
 | Sessie met Loes | prompt en allowlist in `scripts/loes/headless/`, `nagaan.py` (read-only: `pods`, `logs`, `vorige`, `events`), `scripts/agent_mail_hook.py Loes` (alleen mail aan mij) |
 | Schedule | `scripts/loes/nl.crimsoncricket.loes.plist`, elk uur |
 | Meldingen en inventaris | `meldingen/` in deze map |
