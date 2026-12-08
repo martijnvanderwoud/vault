@@ -66,6 +66,50 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   (`evictionHard` 5% in de k3s-standaard). Boven 75% lost image-GC het dus niet op; 90% laat nog
   ruimte om in te grijpen voor de evictie. Dezelfde drempels gelden voor de HAProxy-hosts, die geen
   k3s hebben. Uitvoer van `df` die niet te lezen is, is `warn` met de reden, nooit `ok`.
+- **Herstarts: elke bevinding een eigen subject** (PKI-1172): de sleutel
+  `namespace/workload/container/reden/exitcode`, met in de fingerprint alleen de tijd van de laatste
+  herstart (of `boven verwacht`). Met alle bevindingen van een workload in één subject zou een
+  bevinding die na 24 uur wegvalt de fingerprint veranderen, en dat start een sessie met Ward terwijl
+  er alleen iets beter werd. De container zit in de sleutel, omdat een workload meerdere containers kan
+  hebben (zoals `csi-cinder-controllerplugin`); het voorbeeld in PKI-1172 liet hem weg.
+- **Herstarts: een bekende herstart moet bevestigd worden door de log** (veld `log` in de
+  referentie, verplicht). De sleutel zegt alleen welke reden en exitcode Kubernetes noteerde; een echte
+  crash met exitcode 1 zou anders stil als leader election doorgaan, want onder het maximum kijkt
+  niemand. De check haalt de `--previous`-logs zelf op, zonder model, meteen bij de run die de herstart
+  ziet: na de volgende herstart zijn ze weg. Niet gevonden of niet op te halen is `niet bevestigd`,
+  met de tijd in de fingerprint. Een herstart zonder controle (de sleutel kwam later in de referentie)
+  telt ook als niet bevestigd.
+- **Herstarts: de eerste bekende herstarts pas na het nakijken van de logs** (2026-12-08). Alle acht
+  controllers stopten bij hun laatste herstart met `leader election lost` of `failed to renew lease`;
+  ook `psmdb-operator`, die met 51 herstarts afweek, maar die telt sinds september 2025, de rest pas
+  sinds hun pod in 2026 opnieuw gemaakt is. Voorlopig allemaal max 1 per 7 dagen.
+- **Herstarts: alles `warn`, geen `alarm`.** Elke bevinding levert al een sessie en een mail op;
+  `alarm` zou alleen het dashboard kleuren, en voor een herstart is er geen drempel die dat
+  rechtvaardigt zoals bij schijf of PVC.
+- **Herstarts: een geschiedenis naast de status** (`~/.ward/status/herstarts-geschiedenis.json`,
+  `GESCHIEDENIS` in de module). De check moet weten wat hij vorige keer zag (tellers) en welke
+  herstarts er waren (maximum per periode, 24 uur tot herstel, golven). De runner schrijft hem na elke
+  geslaagde check, ook als Ward daarna mislukt: de bevinding blijft dan in de geschiedenis, en de oude
+  status laat de volgende run hem opnieuw zien. Zonder bruikbare uitvoer blijft de geschiedenis zoals
+  hij was en beoordeelt de check die opnieuw, zodat een onbereikbare server-node geen vals herstel
+  geeft. Een onleesbare geschiedenis is een fout, geen eerste run.
+- **Herstarts: een verloren reden telt, nooit stil.** Herstart een container vaker dan de laatste
+  beëindiging laat zien, dan zijn de eerdere herstarts `reden verloren` (sleutel met `?`), elk een
+  melding.
+- **Herstarts: workload uit de eigenaar** (`ownerReferences` met `controller`): ReplicaSet zonder
+  `pod-template-hash` (de Deployment), StatefulSet, DaemonSet, Job zonder de geplande minuut (de
+  CronJob). Wat daar niet in past, is `niet toe te schrijven`, met de podnaam in de sleutel.
+- **Herstarts: een golf is minstens drie workloads, met telkens hooguit vijf minuten ertussen** (in
+  de referentie). Op 2026-12-01 stopten vijf controllers binnen vier seconden; drie houdt een losse
+  crash van twee samenhangende workloads erbuiten. Gemeten vanaf de vorige herstart, niet vanaf de
+  eerste: de node-herstart van 2026-05-15 duurde zes minuten (13:24 tot 13:30) en viel bij de eerste
+  inventaris in twee golven uiteen.
+- **Herstarts: een init-container zonder laatste beëindiging telt met zijn huidige** (`state.terminated`,
+  met `startedAt`). Na een herstart van de pod draait hij opnieuw, zonder `lastState`; anders gold hij
+  als `reden verloren` zonder tijd, buiten de golf, met een eigen melding per init-container. De herstarts in een golf tellen niet mee voor het maximum van een
+  bekende herstart, anders meldt dezelfde hapering twee keer. Een `OOMKilled` meldt wel, want die
+  komt niet door een hapering.
+- **Herstarts: interval `12h` op het dashboard,** zoals bij Loes: elk uur, maar de laptop slaapt 's nachts.
 - **Een `alarm` komt van de host, niet van de referentie.** Testen kan daarom alleen met nagemaakte
   uitkomsten (`--uitkomsten`), niet met een aangepaste referentie.
 

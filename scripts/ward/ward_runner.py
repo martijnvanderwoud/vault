@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Runner van Ward, de bewaker van system health: draait de checks van Pompkracht.
 
-De checks staan in scripts/ward/checks/ (`hosts`, `cpu`, `schijf`, `pvc`), de verwachte waarden in
+De checks staan in scripts/ward/checks/ (`hosts`, `cpu`, `schijf`, `pvc`, `herstarts`), de verwachte waarden in
 data/ward/baseline.json. Die referentie pas ik bewust met de hand aan, nooit automatisch. Een check
 geeft per subject een uitkomst: bij de huidige checks is dat een host, maar het kan ook iets anders
 zijn (zoals een workload). Documentatie: gebieden/werk/ward-bewaking/ward-bewaking.md.
@@ -10,7 +10,7 @@ zijn (zoals een workload). Documentatie: gebieden/werk/ward-bewaking/ward-bewaki
                    [--model MODEL]
 
 Elke check heeft een eigen launchd-job, die `--alleen CHECK` draait (scripts/ward/nl.crimsoncricket.
-ward-<check>.plist); alle vier elke dag om 9:00. Zonder `--alleen` draaien alle checks na elkaar, elk
+ward-<check>.plist); `herstarts` elk uur, de andere elke dag om 9:00. Zonder `--alleen` draaien alle checks na elkaar, elk
 apart verwerkt: mislukt de ene, dan draaien de andere toch. Elke check heeft een eigen lock
 (~/.ward/locks/<check>.lock), status (~/.ward/status/<check>.json), run-notitie en sessie met Ward,
 zodat een trage of mislukte check de andere niet ophoudt en twee jobs tegelijk kunnen draaien. Een
@@ -38,6 +38,12 @@ neemt een andere referentie, om `warn` te testen. `--uitkomsten` leest de uitkom
 JSON-bestand ({check: {subject: [uitkomst, details]}}) in plaats van de checks te draaien: een test,
 die Ward als test meekrijgt. Bij een test geldt de status alleen met `--status` (een map met
 <check>.json); zonder vergelijkt de runner met niets en schrijft hij niets.
+Een check met een geschiedenis (`GESCHIEDENIS` in de module, zoals `herstarts`) krijgt de geschiedenis
+van de vorige run (~/.ward/status/<check>-geschiedenis.json) en geeft een nieuwe terug. De runner
+schrijft die na elke geslaagde check, ook als de sessie met Ward daarna mislukt (de bevinding staat
+dan nog in de geschiedenis, en de oude status laat de volgende run hem opnieuw zien); niet bij
+`--dry-run` of een test. Geeft de check bij de eerste run een inventaris, dan schrijft de runner die in
+gebieden/werk/ward-bewaking/meldingen/, zonder sessie met Ward; bij `--dry-run` toont hij hem.
 """
 import argparse
 import fcntl
@@ -86,9 +92,31 @@ def resume(naam):
     return 'launchctl kickstart gui/$(id -u)/nl.crimsoncricket.ward-%s' % naam
 
 
-def draaien(naam, referentie):
-    """{subject: (uitkomst, details)} voor één check."""
-    return PER_NAAM[naam].check(ssh.hosts(), referentie[naam])
+def geschiedenis_pad(naam, status_map):
+    return status_map / ('%s-geschiedenis.json' % naam)
+
+
+def geschiedenis_lezen(path):
+    """De geschiedenis van de vorige run, of None als er nog geen is. Een bestand dat er is maar niet
+    te lezen is, is een fout: als lege geschiedenis zou de check opnieuw een inventaris maken."""
+    try:
+        tekst = path.read_text()
+    except FileNotFoundError:
+        return None
+    try:
+        return json.loads(tekst)
+    except ValueError as e:
+        raise ValueError('geschiedenis %s niet te lezen: %s' % (path, e)) from e
+
+
+def draaien(naam, referentie, geschiedenis=None):
+    """(uitkomsten, geschiedenis, inventaris) voor één check: uitkomsten als {subject: (uitkomst,
+    details)}. Een check zonder geschiedenis geeft (uitkomsten, None, None); `geschiedenis` is dan
+    niet nodig."""
+    check = PER_NAAM[naam]
+    if getattr(check, 'GESCHIEDENIS', False):
+        return check.check(ssh.hosts(), referentie[naam], geschiedenis_lezen(geschiedenis))
+    return check.check(ssh.hosts(), referentie[naam]), None, None
 
 
 def ergste(per_subject):
@@ -201,6 +229,18 @@ def herstel_noteren(naam, veranderd, moment):
         'tags': ['ward']}, '# Ward %s: %s weer ok\n\nDe runner (%s) ziet bij de check `%s` weer `ok`:\n\n%s\n\n'
         'Er is geen sessie met Ward gestart en geen mail gestuurd.\n' % (
             datum, naam, moment.isoformat(), naam, '\n'.join(regels)))
+    subprocess.run([sys.executable, str(VAULT / 'scripts/build_index.py')], check=False, capture_output=True)
+    return notitie
+
+
+def inventaris_noteren(naam, inventaris, moment):
+    """De inventaris van de eerste run van een check in MELDINGEN, zonder model. Geeft het pad."""
+    datum = moment.date().isoformat()
+    notitie, _ = nieuwe_notitie(datum, naam)
+    agentruns.notitie_schrijven(notitie, {
+        'description': 'Ward %s - inventaris bij de eerste run van %s' % (datum, naam), 'tags': ['ward']},
+        '# Ward %s: inventaris %s\n\n%s\nEr is geen sessie met Ward gestart en geen mail gestuurd.\n' % (
+            datum, naam, inventaris))
     subprocess.run([sys.executable, str(VAULT / 'scripts/build_index.py')], check=False, capture_output=True)
     return notitie
 
@@ -394,13 +434,27 @@ def check_verwerken(naam, args, nagemaakt, status_map):
         if dashboard:
             run_starten(naam, moment)
         try:
+            geschiedenis = inventaris = None
             if nagemaakt is not None:
                 uitkomsten = {s: tuple(v) for s, v in nagemaakt[naam].items()}
             else:
-                uitkomsten = draaien(naam, json.loads(args.referentie.read_text()))
+                # De geschiedenis komt ook bij een test met een andere referentie uit de echte statusmap.
+                uitkomsten, geschiedenis, inventaris = draaien(naam, json.loads(args.referentie.read_text()),
+                                                               geschiedenis_pad(naam, status_map or STATUS))
             tonen(naam, uitkomsten)
             # Zonder status (een test) telt alles wat niet ok is als verandering.
             veranderd = veranderingen(naam, status_lezen(status) if status else {}, uitkomsten)
+            if geschiedenis is not None and status and not args.dry_run:
+                status.parent.mkdir(parents=True, exist_ok=True)
+                agentruns.atomair_schrijven(geschiedenis_pad(naam, status_map),
+                                            json.dumps(geschiedenis, indent=1, ensure_ascii=False) + '\n')
+            if inventaris is not None:
+                if status and not args.dry_run:
+                    notitie = inventaris_noteren(naam, inventaris, moment)
+                    print('inventaris: %s' % tilde(notitie))
+                    agentruns.melden('Ward: inventaris %s' % naam, 'eerste run, zie %s' % notitie.name)
+                else:
+                    print('inventaris (niet geschreven):\n%s' % inventaris)
         except Exception as e:  # noqa: BLE001 - elke fout moet als `failed` op het dashboard komen
             traceback.print_exc()
             fout = '%s: %s' % (type(e).__name__, e)

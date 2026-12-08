@@ -37,5 +37,63 @@
       "pompkracht-dev": "pompkracht-dev-k3s-0",
       "pompkracht-prd": "pompkracht-prd-k3s-0"
     }
+  },
+  "herstarts": {
+    "cluster": "pompkracht-prd",
+    "server": "pompkracht-prd-k3s-0",
+    "golf": {
+      "workloads": 3,
+      "minuten": 5
+    },
+    "bekend": {
+      "kube-system/openstack-cloud-controller-manager/openstack-cloud-controller-manager/Error/1": {
+        "reden": "leader election: stopt als de lease niet te verlengen is omdat de API-server niet antwoordt (nagekeken in de logs op 2026-12-08, PKI-1172)",
+        "log": "leader ?election lost|failed to renew lease",
+        "max": 1,
+        "periode": "7d"
+      },
+      "kube-system/csi-cinder-controllerplugin/csi-attacher/Error/1": {
+        "reden": "leader election: stopt als de lease niet te verlengen is omdat de API-server niet antwoordt (nagekeken in de logs op 2026-12-08, PKI-1172)",
+        "log": "leader ?election lost|failed to renew lease",
+        "max": 1,
+        "periode": "7d"
+      },
+      "kube-system/csi-cinder-controllerplugin/csi-provisioner/Error/1": {
+        "reden": "leader election: stopt als de lease niet te verlengen is omdat de API-server niet antwoordt (nagekeken in de logs op 2026-12-08, PKI-1172)",
+        "log": "leader ?election lost|failed to renew lease",
+        "max": 1,
+        "periode": "7d"
+      },
+      "kube-system/csi-cinder-controllerplugin/csi-resizer/Error/1": {
+        "reden": "leader election: stopt als de lease niet te verlengen is omdat de API-server niet antwoordt (nagekeken in de logs op 2026-12-08, PKI-1172)",
+        "log": "leader ?election lost|failed to renew lease",
+        "max": 1,
+        "periode": "7d"
+      },
+      "kube-system/csi-cinder-controllerplugin/csi-snapshotter/Error/1": {
+        "reden": "leader election: stopt als de lease niet te verlengen is omdat de API-server niet antwoordt (nagekeken in de logs op 2026-12-08, PKI-1172)",
+        "log": "leader ?election lost|failed to renew lease",
+        "max": 1,
+        "periode": "7d"
+      },
+      "cert-manager/trust-manager/trust-manager/Error/1": {
+        "reden": "leader election: stopt als de lease niet te verlengen is omdat de API-server niet antwoordt (nagekeken in de logs op 2026-12-08, PKI-1172)",
+        "log": "leader ?election lost|failed to renew lease",
+        "max": 1,
+        "periode": "7d"
+      },
+      "elastic-system/elastic-operator/manager/Completed/0": {
+        "reden": "leader election: stopt als de lease niet te verlengen is omdat de API-server niet antwoordt (nagekeken in de logs op 2026-12-08, PKI-1172)",
+        "log": "leader ?election lost|failed to renew lease",
+        "max": 1,
+        "periode": "7d"
+      },
+      "percona/psmdb-operator/psmdb-operator/Error/1": {
+        "reden": "leader election: stopt als de lease niet te verlengen is omdat de API-server niet antwoordt (nagekeken in de logs op 2026-12-08, PKI-1172)",
+        "log": "leader ?election lost|failed to renew lease",
+        "max": 1,
+        "periode": "7d"
+      }
+    }
   }
 }

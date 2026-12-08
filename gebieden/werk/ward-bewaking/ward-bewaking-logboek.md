@@ -261,3 +261,50 @@ watcher of dashboard voor Ward veranderen.
   voordat ze mailden (de runs werden `failed`, de status bleef staan). Daarna gaan de checks om de
   beurt over SSH, met een gedeelde lock in `ssh.op_alle` (test in `test_ward.py`, die zonder de lock
   faalt). Opnieuw tegelijk gestart (17:16): `cpu` en `schijf` 20 keer `ok`, `veranderd: niets`, `done`.
+
+## Stap 11: herstarts van containers op productie, elk uur (PKI-1172)
+
+- Nieuwe check `herstarts` (`scripts/ward/checks/herstarts.py`), onder PKI-1170: elk uur
+  `k3s kubectl get pods -A -o json` op `pompkracht-prd-k3s-0`, de toename van `restartCount` sinds de
+  vorige run, per sleutel `namespace/workload/container/reden/exitcode`. Bevindingen en fingerprints
+  in [[ward-bewaking]], de keuzes in [[ward-bewaking-beslissingen]].
+- De runner kent nu checks met een geschiedenis (`GESCHIEDENIS`): hij geeft de geschiedenis van de
+  vorige run mee, schrijft de nieuwe na een geslaagde check (niet bij `--dry-run` of een test) en
+  schrijft een inventaris van de eerste run in `meldingen/`.
+- `nagaan.py` kreeg onderwerpen voor de server-node (`herstarts`, `nodes`, `events`) en met namen
+  (`vorige` met de logs van de vorige instantie, zoals Loes ze ophaalt, `pod`, `podevents`, `node`).
+  De namen gaan door `veilige_naam` uit `scripts/loes/logs.py`.
+- Launchd-job `nl.crimsoncricket.ward-herstarts` (`StartInterval` 3600), interval `herstarts 12h` in
+  [[ward]]. In de referentie `herstarts` met cluster, server-node, golf (3 workloads, 5 minuten) en
+  een lege lijst `bekend`.
+- Getest zonder SSH (`test_ward.py`): workload uit de eigenaar, eerste run met inventaris, onbekend,
+  bekend tot en boven het maximum (geen nieuwe mail bij 4 na 3), `OOMKilled` elke keer nieuw, golf als
+  één bevinding, herstel na 24 uur, verloren reden, vervangen pod, pod zonder workload, onbereikbaar
+  (bevindingen blijven, geschiedenis ongewijzigd), onleesbare uitvoer, gedaalde teller, en via de
+  runner: dry-run schrijft niets, geschiedenis ook als Ward mislukt.
+- Eerste echte dry-run (08-12, door mij): 96 pods, 149 containers, 52 met herstarts. De golf van
+  2026-05-15 (13:24 tot 13:30) viel in twee golven uiteen, omdat de groepering vanaf de eerste herstart
+  mat: nu vanaf de vorige. Init-containers kregen `?/None` omdat ze na een herstart van de pod geen
+  `lastState` hebben: nu telt hun huidige `state.terminated`.
+- Logs van de vorige instantie nagekeken (08-12, `nagaan.py ... vorige`): alle acht controllers
+  stopten met `leader election lost` of `failed to renew lease` doordat de API-server niet binnen de
+  timeout antwoordde; op 12-01 06:19 en op 11-27 17:40 (alleen `csi-cinder` en `psmdb-operator`, twee
+  workloads, geen golf). Daarom moet een bekende herstart nu ook bevestigd worden door een logpatroon
+  (`log`), dat de check bij elke nieuwe herstart zelf controleert. De acht staan in `herstarts.bekend`,
+  elk max 1 per 7 dagen.
+- Wat de logs verder lieten zien, als eigen issues: de API-server die 5 tot 10 seconden niet
+  antwoordt (PKI-1175), `csi-snapshotter` zonder de VolumeSnapshot-CRD's (PKI-1176) en de
+  `openstack-cloud-controller-manager` die de metadata van instances niet kan lezen (PKI-1177).
+- Tweede dry-run (08-12, door mij): de golf van 13:24 tot 13:30 is er één (34 containers in 33
+  workloads), de init-containers hebben `Completed/0` met een tijd. Er staat nu een aparte golf om
+  13:17 (de init-containers die opnieuw draaiden), meer dan vijf minuten voor de hoofdcontainers
+  stopten; zo gelaten.
+- Job geladen en met de hand gestart (08-12, 12:19): eerste run `done`, inventaris in
+  [[ward-2026-12-08-herstarts]], tellers in `~/.ward/status/herstarts-geschiedenis.json`.
+- Sessie met Ward met nagemaakte uitkomsten (08-12, 12:20, `--uitkomsten`: `niet bevestigd` bij
+  `psmdb-operator` met een nagemaakte panic, `OOMKilled` bij `mongodb-iam`): $0,54, 12 beurten. Ward
+  haalde met `vorige`, `pod` en `nodes` de echte toestand op, zag dat beide bevindingen niet klopten
+  (psmdb stopte op 12-01 met `leader election lost`, mongodb-iam in mei met SIGTERM), schreef
+  [[ward-2026-12-08-herstarts-2]] en mailde. Twee aanroepen geweigerd: commando's met een
+  shellvariabele (`N=...; $N`), daarna deed Ward ze los. De prompt zegt nu dat dat niet kan.
+

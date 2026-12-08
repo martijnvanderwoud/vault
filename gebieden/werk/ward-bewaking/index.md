@@ -14,4 +14,4 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 
 - [[ward-bewaking-beslissingen]] — Beslissingen achter Ward, de dagelijkse bewaking van de hosts van Pompkracht, met de reden erachter
 - [[ward-bewaking-logboek]] — Logboek van het opzetten van Ward, de dagelijkse bewaking van de hosts van Pompkracht, stap voor stap
-- [[ward-bewaking]] — Hoe Ward elke ochtend de hosts van Pompkracht controleert en alleen bij een verandering meldt, met wat er bij een alarm gebeurt en waar alles staat
+- [[ward-bewaking]] — Hoe Ward de hosts en het productiecluster van Pompkracht controleert en alleen bij een verandering meldt, met wat er bij een alarm gebeurt en waar alles staat

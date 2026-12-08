@@ -2,22 +2,23 @@
 description: Ward, de bewaker van system health - controleert de hosts van Pompkracht met een launchd-job per check en meldt een verandering
 tags: [agents, ward, monitoring]
 runs: gebieden/werk/ward-bewaking/runs
-interval: [hosts 2d, cpu 2d, schijf 2d, pvc 2d]
+interval: [hosts 2d, cpu 2d, schijf 2d, pvc 2d, herstarts 12h]
 proces: Python
 ---
 
 # Ward
 
-Ward controleert elke dag om 9:00 de 20 hosts van Pompkracht en meldt alleen een verandering. Elke
-check (`hosts`, `cpu`, `schijf`, `pvc`) is een eigen launchd-job met een eigen schedule, status en
+Ward controleert elke dag om 9:00 de 20 hosts van Pompkracht, en elk uur de herstarts in het
+productiecluster, en meldt alleen een verandering. Elke check (`hosts`, `cpu`, `schijf`, `pvc`,
+`herstarts`) is een eigen launchd-job met een eigen schedule, status en
 lock: mislukt of hangt de ene, dan draaien de andere toch. Een script doet de checks; een sessie met
-Ward start alleen als een subject (nu altijd een host) slechter wordt. Hoe het werkt: [[ward-bewaking]].
+Ward start alleen als een subject (een host, of bij `herstarts` een herstart) slechter wordt. Hoe het werkt: [[ward-bewaking]].
 
 - Run-notities: `gebieden/werk/ward-bewaking/runs/`, één per check (`ward-<check>.md`), bij elke
   run van die check opnieuw geschreven. Subjects die niet `ok` zijn, staan erin als aandachtspunten.
-- `interval: [hosts 2d, cpu 2d, schijf 2d, pvc 2d]`: per check de langste tijd tussen twee runs. Is
-  een check langer dan twee dagen niet begonnen, dan staat Ward met die check onder `Stil`. Een check
-  met een ander schedule krijgt hier een eigen duur.
+- `interval: [hosts 2d, cpu 2d, schijf 2d, pvc 2d, herstarts 12h]`: per check de langste tijd tussen
+  twee runs. Is een check langer dan dat niet begonnen, dan staat Ward met die check onder `Stil`.
+  `herstarts` draait elk uur, maar 's nachts slaapt de laptop: daarom `12h`, zoals bij Loes.
 - `proces: Python`: de runner draait als `/usr/bin/python3`, en dat heet `Python` in `ps`.
 - Schedule: `scripts/ward/nl.crimsoncricket.ward-<check>.plist`, gekopieerd naar
   `~/Library/LaunchAgents/`, met log `~/.ward/logs/<check>.log`.

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>nl.crimsoncricket.ward-herstarts</string>
+    <key>ProgramArguments</key>
+    <array>
+        <!-- launchd breidt ~ en $HOME niet uit, de shell wel: zo staan er geen absolute paden in -->
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>mkdir -p "$HOME/.ward/logs" &amp;&amp; exec /usr/bin/python3 -I "$HOME/vault/scripts/ward/ward_runner.py" --alleen herstarts &gt;&gt; "$HOME/.ward/logs/herstarts.log" 2&gt;&amp;1</string>
+    </array>
+    <!-- Alleen de check `herstarts`, elk uur (PKI-1172): Kubernetes bewaart alleen de laatste beëindiging van een container, dus hoe vaker, hoe minder redenen verloren gaan. Na slaapstand haalt launchd één gemiste run in. De andere checks hebben een eigen job en lock. -->
+    <key>StartInterval</key>
+    <integer>3600</integer>
+</dict>
+</plist>

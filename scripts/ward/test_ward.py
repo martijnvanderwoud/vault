@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Offline tests voor de runner van Ward (PKI-1171): fingerprints en veranderingen per check, de check
-`hosts`, lock en status per check, en de runner met nagemaakte uitkomsten. Zonder SSH en zonder model.
+`hosts`, lock en status per check, en de runner met nagemaakte uitkomsten. En de check `herstarts`
+(PKI-1172) met nagemaakte uitvoer van kubectl. Zonder SSH en zonder model.
 
     /usr/bin/python3 -I ~/vault/scripts/ward/test_ward.py
 """
@@ -10,15 +11,20 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ward_runner  # noqa: E402
-from checks import hosts, pvc, schijf  # noqa: E402
+from checks import herstarts, hosts, pvc, schijf  # noqa: E402
+
+os.environ['TZ'] = 'Europe/Amsterdam'  # de fingerprints van herstarts hebben de lokale tijd
+time.tzset()
 
 RUNNER = Path(__file__).resolve().parent / 'ward_runner.py'
 
@@ -224,6 +230,336 @@ class PerCheck(unittest.TestCase):
         eerste.write_text('x')
         self.assertEqual(ward_runner.nieuwe_notitie('2026-12-07', 'cpu')[0].name, 'ward-2026-12-07-cpu-2.md')
         self.assertEqual(ward_runner.nieuwe_notitie('2026-12-07', 'schijf')[0].name, 'ward-2026-12-07-schijf.md')
+
+
+# --- herstarts (PKI-1172) --------------------------------------------------------------------------
+
+T0 = datetime(2026, 12, 7, 9, 0, tzinfo=timezone.utc)  # 10:00 in Amsterdam
+HERSTARTS_REF = {'cluster': 'pompkracht-prd', 'server': 'srv', 'golf': {'workloads': 3, 'minuten': 5},
+                 'bekend': {'kube-system/occm/occm/Error/1': {
+                     'reden': 'leader election na API-hapering', 'log': 'leader ?election lost|failed to renew lease',
+                     'max': 2, 'periode': '7d'}}}
+LEADER = 'E1201 05:19:21.369015 1 leaderelection.go:297] failed to renew lease kube-system/occm: context deadline exceeded'
+OCCM = 'kube-system/occm/occm/Error/1'
+IAM_OOM = 'prd-1/iam/iam/OOMKilled/137'
+
+
+def kubectl_tijd(moment):
+    return moment.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def pod(ns, naam, uid, eigenaar, containers, labels=None):
+    """Een pod zoals in `kubectl get pods -o json`. `containers`: [(naam, herstarts, (reden, exit, moment)
+    of None)]. `eigenaar`: (kind, naam) of None."""
+    return {'metadata': {'namespace': ns, 'name': naam, 'uid': uid, 'labels': labels or {},
+                         'creationTimestamp': '2026-09-01T00:00:00Z',
+                         'ownerReferences': [{'kind': eigenaar[0], 'name': eigenaar[1], 'controller': True}]
+                         if eigenaar else []},
+            'spec': {'containers': [{'name': c[0], 'resources': {'limits': {'memory': '512Mi'}}} for c in containers]},
+            'status': {'containerStatuses': [
+                dict({'name': c[0], 'restartCount': c[1]},
+                     lastState={'terminated': {'reason': c[2][0], 'exitCode': c[2][1],
+                                               'finishedAt': kubectl_tijd(c[2][2])}} if c[2] else {})
+                for c in containers]}}
+
+
+def iam(herstarts=0, laatste=None, uid='u-iam', naam='iam-5f7d-abcde'):
+    return pod('prd-1', naam, uid, ('ReplicaSet', 'iam-5f7d'), [('iam', herstarts, laatste)],
+               {'pod-template-hash': '5f7d'})
+
+
+def occm(herstarts=0, laatste=None):
+    return pod('kube-system', 'occm-x1', 'u-occm', ('DaemonSet', 'occm'), [('occm', herstarts, laatste)])
+
+
+def operator(naam, herstarts=0, laatste=None):
+    return pod('kube-system', '%s-0' % naam, 'u-%s' % naam, ('StatefulSet', naam), [(naam, herstarts, laatste)])
+
+
+class Herstarts(unittest.TestCase):
+    """De check `herstarts` zonder SSH: elke run de nagemaakte pods van dat moment."""
+
+    def run_check(self, pods, vorige, nu, returncode=0, ref=None, vorige_logs=None):
+        """`vorige_logs`: (returncode, stdout) van `kubectl logs --previous`, standaard met leader election."""
+        self.commando_s = []
+
+        def op_alle(hosts, commando):
+            self.commando_s.append(commando)
+            if 'get pods' in commando:
+                return {'srv': (returncode, json.dumps({'items': pods}), 'ssh: connect timed out' if returncode else '')}
+            code, stdout = vorige_logs or (0, 'regel\n%s\nStopped leading\n' % LEADER)
+            return {'srv': (code, stdout, 'Error from server (NotFound): pod weg' if code else '')}
+
+        with mock.patch.object(herstarts.ssh, 'op_alle', side_effect=op_alle):
+            return herstarts.check(['srv'], ref or HERSTARTS_REF, vorige, nu=nu)
+
+    def eerste(self, pods):
+        uitkomsten, geschiedenis, inventaris = self.run_check(pods, None, T0)
+        self.assertIsNotNone(inventaris)
+        return geschiedenis
+
+    def fp(self, uitkomsten, subject):
+        return ward_runner.fingerprint('herstarts', *uitkomsten[subject])
+
+    def test_workload_van_de_eigenaar(self):
+        self.assertEqual(herstarts.workload(iam()), 'iam')
+        self.assertEqual(herstarts.workload(occm()), 'occm')
+        self.assertEqual(herstarts.workload(operator('psmdb')), 'psmdb')
+        job = pod('prd-1', 'backup-29421180-x', 'u', ('Job', 'backup-29421180'), [('b', 0, None)])
+        self.assertEqual(herstarts.workload(job), 'backup')
+        self.assertIsNone(herstarts.workload(pod('prd-1', 'los', 'u', None, [('c', 0, None)])))
+        rs_zonder_hash = pod('prd-1', 'x-1', 'u', ('ReplicaSet', 'x'), [('c', 0, None)], {'pod-template-hash': 'zz'})
+        self.assertIsNone(herstarts.workload(rs_zonder_hash))
+
+    def test_eerste_run_maakt_een_inventaris_en_meldt_niets(self):
+        oud = T0 - timedelta(days=6)
+        uitkomsten, geschiedenis, inventaris = self.run_check(
+            [iam(3, ('OOMKilled', 137, oud)), occm(51, ('Error', 1, oud)), operator('psmdb', 0)], None, T0)
+        self.assertEqual(list(uitkomsten), ['pompkracht-prd'])
+        self.assertEqual(uitkomsten['pompkracht-prd'][0], 'ok')
+        self.assertEqual(geschiedenis['herstarts'], [])
+        self.assertEqual(geschiedenis['tellers']['u-occm/occm']['herstarts'], 51)
+        self.assertIn('`%s` | 51 |' % OCCM, inventaris)
+        self.assertIn(IAM_OOM, inventaris.split('## OOMKilled')[1])
+
+    def test_onbekende_herstart_meldt_altijd(self):
+        g = self.eerste([iam(0)])
+        t1 = T0 + timedelta(hours=1)
+        uitkomsten, g, _ = self.run_check([iam(1, ('Error', 2, t1 - timedelta(minutes=10)))], g, t1)
+        self.assertEqual(self.fp(uitkomsten, 'prd-1/iam/iam/Error/2'), ('warn', 'onbekend, laatste 2026-12-07 10:50'))
+        t2 = t1 + timedelta(hours=1)
+        volgende, g, _ = self.run_check([iam(2, ('Error', 2, t2 - timedelta(minutes=5)))], g, t2)
+        self.assertIn('prd-1/iam/iam/Error/2', ward_runner.veranderingen(
+            'herstarts', {s: list(v) for s, v in uitkomsten.items()}, volgende), 'elke nieuwe is een nieuwe melding')
+
+    def test_bekende_herstart_pas_boven_het_maximum(self):
+        g = self.eerste([occm(10)])
+        uitkomsten = {}
+        reeks = []
+        for n in range(1, 5):
+            nu = T0 + timedelta(hours=n)
+            vorige = uitkomsten
+            uitkomsten, g, _ = self.run_check([occm(10 + n, ('Error', 1, nu - timedelta(minutes=20)))], g, nu)
+            reeks.append((uitkomsten, vorige))
+        self.assertNotIn(OCCM, reeks[0][0], '1 van max 2')
+        self.assertNotIn(OCCM, reeks[1][0], '2 van max 2')
+        self.assertEqual(self.fp(reeks[2][0], OCCM), ('warn', 'boven verwacht'))
+        self.assertIn('3 in 7d (verwacht hooguit 2', reeks[2][0][OCCM][1])
+        self.assertIn('4 in 7d', reeks[3][0][OCCM][1])
+        self.assertEqual(ward_runner.veranderingen('herstarts', {s: list(v) for s, v in reeks[2][0].items()},
+                                                   reeks[3][0]), {}, 'een uur later 4 keer: geen nieuwe mail')
+
+    def test_oom_altijd_en_elke_keer_nieuw(self):
+        g = self.eerste([iam(0)])
+        t1 = T0 + timedelta(minutes=30)
+        uitkomsten, g, _ = self.run_check([iam(1, ('OOMKilled', 137, T0 + timedelta(minutes=14)))], g, t1)
+        self.assertEqual(self.fp(uitkomsten, IAM_OOM), ('warn', 'OOMKilled 2026-12-07 10:14'))
+        self.assertIn('geheugenlimiet 512Mi', uitkomsten[IAM_OOM][1])
+        t2 = T0 + timedelta(hours=1, minutes=5)
+        volgende, g, _ = self.run_check([iam(2, ('OOMKilled', 137, T0 + timedelta(hours=1, minutes=2)))], g, t2)
+        self.assertEqual(self.fp(volgende, IAM_OOM), ('warn', 'OOMKilled 2026-12-07 11:02'))
+
+    def test_bekende_herstart_bevestigd_door_de_log(self):
+        g = self.eerste([occm(10)])
+        t1 = T0 + timedelta(hours=1)
+        uitkomsten, g, _ = self.run_check([occm(11, ('Error', 1, T0 + timedelta(minutes=20)))], g, t1)
+        self.assertNotIn(OCCM, uitkomsten)
+        self.assertIn('kubectl logs -n kube-system occm-x1 -c occm --timestamps --previous --tail=300',
+                      self.commando_s[-1])
+        self.assertEqual(g['herstarts'][-1]['controle'], {'bevestigd': True, 'regel': LEADER})
+
+    def test_bekende_herstart_zonder_het_patroon_meldt(self):
+        g = self.eerste([occm(10)])
+        t1 = T0 + timedelta(hours=1)
+        uitkomsten, g, _ = self.run_check([occm(11, ('Error', 1, T0 + timedelta(minutes=20)))], g, t1,
+                                          vorige_logs=(0, 'panic: runtime error: nil pointer\n'))
+        self.assertEqual(self.fp(uitkomsten, OCCM), ('warn', 'niet bevestigd, laatste 2026-12-07 10:20'))
+        self.assertIn('panic: runtime error', uitkomsten[OCCM][1])
+
+    def test_bekende_herstart_zonder_logs_meldt(self):
+        g = self.eerste([occm(10)])
+        uitkomsten, g, _ = self.run_check([occm(11, ('Error', 1, T0 + timedelta(minutes=20)))], g,
+                                          T0 + timedelta(hours=1), vorige_logs=(1, ''))
+        self.assertEqual(self.fp(uitkomsten, OCCM), ('warn', 'niet bevestigd, laatste 2026-12-07 10:20'))
+        self.assertIn('logs niet op te halen (exit 1)', uitkomsten[OCCM][1])
+
+    def test_onbekende_herstart_haalt_geen_logs_op(self):
+        g = self.eerste([iam(0)])
+        self.run_check([iam(1, ('Error', 2, T0 + timedelta(minutes=20)))], g, T0 + timedelta(hours=1))
+        self.assertEqual([c for c in self.commando_s if 'logs' in c], [])
+
+    def test_bekende_herstart_zonder_logpatroon_laat_de_runner_falen(self):
+        ref = dict(HERSTARTS_REF, bekend={OCCM: {'reden': 'x', 'max': 1, 'periode': '7d'}})
+        with self.assertRaisesRegex(ValueError, 'logpatroon'):
+            self.run_check([], None, T0, ref=ref)
+        ref = dict(HERSTARTS_REF, bekend={OCCM: {'reden': 'x', 'log': 'leader (', 'max': 1, 'periode': '7d'}})
+        with self.assertRaisesRegex(ValueError, 'niet te lezen'):
+            self.run_check([], None, T0, ref=ref)
+
+    def test_oom_kan_niet_bekend_zijn(self):
+        ref = dict(HERSTARTS_REF, bekend={IAM_OOM: {'reden': 'x', 'log': 'x', 'max': 5, 'periode': '7d'}})
+        with self.assertRaises(ValueError):
+            self.run_check([], None, T0, ref=ref)
+
+    def test_bekende_herstart_zonder_reden_laat_de_runner_falen(self):
+        ref = dict(HERSTARTS_REF, bekend={OCCM: {'log': 'x', 'max': 2, 'periode': '7d'}})
+        with self.assertRaisesRegex(ValueError, 'geen reden'):
+            self.run_check([], None, T0, ref=ref)
+
+    def test_herstel_na_24_uur_zonder_herstart(self):
+        g = self.eerste([iam(0)])
+        t1 = T0 + timedelta(hours=1)
+        uitkomsten, g, _ = self.run_check([iam(1, ('Error', 2, T0 + timedelta(minutes=30)))], g, t1)
+        self.assertIn('prd-1/iam/iam/Error/2', uitkomsten)
+        later, g, _ = self.run_check([iam(1, ('Error', 2, T0 + timedelta(minutes=30)))], g, t1 + timedelta(hours=23))
+        self.assertIn('prd-1/iam/iam/Error/2', later)
+        weer_ok, g, _ = self.run_check([iam(1, ('Error', 2, T0 + timedelta(minutes=30)))], g, t1 + timedelta(hours=24))
+        self.assertEqual(list(weer_ok), ['pompkracht-prd'])
+        self.assertEqual(len(g['herstarts']), 1, 'de herstart blijft in de geschiedenis voor de periode')
+
+    def test_golf_is_een_bevinding(self):
+        namen = ['psmdb', 'trust', 'elastic']
+        g = self.eerste([occm(10)] + [operator(n) for n in namen] + [iam(0)])
+        golf = T0 + timedelta(minutes=19)
+        pods = ([occm(11, ('Error', 1, golf))] + [operator(n, 1, ('Error', 1, golf + timedelta(seconds=i)))
+                                                  for i, n in enumerate(namen)]
+                + [iam(1, ('OOMKilled', 137, golf + timedelta(seconds=3)))])
+        uitkomsten, g, _ = self.run_check(pods, g, T0 + timedelta(hours=1))
+        self.assertEqual(self.fp(uitkomsten, 'golf'), ('warn', 'golf 2026-12-07 10:19'))
+        self.assertIn('5 herstarts in 5 workloads', uitkomsten['golf'][1])
+        self.assertIn(IAM_OOM, uitkomsten, 'een OOMKilled meldt ook in een golf')
+        self.assertEqual(sorted(uitkomsten), sorted(['pompkracht-prd', 'golf', IAM_OOM]),
+                         'de operators in de golf niet apart')
+
+    def test_lange_golf_blijft_een_golf(self):
+        namen = ['a', 'b', 'c', 'd']
+        g = self.eerste([operator(n) for n in namen])
+        start = T0 + timedelta(minutes=10)
+        pods = [operator(n, 1, ('Error', 1, start + timedelta(minutes=3 * i))) for i, n in enumerate(namen)]
+        uitkomsten, g, _ = self.run_check(pods, g, T0 + timedelta(hours=1))
+        self.assertEqual(self.fp(uitkomsten, 'golf'), ('warn', 'golf 2026-12-07 10:10'))
+        self.assertIn('4 herstarts in 4 workloads', uitkomsten['golf'][1], '9 minuten, telkens 3 ertussen')
+
+    def test_init_container_na_herstart_van_de_pod(self):
+        def mongo(n, opnieuw=None):
+            p = pod('prd-1', 'mongodb-iam-0', 'u-m', ('StatefulSet', 'mongodb-iam'), [('mongodb', n, None)])
+            p['status']['initContainerStatuses'] = [dict(
+                {'name': 'mongodb-init', 'restartCount': n},
+                state={'terminated': {'reason': 'Completed', 'exitCode': 0, 'startedAt': kubectl_tijd(opnieuw),
+                                      'finishedAt': kubectl_tijd(opnieuw + timedelta(seconds=20))}} if opnieuw else {})]
+            return p
+        g = self.eerste([mongo(0)])
+        uitkomsten, g, _ = self.run_check([mongo(1, T0 + timedelta(minutes=7))], g, T0 + timedelta(hours=1))
+        self.assertEqual(self.fp(uitkomsten, 'prd-1/mongodb-iam/mongodb-init/Completed/0'),
+                         ('warn', 'onbekend, laatste 2026-12-07 10:07'))
+        self.assertIn('prd-1/mongodb-iam/mongodb/?/None', uitkomsten, 'zonder lastState blijft de gewone container verloren')
+
+    def test_verloren_reden(self):
+        g = self.eerste([iam(0)])
+        t1 = T0 + timedelta(hours=1)
+        uitkomsten, g, _ = self.run_check([iam(2, ('Error', 2, T0 + timedelta(minutes=50)))], g, t1)
+        self.assertEqual(self.fp(uitkomsten, 'prd-1/iam/iam/?/None'), ('warn', 'reden verloren, laatste 2026-12-07 11:00'))
+        self.assertIn('prd-1/iam/iam/Error/2', uitkomsten)
+
+    def test_vervangen_pod_telt_bij_dezelfde_workload(self):
+        g = self.eerste([iam(4)])
+        t1 = T0 + timedelta(hours=1)
+        nieuw = iam(1, ('Error', 2, T0 + timedelta(minutes=40)), uid='u-iam-2', naam='iam-5f7d-fghij')
+        uitkomsten, g, _ = self.run_check([nieuw], g, t1)
+        self.assertIn('prd-1/iam/iam/Error/2', uitkomsten)
+        self.assertNotIn('u-iam/iam', g['tellers'], 'de oude pod is uit de tellers')
+
+    def test_niet_toe_te_schrijven(self):
+        los = lambda n, l: pod('prd-1', 'los', 'u-los', None, [('c', n, l)])  # noqa: E731
+        g = self.eerste([los(0, None)])
+        uitkomsten, g, _ = self.run_check([los(1, ('Error', 1, T0 + timedelta(minutes=5)))], g, T0 + timedelta(hours=1))
+        self.assertEqual(self.fp(uitkomsten, 'prd-1/los/c/Error/1'),
+                         ('warn', 'niet toe te schrijven, laatste 2026-12-07 10:05'))
+
+    def test_onbereikbaar_houdt_de_bevindingen(self):
+        g = self.eerste([iam(0)])
+        t1 = T0 + timedelta(hours=1)
+        uitkomsten, g, _ = self.run_check([iam(1, ('Error', 2, T0 + timedelta(minutes=30)))], g, t1)
+        zonder, g2, inventaris = self.run_check([], g, t1 + timedelta(hours=1), returncode=255)
+        self.assertEqual(self.fp(zonder, 'pompkracht-prd'), ('warn', 'onbereikbaar'))
+        self.assertEqual(zonder['prd-1/iam/iam/Error/2'], uitkomsten['prd-1/iam/iam/Error/2'])
+        self.assertIs(g2, g, 'zonder gegevens blijft de geschiedenis')
+        self.assertIsNone(inventaris)
+
+    def test_onleesbare_uitvoer(self):
+        with mock.patch.object(herstarts.ssh, 'op_alle', return_value={'srv': (0, '{kapot', '')}):
+            uitkomsten, g, _ = herstarts.check(['srv'], HERSTARTS_REF, {'tellers': {}, 'herstarts': [],
+                                                                       'laatste_run': '2026-12-07T08:00:00Z'}, nu=T0)
+        self.assertEqual(uitkomsten['pompkracht-prd'][0], 'warn')
+        self.assertIn('niet te lezen', uitkomsten['pompkracht-prd'][1])
+
+    def test_gedaalde_teller(self):
+        g = self.eerste([iam(3)])
+        uitkomsten, _, _ = self.run_check([iam(1)], g, T0 + timedelta(hours=1))
+        self.assertEqual(self.fp(uitkomsten, 'pompkracht-prd'), ('warn', 'tellers niet te volgen'))
+
+
+class HerstartsInDeRunner(PerCheck):
+    """Geschiedenis en inventaris via check_verwerken."""
+
+    def draai(self, pods, dry_run=False):
+        uitvoer = {'srv': (0, json.dumps({'items': pods}), '')}
+        referentie = self.tmp / 'baseline.json'
+        referentie.write_text(json.dumps({'herstarts': HERSTARTS_REF}))
+        with mock.patch.object(herstarts.ssh, 'op_alle', return_value=uitvoer), \
+                mock.patch.object(ward_runner.ssh, 'hosts', return_value=['srv']), \
+                mock.patch.object(ward_runner, 'ward_starten',
+                                  return_value=(True, '~/m', {'model': 'x', 'log': 'l', 'notitie': 'n'})) as starten, \
+                redirect_stdout(io.StringIO()) as uit:
+            code = ward_runner.check_verwerken('herstarts', self.args(dry_run=dry_run, referentie=referentie), None,
+                                               self.tmp / 'status')
+        return code, starten, uit.getvalue()
+
+    def test_dry_run_schrijft_niets(self):
+        code, starten, uit = self.draai([iam(2, ('Error', 2, T0))], dry_run=True)
+        self.assertEqual(code, 0)
+        self.assertIn('inventaris (niet geschreven)', uit)
+        self.assertFalse((self.tmp / 'status/herstarts-geschiedenis.json').exists())
+        self.assertFalse((self.tmp / 'meldingen').exists())
+
+    def test_eerste_run_inventaris_daarna_een_melding(self):
+        code, starten, uit = self.draai([iam(2, ('Error', 2, T0))])
+        self.assertEqual(code, 0)
+        starten.assert_not_called()
+        self.assertTrue((self.tmp / 'status/herstarts-geschiedenis.json').exists())
+        melding = list((self.tmp / 'meldingen').glob('ward-*-herstarts.md'))
+        self.assertEqual(len(melding), 1)
+        self.assertIn('inventaris', melding[0].read_text())
+
+        nu = datetime.now(timezone.utc)
+        code, starten, uit = self.draai([iam(3, ('OOMKilled', 137, nu - timedelta(minutes=3)))])
+        self.assertEqual(code, 1)
+        self.assertIn(IAM_OOM, starten.call_args.args[2])
+        g = json.loads((self.tmp / 'status/herstarts-geschiedenis.json').read_text())
+        self.assertEqual([h['reden'] for h in g['herstarts']], ['OOMKilled'])
+
+    def test_geschiedenis_ook_als_ward_mislukt(self):
+        self.draai([iam(0)])
+        nu = datetime.now(timezone.utc)
+        uitvoer = {'srv': (0, json.dumps({'items': [iam(1, ('Error', 2, nu))]}), '')}
+        referentie = self.tmp / 'baseline.json'
+        with mock.patch.object(herstarts.ssh, 'op_alle', return_value=uitvoer), \
+                mock.patch.object(ward_runner.ssh, 'hosts', return_value=['srv']), \
+                mock.patch.object(ward_runner, 'ward_starten', return_value=(False, 'geen mail', {'model': 'x',
+                                  'log': 'l', 'notitie': 'n'})), redirect_stdout(io.StringIO()):
+            ward_runner.check_verwerken('herstarts', self.args(referentie=referentie), None, self.tmp / 'status')
+        g = json.loads((self.tmp / 'status/herstarts-geschiedenis.json').read_text())
+        self.assertEqual(len(g['herstarts']), 1)
+        self.assertNotIn('prd-1/iam/iam/Error/2', ward_runner.status_lezen(self.tmp / 'status/herstarts.json'),
+                         'de status blijft, dus de volgende run start Ward opnieuw')
+
+    def test_onleesbare_geschiedenis_is_een_fout(self):
+        path = self.tmp / 'status/herstarts-geschiedenis.json'
+        path.parent.mkdir(parents=True)
+        path.write_text('{kapot')
+        with self.assertRaises(ValueError):
+            ward_runner.geschiedenis_lezen(path)
+        self.assertIsNone(ward_runner.geschiedenis_lezen(self.tmp / 'status/niets.json'))
 
 
 class Runner(unittest.TestCase):

@@ -1,5 +1,5 @@
 ---
-description: Hoe Ward elke ochtend de hosts van Pompkracht controleert en alleen bij een verandering meldt, met wat er bij een alarm gebeurt en waar alles staat
+description: Hoe Ward de hosts en het productiecluster van Pompkracht controleert en alleen bij een verandering meldt, met wat er bij een alarm gebeurt en waar alles staat
 tags: [pompkracht, ward, monitoring, routine]
 cssclasses: [wide-page]
 ---
@@ -16,8 +16,9 @@ De eerste check hoort bij Java4Shell (CVE-2026-114938, PKI-1132): zolang de host
 `avx512vbmi` hebben, zijn we niet kwetsbaar. Verschijnt die flag, dan is een hotfix nodig. Sinds
 PKI-1161 controleert Ward ook elke dag de schijfruimte, die eerder alleen in de maandelijkse
 systeemcheck met de hand werd bekeken, en sinds PKI-1162 het gebruik van de persistent volume
-claims in de k3s-clusters. Later komen er meer checks bij, zoals certificaten, kernelversies en
-back-ups.
+claims in de k3s-clusters. Sinds PKI-1172 kijkt Ward elk uur naar herstarts van containers in het
+productiecluster, wat eerder met de hand gebeurde in de maandelijkse systeemcheck. Later komen er
+meer checks bij, zoals certificaten, kernelversies en back-ups.
 
 ## Hoe een run verloopt
 
@@ -38,7 +39,7 @@ flowchart TD
 ```
 
 1. **Check.** Elke check heeft een eigen launchd-job (`nl.crimsoncricket.ward-<check>`), die de
-   runner met `--alleen <check>` start. Nu draaien alle vier elke dag om 9:00, tegelijk: elke check
+   runner met `--alleen <check>` start. `herstarts` draait elk uur, de andere vier elke dag om 9:00, tegelijk: elke check
    heeft een eigen lock en status. Alleen over SSH gaan ze om de beurt (een gedeelde lock), want
    tegelijk zijn het te veel verbindingen voor de HAProxy-hosts. Een script maakt per host één SSH-verbinding en vergelijkt het
    resultaat met de referentie in `data/ward/baseline.json`. Er is geen model bij betrokken. Een
@@ -67,6 +68,7 @@ flowchart TD
 | `cpu` | CPU-model en flags uit `/proc/cpuinfo` | ander model dan Cascadelake, of host onbereikbaar | `avx512vbmi` aanwezig |
 | `schijf` | gebruik van `/` uit `df -P /` | 75% of meer, host onbereikbaar, of uitvoer van `df` niet te lezen | 90% of meer |
 | `pvc` | gebruik van de gemounte PVC's per k3s-node (`sudo -n df -P -a`), met namen uit `k3s kubectl get pv` op de server-node | een PVC op 80% of meer, node onbereikbaar, uitvoer niet te lezen, naam van een PVC niet te vinden, of k3s-node van een onbekend cluster | een PVC op 90% of meer |
+| `herstarts` | elk uur de herstarts van containers in `pompkracht-prd`, alle namespaces (`k3s kubectl get pods -A -o json` op de server-node) | `OOMKilled`, een onbekende herstart, een bekende boven zijn maximum, een golf, een verloren reden, een herstart zonder workload, server-node onbereikbaar of uitvoer niet te lezen | - |
 
 Een ander CPU-model zonder VBMI is nog niet gevaarlijk, maar wel een vroeg teken dat TransIP iets
 verandert. Alles wat niet `ok` is, blijft als aandachtspunt op het dashboard staan tot het subject
@@ -91,6 +93,70 @@ voor de namen (`namespace/naam`) bij de uuid's: geen tunnel, dus geen conflict m
 tunnels. De nodes van een cluster zijn de hosts die met `<cluster>-k3s-` beginnen. Alleen PVC's die
 op een pod gemount zijn, tellen mee; local-path-volumes staan op `/` en vallen onder `schijf`.
 
+### Herstarts
+
+`restartCount` telt over het hele leven van een pod, dus de check kijkt naar de toename sinds de
+vorige run. Daarvoor houdt hij een geschiedenis bij in `~/.ward/status/herstarts-geschiedenis.json`:
+per container de laatste teller en elke herstart die hij zag (31 dagen). Kubernetes bewaart alleen
+de laatste beëindiging van een container; herstart hij twee keer tussen twee runs, dan is de reden van
+de eerste weg. Daarom elk uur.
+
+Een herstart heet naar wat stabiel is: `namespace/workload/container/reden/exitcode`, zoals
+`kube-system/openstack-cloud-controller-manager/openstack-cloud-controller-manager/Error/1`. De
+workload is de eigenaar van de pod (Deployment, StatefulSet, DaemonSet of de CronJob van een Job),
+dus een vervangen pod met een nieuwe naam valt onder dezelfde sleutel. Die sleutel is het subject van
+de bevinding. Een init-container die opnieuw draaide na een herstart van de pod, heeft geen laatste
+beëindiging; dan telt zijn huidige (meestal `Completed/0`), met de starttijd.
+
+| Bevinding | Fingerprint (telt als verandering) | Wanneer |
+| --- | --- | --- |
+| `OOMKilled` | `OOMKilled 2026-12-07 10:14` | altijd, ook bij een bekende workload: elke OOM-kill is een nieuwe melding |
+| onbekende herstart | `onbekend, laatste <tijd>` | sleutel niet in `herstarts.bekend`: elke herstart een nieuwe melding |
+| bekende herstart boven verwacht | `boven verwacht` | meer dan `max` in `periode`: één melding, niet elk uur |
+| bekende herstart niet bevestigd | `niet bevestigd, laatste <tijd>` | het logpatroon (`log`) staat niet in de vorige instantie, of de logs zijn niet op te halen |
+| golf | `golf <tijd van de eerste>` (subject `golf`) | herstarts in minstens `golf.workloads` workloads, met telkens hooguit `golf.minuten` ertussen: één melding in plaats van een per container |
+| reden verloren | `reden verloren, laatste <tijd>` | vaker herstart dan de laatste beëindiging laat zien |
+| niet toe te schrijven | `niet toe te schrijven, laatste <tijd>` | pod zonder workload als eigenaar |
+| cluster | `onbereikbaar`, of de reden (subject `pompkracht-prd`) | server-node antwoordt niet, uitvoer niet te lezen, of een teller daalde |
+
+Na 24 uur zonder nieuwe herstart van die sleutel (of golf) is de bevinding weg: herstel, zonder
+model en zonder mail. De herstarts in een golf tellen verder niet mee, behalve een `OOMKilled`.
+Antwoordt de server-node niet, dan beoordeelt de check de geschiedenis zonder nieuwe gegevens: de
+bekende bevindingen blijven staan en de geschiedenis verandert niet.
+
+In de referentie (`herstarts`): het cluster, de server-node, de drempels van een golf, en de bekende
+herstarts in `bekend`, elk met `reden`, `log`, `max` en `periode` (zoals `7d` of `12h`, hooguit 30
+dagen):
+
+```json
+"bekend": {
+  "kube-system/openstack-cloud-controller-manager/openstack-cloud-controller-manager/Error/1": {
+    "reden": "leader election: ...", "log": "leader ?election lost|failed to renew lease",
+    "max": 1, "periode": "7d"}
+}
+```
+
+`log` is een reguliere expressie (zonder onderscheid tussen hoofd- en kleine letters). Bij elke nieuwe
+herstart van een bekende sleutel haalt de check meteen de laatste 300 regels van de vorige instantie
+op (`kubectl logs --previous`, weg na de volgende herstart) en zoekt het patroon. Alleen een
+bevestigde herstart telt als bekend; anders is het `niet bevestigd`, want dezelfde sleutel betekent
+alleen dezelfde exitcode. Een bekende herstart zonder reden of logpatroon laat de runner falen, en
+`OOMKilled` kan niet bekend zijn.
+
+De eerste acht bekende herstarts (2026-12-08) zijn de controllers met leader election: de
+`openstack-cloud-controller-manager`, de vier sidecars van `csi-cinder-controllerplugin`,
+`trust-manager`, `elastic-operator` en `psmdb-operator`, elk max 1 per 7 dagen. Bij elk stond de
+laatste herstart in de logs als `leader election lost` of `failed to renew lease`, omdat de
+API-server niet binnen de timeout antwoordde.
+
+De eerste run (nog geen geschiedenis) legt alleen de tellers vast en schrijft een inventaris in
+`meldingen/` (alle containers met herstarts, met de sleutel van hun laatste beëindiging, de
+OOM-kills en de golven), zonder sessie met Ward. Met `--dry-run` toont hij die alleen. Daaruit kies
+ik de bekende herstarts.
+
+Op het dashboard heeft `herstarts` interval `12h`: hij draait elk uur, maar 's nachts slaapt de
+laptop, en `Stil` na een paar uur zou elke ochtend vals alarm zijn.
+
 ## Wat ik doe bij een melding
 
 - **`alarm` (`avx512vbmi`):** de hotfix uit PKI-1132 uitrollen: alleen de upgrade van het base
@@ -107,6 +173,14 @@ op een pod gemount zijn, tellen mee; local-path-volumes staan op `/` en vallen o
   is een goede benutting.
 - **`warn`, naam van een PVC niet te vinden, of namen niet op te halen:** met `nagaan.py SERVER pv`
   kijken of de PV bestaat en een claim heeft, of waarom `kubectl` op de server-node faalt.
+- **`herstarts`, `OOMKilled`:** de geheugenlimiet verhogen of het lek zoeken; de melding noemt de
+  limiet en de laatste regels van de vorige instantie.
+- **`herstarts`, onbekend:** past het bij normaal gedrag, dan zet ik de sleutel in `herstarts.bekend`
+  met een reden, een maximum en een periode; anders de oorzaak oplossen.
+- **`herstarts`, boven verwacht:** nagaan wat er anders is dan normaal, of het maximum bijstellen.
+- **`herstarts`, golf:** node of API-server nagaan (melding van Ward: node-status, events).
+- **`herstarts`, reden verloren of niet toe te schrijven:** de pod bekijken; bij een pod zonder
+  workload nagaan waar hij vandaan komt.
 - **`warn`, k3s-node van een onbekend cluster:** het cluster met zijn server-node toevoegen aan
   `pvc.clusters` in de referentie.
 - **`warn`, uitvoer van `df` niet te lezen:** met de hand `df -P /` op de host draaien en de check
@@ -132,7 +206,8 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
   geblokkeerd.
 - De offline tests (zonder SSH en zonder model): `/usr/bin/python3 -I ~/vault/scripts/ward/test_ward.py`.
 - Een `warn` testen: `--referentie` met een kopie van de referentie met een ander `model`, of met
-  lagere drempels voor `schijf` of `pvc`.
+  lagere drempels voor `schijf` of `pvc`. Bij `herstarts` leest ook zo'n test de echte geschiedenis,
+  maar schrijft hij niets.
 - Ward testen met nagemaakte uitkomsten: `--uitkomsten PAD` (JSON `{check: {subject: [uitkomst,
   details]}}`), eventueel met `--alleen <check>`. Ward krijgt dan te horen dat het een test is, en
   `TEST` komt in het onderwerp. Een test raakt een status alleen met `--status MAP` (een map met
@@ -142,7 +217,8 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
   referentie, een regel in `CHECKS`, een plist `scripts/ward/nl.crimsoncricket.ward-<check>.plist`
   met het schedule, en een duur in `interval` van [[ward]]. Bevatten de details een waarde die elke
   dag verschilt, geef de module dan ook `fingerprint(details)`, met alleen wat als verandering telt
-  (zoals `schijf`).
+  (zoals `schijf`). Moet de check weten wat hij vorige keer zag, geef hem dan `GESCHIEDENIS = True`
+  (zoals `herstarts`): dan krijgt hij de geschiedenis van de vorige run en geeft hij een nieuwe terug.
 - Een plist gewijzigd of erbij: `launchctl bootout gui/$(id -u)/nl.crimsoncricket.ward-<check>`
   (niet nodig bij een nieuwe), opnieuw kopiëren naar `~/Library/LaunchAgents/` en
   `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/nl.crimsoncricket.ward-<check>.plist`.
@@ -153,13 +229,13 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 | --- | --- |
 | Runner en checks | `scripts/ward/ward_runner.py`, `ssh.py`, `checks/`, offline tests in `test_ward.py` |
 | Referentie | `data/ward/baseline.json` |
-| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node), `scripts/agent_mail_hook.py Ward` (alleen mail aan mij, gedeeld met Loes) |
+| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node; voor `herstarts` op de server-node `herstarts`, `nodes`, `events`, en met namen `vorige` (logs met `--previous`), `pod`, `podevents` en `node`), `scripts/agent_mail_hook.py Ward` (alleen mail aan mij, gedeeld met Loes) |
 | Schedule | per check `scripts/ward/nl.crimsoncricket.ward-<check>.plist`, geladen in `~/Library/LaunchAgents/` |
 | Meldingen (bevindingen en herstel) | `meldingen/ward-<datum>-<check>.md` in deze map (eerder `ward-<datum>.md`) |
 | Run-notities voor het dashboard | `runs/ward-<check>.md` in deze map, niet in git |
-| Status, locks en logs | `~/.ward/`, per check: `status/<check>.json`, `locks/<check>.lock`, `logs/<check>.log`; gedeeld: `locks/ssh.lock`; per sessie `logs/<melding>.jsonl` |
+| Status, locks en logs | `~/.ward/`, per check: `status/<check>.json`, `locks/<check>.lock`, `logs/<check>.log`; `status/herstarts-geschiedenis.json` (tellers en herstarts); gedeeld: `locks/ssh.lock`; per sessie `logs/<melding>.jsonl` |
 | Agentnotitie voor het dashboard | [[ward]] |
-| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check), PKI-1171 (job per check, subjects) |
+| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check), PKI-1171 (job per check, subjects), PKI-1170 en PKI-1172 (herstarts) |
 
 ## Openstaand
 

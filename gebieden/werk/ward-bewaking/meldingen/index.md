@@ -15,4 +15,6 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[ward-2026-12-02]] — Ward 2026-12-02 - herstel: 4 host(s) weer ok
 - [[ward-2026-12-07-3]] — Ward 2026-12-07 - herstel: 4 host(s) weer ok
 - [[ward-2026-12-07]] — Ward 2026-12-07 - warn, shared-hosting onbereikbaar: ha-proxy-0 weigert de SSH-sleutel, k3s-0/1/2 erachter dus ook
+- [[ward-2026-12-08-herstarts-2]] — Ward 2026-12-08 - warn, TEST: OOMKilled mongodb-iam en niet bevestigde herstart psmdb-operator, op het cluster niet terug te vinden
+- [[ward-2026-12-08-herstarts]] — Ward 2026-12-08 - inventaris bij de eerste run van herstarts
 - [[ward-2026-12-08-pvc]] — Ward 2026-12-08 - warn, PVC prd-1/data-sonatype-nexus3-0 op pompkracht-prd-k3s-7 zit op 85% (20.7 GB vrij van 125Gi)

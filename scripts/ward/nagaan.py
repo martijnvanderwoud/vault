@@ -1,10 +1,13 @@
 #!/usr/bin/python3
 """Read-only nagaan op één host, voor Ward: een vast commando per onderwerp, nooit iets anders.
 
-    nagaan.py HOST ONDERWERP
+    nagaan.py HOST ONDERWERP [ARGUMENTEN]
 
-ONDERWERP is een van de sleutels van COMMANDO'S. HOST moet in ~/.ssh/config staan. Zo krijgt Ward
-geen vrije SSH: de allowlist laat alleen dit script toe, en het script kiest het commando.
+ONDERWERP is een van de sleutels van COMMANDO_S of MET_ARGUMENTEN. HOST moet in ~/.ssh/config staan.
+Zo krijgt Ward geen vrije SSH: de allowlist laat alleen dit script toe, en het script kiest het
+commando. De onderwerpen in MET_ARGUMENTEN (PKI-1172: herstarts) krijgen namen van een namespace,
+pod, container of node, die alleen kleine letters, cijfers, `-` en `.` mogen bevatten (zoals bij Loes,
+scripts/loes/logs.py), zodat ze niets aan het commando kunnen toevoegen.
 Achtergrond: gebieden/werk/ward-bewaking/ward-bewaking-logboek.md, stap 3.
 """
 import os
@@ -12,7 +15,9 @@ import sys
 
 # Met `python3 -I` staat de map van het script niet in sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'loes'))
 import ssh  # noqa: E402
+import logs  # noqa: E402  (scripts/loes/logs.py: veilige namen en het commando voor --previous)
 
 COMMANDO_S = {
     'cpu': "grep -E '^(model name|flags)' /proc/cpuinfo | sort | uniq -c",
@@ -31,19 +36,56 @@ COMMANDO_S = {
     # server-node (de namen bij de uuid's, de grootte en de storage class).
     'pvc': "sudo -n df -h -a | awk 'NR == 1 || /kubernetes\\.io~csi\\/pvc-/'",
     'pv': 'sudo -n k3s kubectl get pv,pvc -A -o wide',
+    # PKI-1172, op de server-node: pods met herstarts (kolom RESTARTS niet 0), de nodes, en de
+    # waarschuwingen van het hele cluster.
+    'herstarts': "sudo -n k3s kubectl get pods -A -o wide | awk 'NR == 1 || $5 != \"0\"'",
+    'nodes': 'sudo -n k3s kubectl get nodes -o wide',
+    'events': 'sudo -n k3s kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -n 150',
 }
+# PKI-1172, op de server-node: (namen van de argumenten, commando). De logs van de vorige instantie
+# met hetzelfde commando als Loes, beperkt tot de laatste 300 regels.
+MET_ARGUMENTEN = {
+    'vorige': (('NAMESPACE', 'POD', 'CONTAINER'),
+               lambda ns, pod, c: logs.logs_commando(ns, pod, c, vorige=True) + ' --tail=300'),
+    'pod': (('NAMESPACE', 'POD'), lambda ns, pod: 'sudo -n k3s kubectl describe pod -n %s %s' % (ns, pod)),
+    'podevents': (('NAMESPACE', 'POD'), lambda ns, pod: (
+        'sudo -n k3s kubectl get events -n %s --field-selector involvedObject.name=%s --sort-by=.lastTimestamp'
+        % (ns, pod))),
+    'node': (('NODE',), lambda node: 'sudo -n k3s kubectl describe node %s' % node),
+}
+STAART = {'vorige', 'events'}  # bij logs telt het eind, niet het begin
 MAX = 20000  # tekens per stroom
 
 
+def gebruik():
+    return 'gebruik: nagaan.py HOST {%s}, of nagaan.py HOST %s' % (','.join(COMMANDO_S), ' | '.join(
+        '%s %s' % (onderwerp, ' '.join(namen)) for onderwerp, (namen, _) in MET_ARGUMENTEN.items()))
+
+
+def commando(onderwerp, argumenten):
+    """Het commando voor een onderwerp, of SystemExit bij een onbekend onderwerp, het verkeerde aantal
+    argumenten of een naam met andere tekens."""
+    if onderwerp in COMMANDO_S and not argumenten:
+        return COMMANDO_S[onderwerp]
+    if onderwerp not in MET_ARGUMENTEN or len(argumenten) != len(MET_ARGUMENTEN[onderwerp][0]):
+        raise SystemExit(gebruik())
+    try:
+        namen = [logs.veilige_naam(a) for a in argumenten]
+    except ValueError as e:
+        raise SystemExit(str(e)) from e
+    return MET_ARGUMENTEN[onderwerp][1](*namen)
+
+
 def main():
-    if len(sys.argv) != 3 or sys.argv[2] not in COMMANDO_S:
-        raise SystemExit('gebruik: nagaan.py HOST {%s}' % ','.join(COMMANDO_S))
-    host, onderwerp = sys.argv[1:]
+    if len(sys.argv) < 3:
+        raise SystemExit(gebruik())
+    host, onderwerp, argumenten = sys.argv[1], sys.argv[2], sys.argv[3:]
+    uit_te_voeren = commando(onderwerp, argumenten)
     if host not in ssh.hosts():
         raise SystemExit('onbekende host: %s (niet in %s)' % (host, ssh.SSH_CONFIG))
-    returncode, stdout, stderr = ssh.uitvoeren(host, COMMANDO_S[onderwerp])
-    print('$ %s  (op %s, exit %d)' % (COMMANDO_S[onderwerp], host, returncode))
-    print(stdout[:MAX], end='')
+    returncode, stdout, stderr = ssh.uitvoeren(host, uit_te_voeren)
+    print('$ %s  (op %s, exit %d)' % (uit_te_voeren, host, returncode))
+    print(stdout[-MAX:] if onderwerp in STAART else stdout[:MAX], end='')
     if stderr.strip():
         print('--- stderr\n' + stderr[:MAX], end='')
     return 0 if returncode == 0 else 1
