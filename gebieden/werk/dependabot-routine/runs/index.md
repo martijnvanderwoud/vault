@@ -96,6 +96,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w50-cata]] — Debbie-run cata, gestart 2026-12-08 07:26: done (PCATA-630)
 - [[2026-w50-iam]] — Debbie-run iam, gestart 2026-12-08 07:30: done (PKIAM-851)
 - [[2026-w50-notifications]] — Debbie-run notifications, gestart 2026-12-07 19:08: done (PN-70)
+- [[2026-w50-profile-presentation-design]] — Debbie-run profile-presentation-design, gestart 2026-12-08 16:53: running
 - [[2026-w50-react-notifications-2]] — Debbie-run react-notifications, gestart 2026-12-07 08:03: done (PRC-71)
 - [[2026-w50-react-notifications-3]] — Debbie-run react-notifications, gestart 2026-12-08 08:05: done (PRC-71)
 - [[2026-w50-react-notifications]] — Debbie-run react-notifications, gestart 2026-12-07 07:22: done (PRC-71)
