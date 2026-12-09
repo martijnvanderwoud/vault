@@ -54,5 +54,26 @@
     "level": "ERROR",
     "bericht": "Error: The Server Reference ID did not match the expected format. Received \"x\".",
     "reden": "Scanner probing Next.js Server Actions with a bogus action id (\"x\") in a POST /; Next.js rejects it. A failing real Server Action gives a different fingerprint (decided 2026-12-07)."
+  },
+  {
+    "fingerprint": "3c0524957876",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "FB JAVA SDK: streaming webSocket will reconnect because of Failed to connect to featbit-els.pompkracht.nl/<n>.<n>.<n>.<n>:<n>",
+    "reden": "FeatBit Java SDK websocket reconnect while unattended-upgrades restarted systemd-networkd on the nodes (k3s-0 06:12-06:14, k3s-7 06:45, 2026-12-09); the SDK reconnects by itself and insights does not use the flags (isEnabled defaults to false) (decided 2026-12-09)."
+  },
+  {
+    "fingerprint": "56b36eabec1e",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "FB JAVA SDK: streaming webSocket will reconnect because of null",
+    "reden": "FeatBit Java SDK websocket reconnect while unattended-upgrades restarted systemd-networkd on the nodes (k3s-0 06:12-06:14, k3s-7 06:45, 2026-12-09); the SDK reconnects by itself and insights does not use the flags (isEnabled defaults to false) (decided 2026-12-09)."
+  },
+  {
+    "fingerprint": "b49884afd999",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "FB JAVA SDK: streaming webSocket will reconnect because of Connection reset",
+    "reden": "FeatBit Java SDK websocket reconnect while unattended-upgrades restarted systemd-networkd on the nodes (k3s-0 06:12-06:14, k3s-7 06:45, 2026-12-09); the SDK reconnects by itself and insights does not use the flags (isEnabled defaults to false) (decided 2026-12-09)."
   }
 ]

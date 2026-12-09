@@ -18,3 +18,4 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[ward-2026-12-08-herstarts-2]] — Ward 2026-12-08 - warn, TEST: OOMKilled mongodb-iam en niet bevestigde herstart psmdb-operator, op het cluster niet terug te vinden
 - [[ward-2026-12-08-herstarts]] — Ward 2026-12-08 - inventaris bij de eerste run van herstarts
 - [[ward-2026-12-08-pvc]] — Ward 2026-12-08 - warn, PVC prd-1/data-sonatype-nexus3-0 op pompkracht-prd-k3s-7 zit op 85% (20.7 GB vrij van 125Gi)
+- [[ward-2026-12-09-pvc]] — Ward 2026-12-09 - herstel bij pvc: 1 weer ok
