@@ -105,6 +105,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w50-portal-enrollment-ui]] — Debbie-run portal-enrollment-ui, gestart 2026-12-08 18:29: done (PKP-1009)
 - [[2026-w50-portal-ui-common]] — Debbie-run portal-ui-common, gestart 2026-12-08 18:33: done (PKP-1010)
 - [[2026-w50-portal-worker-ui]] — Debbie-run portal-worker-ui, gestart 2026-12-08 18:37: done (PKP-1011)
+- [[2026-w50-portal]] — Debbie-run portal, gestart 2026-12-09 14:53: done (PKP-1014)
 - [[2026-w50-profile-presentation-design-2]] — Debbie-run profile-presentation-design, gestart 2026-12-08 17:30: done (PRC-72)
 - [[2026-w50-profile-presentation-design-3]] — Debbie-run profile-presentation-design, gestart 2026-12-08 18:40: done (PRC-72)
 - [[2026-w50-profile-presentation-design]] — Debbie-run profile-presentation-design, gestart 2026-12-08 16:53: done (PRC-72)
