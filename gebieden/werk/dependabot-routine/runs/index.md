@@ -117,5 +117,6 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w50-rostering-api]] — Debbie-run rostering-api, gestart 2026-12-07 19:14: done (RPAAS-549)
 - [[2026-w50-rostering-application-2]] — Debbie-run rostering-application, gestart 2026-12-08 18:58: done (RPAAS-544)
 - [[2026-w50-rostering-application]] — Debbie-run rostering-application, gestart 2026-12-07 07:27: done (RPAAS-544)
+- [[2026-w50-rostering-engine]] — Debbie-run rostering-engine, gestart 2026-12-09 09:16: done (RPAAS-552)
 - [[2026-w50-rostering-ui-2]] — Debbie-run rostering-ui, gestart 2026-12-07 10:10: done (RPAAS-545)
 - [[2026-w50-rostering-ui]] — Debbie-run rostering-ui, gestart 2026-12-07 09:36: done (RPAAS-545)
