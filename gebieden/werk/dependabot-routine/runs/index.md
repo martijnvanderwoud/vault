@@ -102,6 +102,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w50-insights]] — Debbie-run insights, gestart 2026-12-08 19:34: done (PI-213)
 - [[2026-w50-more]] — Debbie-run more, gestart 2026-12-08 18:18: done (PM-378)
 - [[2026-w50-notifications]] — Debbie-run notifications, gestart 2026-12-07 19:08: done (PN-70)
+- [[2026-w50-portal-employee-ui-2]] — Debbie-run portal-employee-ui, gestart 2026-12-10 19:32: done (PKP-1008)
 - [[2026-w50-portal-employee-ui]] — Debbie-run portal-employee-ui, gestart 2026-12-08 18:22: done (PKP-1008)
 - [[2026-w50-portal-enrollment-ui]] — Debbie-run portal-enrollment-ui, gestart 2026-12-08 18:29: done (PKP-1009)
 - [[2026-w50-portal-ui-common]] — Debbie-run portal-ui-common, gestart 2026-12-08 18:33: done (PKP-1010)
