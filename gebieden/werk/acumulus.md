@@ -172,6 +172,7 @@ Aanvullen bij nieuwe leveranciers (`--administratie white-sun` met `klanten`, `k
 | Kostensoort Cursussen/seminars/studiereizen (gemengde kosten) | costheading 15 |
 | Leverancier Long White Cloud Qigong (Nieuw-Zeeland) | contactid 9619050 |
 | Leverancier Holden QiGong (VS) | contactid 11184366 |
+| Leverancier Centrum voor Zijn (actief) | contactid 10256728 |
 | Sjabloon White Sun Qigong | 133249 |
 
 Gebruikt door de skills `hostingfactuur-flow` (zie [[hosting-transip]]), `inkoopfactuur`, `doorbelasting` en `betalingen-white-sun`.
