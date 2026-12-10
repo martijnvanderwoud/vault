@@ -93,6 +93,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w49-rostering-application]] — Debbie-run rostering-application, gestart 2026-11-30 02:05: done (RPAAS-540)
 - [[2026-w49-rostering-engine]] — Debbie-run rostering-engine, gestart 2026-12-02 06:16: done (RPAAS-543)
 - [[2026-w49-rostering-ui]] — Debbie-run rostering-ui, gestart 2026-11-30 09:49: done (RPAAS-541)
+- [[2026-w50-ats-2]] — Debbie-run ats, gestart 2026-12-10 13:04: done (PA-1120)
 - [[2026-w50-ats]] — Debbie-run ats, gestart 2026-12-08 18:02: done (PA-1120)
 - [[2026-w50-cata]] — Debbie-run cata, gestart 2026-12-08 07:26: done (PCATA-630)
 - [[2026-w50-iam-2]] — Debbie-run iam, gestart 2026-12-08 18:13: done (PKIAM-851)

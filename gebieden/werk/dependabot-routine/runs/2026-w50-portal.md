@@ -16,7 +16,7 @@ kosten: 0.83
 beurten: 40
 geweigerd: 0
 log: "~/dependabot-runs/.logs/2026-w50-portal.jsonl"
-issue_state: "In Progress"
+issue_state: "Done"
 ---
 # Debbie-run portal
 
