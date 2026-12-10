@@ -75,5 +75,12 @@
     "level": "WARN",
     "bericht": "FB JAVA SDK: streaming webSocket will reconnect because of Connection reset",
     "reden": "FeatBit Java SDK websocket reconnect while unattended-upgrades restarted systemd-networkd on the nodes (k3s-0 06:12-06:14, k3s-7 06:45, 2026-12-09); the SDK reconnects by itself and insights does not use the flags (isEnabled defaults to false) (decided 2026-12-09)."
+  },
+  {
+    "fingerprint": "a47eb22bd2b6",
+    "app": "portal",
+    "level": "WARN",
+    "bericht": "Authorization request not found, redirecting to /oauth<n>/authorization/iam",
+    "reden": "Handled OAuth2 case in AuthenticationFailureHandlerAdapter (back button, stale callback URL, double login or expired session): portal simply restarts the login. Expected behaviour; problems with IAM itself surface as other messages (decided 2026-12-10)."
   }
 ]
