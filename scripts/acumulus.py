@@ -496,13 +496,21 @@ def uitgave(bestand, testmode=False):
     if str(u.get('vattype')) in ('2', '3') and not u.get('vatnumber'):
         raise SystemExit('vattype %s (verlegde btw) vraagt het btw-nummer van de leverancier als "vatnumber" '
                          'in %s.' % (u['vattype'], bestand))
+    # Zoals Acumulus het splitst: excl. btw afgerond op centen, btw is het verschil.
+    # vatrate -1 is btw-vrijgesteld (zoals de ING-bankkosten): geen btw, excl. is incl.
+    incl = Decimal(u['amountinclvat'])
+    tarief = Decimal(u['vatrate'])
+    if tarief == -1:
+        excl, tariefnaam = incl, 'vrijgesteld'
+    elif tarief < 0:
+        raise SystemExit('Onbekend negatief btw-tarief %s in %s; alleen -1 (vrijgesteld) wordt ondersteund.'
+                         % (u['vatrate'], bestand))
+    else:
+        excl, tariefnaam = (incl * 100 / (100 + tarief)).quantize(CENT, ROUND_HALF_UP), '%s%%' % u['vatrate']
     supplier['expense'] = expense
     antwoord = call('expenses/expense_add.php', {'supplier': supplier}, testmode=testmode)
-    # Zoals Acumulus het splitst: excl. btw afgerond op centen, btw is het verschil.
-    incl = Decimal(u['amountinclvat'])
-    excl = (incl * 100 / (100 + Decimal(u['vatrate']))).quantize(CENT, ROUND_HALF_UP)
-    print('%s %s: %s\tincl. btw %s, excl. btw %s, btw %s (%s%%)'
-          % (u['issuedate'], u['contactid'], u['description'], incl, excl, incl - excl, u['vatrate']))
+    print('%s %s: %s\tincl. btw %s, excl. btw %s, btw %s (%s)'
+          % (u['issuedate'], u['contactid'], u['description'], incl, excl, incl - excl, tariefnaam))
     if testmode:
         print('Testmode: Acumulus accepteerde de uitgave, er is niets geboekt.')
         return

@@ -151,6 +151,10 @@ administratie. `pdf` kan alleen voor The Crimson Cricket.
 | Leverancier Ziggo B.V. (actief) | contactid 10445127 |
 | Rekening NL79 INGB 0005 0608 34 / ING Businesscard | accountnumber 13039 / 25072 |
 | Kostensoort Telefoon en internet | costheading 6 |
+| Kostensoort SaaS diensten (LogMyTime, Google Workspace) | costheading 43 |
+| Leverancier LogMyTime (actief) | contactid 2555352 |
+| Leverancier ING (actief) | contactid 180172 |
+| Kostensoort Bankkosten (ING), btw vrijgesteld: `"vatrate": -1` | costheading 19 |
 
 ## Vaste id's White Sun Qigong
 
