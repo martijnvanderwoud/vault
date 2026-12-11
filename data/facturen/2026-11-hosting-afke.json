@@ -1,0 +1,29 @@
+{
+  "contactid": 6334913,
+  "template": 2982,
+  "costcenter": 9418,
+  "description": "Hosting - november 2026",
+  "regels": [
+    {
+      "product": "WordPress - www.afkehennus.nl",
+      "unitprice": "13.22",
+      "vatrate": 21,
+      "quantity": 1
+    },
+    {
+      "product": "Domeinregistratie NL",
+      "unitprice": "1.38",
+      "vatrate": 21,
+      "quantity": 1
+    },
+    {
+      "product": "Google Workspace - afkehennus.nl",
+      "unitprice": "6.80",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "conceptid": 1352499,
+  "factuurnummer": "20260092",
+  "entryid": "63772461"
+}

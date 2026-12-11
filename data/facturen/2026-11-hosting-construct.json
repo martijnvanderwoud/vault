@@ -1,0 +1,17 @@
+{
+  "contactid": 154430,
+  "template": 2982,
+  "costcenter": 9418,
+  "description": "Hosting - november 2026",
+  "regels": [
+    {
+      "product": "Beroepenzoeker",
+      "unitprice": "46.14",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "conceptid": 1352497,
+  "factuurnummer": "20260091",
+  "entryid": "63772395"
+}

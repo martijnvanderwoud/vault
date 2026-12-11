@@ -146,6 +146,8 @@ administratie. `pdf` kan alleen voor The Crimson Cricket.
 | Wat | Id |
 |---|---|
 | Klant Arbeidskracht Personeelsdiensten B.V. | contactid 2318938 |
+| Klant Construct Bedrijfspsychologie | contactid 154430 |
+| Klant Afke Hennus Coacht | contactid 6334913 |
 | Sjabloon Standaard / UK | 2982 / 134714 |
 | Kostenplaats Hosting / Consultancy / Contracting / Web Development / Algemeen | 9418 / 104381 / 9419 / 9421 / 9410 |
 | Leverancier Ziggo B.V. (actief) | contactid 10445127 |
@@ -179,4 +181,4 @@ Aanvullen bij nieuwe leveranciers (`--administratie white-sun` met `klanten`, `k
 | Leverancier Centrum voor Zijn (actief) | contactid 10256728 |
 | Sjabloon White Sun Qigong | 133249 |
 
-Gebruikt door de skills `hostingfactuur-flow` (zie [[hosting-transip]]), `inkoopfactuur`, `doorbelasting` en `betalingen-white-sun`.
+Gebruikt door de skills `hostingfactuur-flow` (zie [[hosting-transip]]), `hostingfactuur-vast` (zie [[hostingklanten]]), `urenfactuur`, `inkoopfactuur`, `doorbelasting` en `betalingen-white-sun`.

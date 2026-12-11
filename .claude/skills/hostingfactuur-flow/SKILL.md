@@ -1,6 +1,6 @@
 ---
 name: hostingfactuur-flow
-description: Maakt de maandelijkse hostingfactuur voor FLOW aan Arbeidskracht (Pompkracht, Hendrik Witteveen) - leest de TransIP-facturen, zet productie en staging als conceptfactuur in Acumulus, haalt na mijn akkoord de PDF op naar Google Drive en zet de mail aan Hendrik als concept in Gmail. Gebruik deze skill zodra ik vraag om de hostingfactuur voor Pompkracht, Arbeidskracht of FLOW te maken, de TransIP-kosten van FLOW door te belasten, of een gepauzeerde hostingfactuur af te maken, ook als ik het woord skill niet gebruik. Niet voor de urenfactuur, en niet voor de hostingfacturen van Afke Hennus of Construct.
+description: Maakt de maandelijkse hostingfactuur voor FLOW aan Arbeidskracht (Pompkracht, Hendrik Witteveen) - leest de TransIP-facturen, zet productie en staging als conceptfactuur in Acumulus, haalt na mijn akkoord de PDF op naar Google Drive en zet de mail aan Hendrik als concept in Gmail. Gebruik deze skill zodra ik vraag om de hostingfactuur voor Pompkracht, Arbeidskracht of FLOW te maken, de TransIP-kosten van FLOW door te belasten, of een gepauzeerde hostingfactuur af te maken, ook als ik het woord skill niet gebruik. Niet voor de urenfactuur, en niet voor de hostingfacturen van Afke Hennus of Construct (dat is hostingfactuur-vast).
 allowed-tools: Bash(/usr/bin/python3 -I ~/vault/scripts/acumulus.py*), Bash(ls*), Read, Write, mcp__claude_ai_Gmail__search_threads, mcp__claude_ai_Gmail__get_thread, mcp__claude_ai_Gmail__create_draft
 ---
 

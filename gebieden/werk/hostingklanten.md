@@ -14,6 +14,9 @@ Hostingfacturen gaan maandelijks achteraf, rond de 10e, als losse factuur "Hosti
 factuurprogramma rekent de btw per regel uit, daardoor wijkt het totaal soms 1 cent af van
 21% over het subtotaal.
 
+De factuur maak ik met de skill `hostingfactuur-vast`. Die neemt de bedragen uit de
+tarieftabellen hieronder: werk die bij na een prijsverhoging, anders stopt de skill.
+
 ## Construct Bedrijfspsychologie
 
 - Contact: Jeroen Meliëzer. Mail naar **info@cbpsy.com** (niet construct.nl); jeroen@cbpsy.com
