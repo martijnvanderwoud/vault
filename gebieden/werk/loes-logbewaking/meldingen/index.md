@@ -11,3 +11,4 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[loes-2026-12-07]] — Loes 2026-12-07 - 1 nieuw, TEST: cata kon Elasticsearch niet bereiken bij zoeken naar organisaties (1x, niet terug te vinden in echte log)
 - [[loes-2026-12-09]] — Loes 2026-12-09 - 3 nieuw, korte reconnects van de FeatBit-websocket in insights rond 06:13-06:46, ruis
 - [[loes-2026-12-10]] — Loes 2026-12-10 - 1 nieuw, portal-WARN over verlopen OAuth2-loginpoging is onschuldig, voorstel negeren
+- [[loes-2026-12-11]] — Loes 2026-12-11 - 1 nieuw, rostering-api: lege GraphQL-request afgewezen, ruis van een client of scanner
