@@ -111,3 +111,7 @@ Stand van zaken:
   nieuwe zakelijke relatie 11189186, btw-vrijgesteld (huisarts), naast haar particuliere relatie
   10411520. Scripts uitgebreid: `relatie --bedrijf`, `btwtype`, bedrijfsnaam in de koppeling, en
   `membirds.py` slaat al gefactureerde bestellingen over.
+- 2026-12-13: bestelling MB2026-00000161 (08-12-2026) verwerkt: factuur 20260341 (Monique Wieman,
+  95,00, 5-rittenkaart 60 min). Nieuwe koppelingen: lid 52 (relatie 11077459), product
+  5-rittenkaart 60 min. E-mailadres van Monique Wieman in Acumulus gezet; Acumulus zette daarbij
+  haar standaard factuurtype op gewone factuur. Niets overgeslagen.

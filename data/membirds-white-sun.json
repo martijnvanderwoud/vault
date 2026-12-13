@@ -31,6 +31,11 @@
       "acumulus": "EHBO Wiel - eerste hulp bij overthinking",
       "unitprice": "55.3719",
       "vatrate": 21
+    },
+    "5-rittenkaart ( voor lessen van 60 min of 90 min) - 60 min lessen": {
+      "acumulus": "Qigong | 5-rittenkaart 60 min",
+      "unitprice": "78.5124",
+      "vatrate": 21
     }
   },
   "leden": {
@@ -78,6 +83,10 @@
       "relatie": "Huisarts en Ouderenzorg (Brenda Ott)",
       "contactid": 11189186,
       "bedrijf": "Huisarts en Ouderenzorg"
+    },
+    "52": {
+      "relatie": "Monique Wieman",
+      "contactid": 11077459
     }
   }
 }

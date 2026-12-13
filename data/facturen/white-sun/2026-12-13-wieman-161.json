@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11077459,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000161",
+  "issuedate": "2026-12-13",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000161",
+    "besteldatum": "2026-12-08",
+    "order_id": "a692dfca-75a0-499b-9b33-91e7c876ee5d",
+    "lid": "52",
+    "klant": "Monique Wieman"
+  },
+  "regels": [
+    {
+      "product": "Qigong | 5-rittenkaart 60 min",
+      "unitprice": "78.5124",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260341",
+  "entryid": "63783610"
+}
