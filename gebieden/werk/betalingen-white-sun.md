@@ -132,3 +132,17 @@ Cricket 15,50 Vodafone, Google Cloud 13,60, Karbonkel 81,68 en Anthropic 18,00 o
 | 9 | 02-12 | +156,54 | Stichting Mollie Payments | REF T19287849.2612.01, T19287849.2612.0 | Interne overboeking Mollie naar Knab; Martijn boekt zelf |
 | 10 | 03-12 | +23,00 | S. Langbroek | Les vrijdag, 20261203140126TR | Saskia Langbroek (9784471), één rit van een 5-rittenkaart 90 min; factuur 20260333 (aantal 0,2, 23,00) gemaakt door Claude |
 | 11 | 04-12 | -13,60 | White Sun Qigong | APPS COMMERCE:whitesunqigong.nl:GG1, GG104M9058 | Betaling inkoopfactuur 63691931 (Google Workspace, incasso op naam White Sun Qigong); Martijn verwerkt via de verwerklink |
+
+### 2026-12-13: overzicht 08-12-2026 t/m 13-12-2026
+
+Vijf transacties. Openstaand op dat moment: 7 verkoopfacturen (6 op rekening Mollie voor
+Membirds-bestellingen, 1 op Knab voor Stichting Woonin 297,00) en 2 inkoopfacturen (MemBirds
+121,00, Centrum voor Zijn 290,40).
+
+| # | Datum | Bedrag | Tegenpartij | Omschrijving | Beslissing |
+|---|---|---|---|---|---|
+| 1 | 08-12 | -121,00 | White Sun Qigong (Stichting Mollie Payments) | No. MB2026-00020100, SD77-5051-4195-7 | Betaling inkoopfactuur 63782836 (MemBirds, incasso via Mollie); Martijn verwerkt via de verwerklink |
+| 2 | 08-12 | +112,00 | Mw MJA de Bruijn | Marjan + woensdag | Nieuwe seizoensreeks. Koppeling naar Marjan de Bruijn (11077500) opgeslagen; factuur 20260340 (Seizoensreeks 60 min, 112,00) gemaakt door Claude |
+| 3 | 09-12 | +298,53 | Stichting Mollie Payments | REF T19287849.2612.02, T19287849.2612.0 | Interne overboeking Mollie naar Knab; Martijn boekt zelf |
+| 4 | 10-12 | +297,00 | Stichting Woonin | Betaling 20260310, TR0026-0403133 | Betaling verkoopfactuur 20260310 (Rooted To Rise, 297,00); Martijn verwerkt de match |
+| 5 | 10-12 | -290,40 | Centrum voor Zijn | fRF11EQCVQX7 | Betaling inkoopfactuur 63770144 (huur cursusruimte november); Martijn verwerkt via de verwerklink |

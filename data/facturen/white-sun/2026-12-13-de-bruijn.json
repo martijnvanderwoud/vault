@@ -1,0 +1,25 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11077500,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-12-13",
+  "concept": 0,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6L08IP4XH000008",
+    "omschrijving": "Marjan + woensdag"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Seizoensreeks 60 min",
+      "unitprice": "92.5620",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260340",
+  "entryid": "63782844"
+}
