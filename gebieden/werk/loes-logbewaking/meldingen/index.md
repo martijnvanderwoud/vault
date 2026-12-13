@@ -12,3 +12,5 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[loes-2026-12-09]] — Loes 2026-12-09 - 3 nieuw, korte reconnects van de FeatBit-websocket in insights rond 06:13-06:46, ruis
 - [[loes-2026-12-10]] — Loes 2026-12-10 - 1 nieuw, portal-WARN over verlopen OAuth2-loginpoging is onschuldig, voorstel negeren
 - [[loes-2026-12-11]] — Loes 2026-12-11 - 1 nieuw, rostering-api: lege GraphQL-request afgewezen, ruis van een client of scanner
+- [[loes-2026-12-12]] — Loes 2026-12-12 - 4 nieuw, FlexService (onlinevestiging) onbereikbaar voor cata en more sinds 11:48
+- [[loes-2026-12-13]] — Loes 2026-12-13 - 1 nieuw, ats logt een afgebroken download (broken pipe) als ERROR
