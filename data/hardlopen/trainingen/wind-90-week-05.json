@@ -1,0 +1,158 @@
+{
+  "plan": "Wind 90",
+  "week": 5,
+  "fase": "general phase",
+  "start": "2026-12-14",
+  "doel_km": 77,
+  "trainingen": [
+    {
+      "dag": "ma",
+      "boekdag": "di",
+      "dagsoort": "easy",
+      "omschrijving": "8 km easy",
+      "onderdelen": [
+        {
+          "km": 8,
+          "tempo": "easy"
+        }
+      ]
+    },
+    {
+      "dag": "di",
+      "boekdag": "wo",
+      "dagsoort": "zwaar",
+      "omschrijving": "2.5 km progressive warm-up + 4 strides, 5 x 1200 m at 90-92% 5k with 1 min jog, easy cool-down (12.5 km)",
+      "onderdelen": [
+        {
+          "km": 1,
+          "tempo": "very_easy"
+        },
+        {
+          "km": 1,
+          "tempo": "easy"
+        },
+        {
+          "km": 0.5,
+          "tempo": "moderate"
+        },
+        {
+          "strides": 4,
+          "s": 20
+        },
+        {
+          "herhaal": 5,
+          "blok": [
+            {
+              "km": 1.2,
+              "tempo": [
+                90,
+                92
+              ]
+            },
+            {
+              "s": 60,
+              "tempo": "very_easy"
+            }
+          ]
+        },
+        {
+          "km": 2,
+          "tempo": "easy"
+        }
+      ]
+    },
+    {
+      "dag": "wo",
+      "boekdag": "do",
+      "dagsoort": "easy",
+      "omschrijving": "8 km easy",
+      "onderdelen": [
+        {
+          "km": 8,
+          "tempo": "easy"
+        }
+      ]
+    },
+    {
+      "dag": "do",
+      "boekdag": "vr",
+      "dagsoort": "zwaar",
+      "omschrijving": "2.5 km progressive warm-up + 4 strides, 4 x (3 min at 98% 5k, 1 min jog, 2 min at 100% 5k, 1 min jog, 1 min at 102% 5k, 3 min jog), easy cool-down (15.6 km)",
+      "onderdelen": [
+        {
+          "km": 1,
+          "tempo": "very_easy"
+        },
+        {
+          "km": 1,
+          "tempo": "easy"
+        },
+        {
+          "km": 0.5,
+          "tempo": "moderate"
+        },
+        {
+          "strides": 4,
+          "s": 20
+        },
+        {
+          "herhaal": 4,
+          "blok": [
+            {
+              "s": 180,
+              "tempo": 98
+            },
+            {
+              "s": 60,
+              "tempo": "very_easy"
+            },
+            {
+              "s": 120,
+              "tempo": 100
+            },
+            {
+              "s": 60,
+              "tempo": "very_easy"
+            },
+            {
+              "s": 60,
+              "tempo": 102
+            },
+            {
+              "s": 180,
+              "tempo": "very_easy"
+            }
+          ]
+        },
+        {
+          "km": 2,
+          "tempo": "easy"
+        }
+      ]
+    },
+    {
+      "dag": "vr",
+      "boekdag": "za",
+      "dagsoort": "easy",
+      "omschrijving": "10 km very easy",
+      "onderdelen": [
+        {
+          "km": 10,
+          "tempo": "very_easy"
+        }
+      ]
+    },
+    {
+      "dag": "za",
+      "boekdag": "zo",
+      "dagsoort": "weekend_training",
+      "omschrijving": "23 km easy through rolling hills (in TrainingPeaks op zaterdag; buiten de planning, geen werk)",
+      "onderdelen": [
+        {
+          "km": 23,
+          "tempo": "easy"
+        }
+      ]
+    }
+  ]
+}
