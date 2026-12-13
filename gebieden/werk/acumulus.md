@@ -179,6 +179,7 @@ Aanvullen bij nieuwe leveranciers (`--administratie white-sun` met `klanten`, `k
 | Leverancier Long White Cloud Qigong (Nieuw-Zeeland) | contactid 9619050 |
 | Leverancier Holden QiGong (VS) | contactid 11184366 |
 | Leverancier Centrum voor Zijn (actief) | contactid 10256728 |
+| Leverancier MemBirds B.V. (actief) | contactid 10529355 |
 | Sjabloon White Sun Qigong | 133249 |
 
 Gebruikt door de skills `hostingfactuur-flow` (zie [[hosting-transip]]), `hostingfactuur-vast` (zie [[hostingklanten]]), `urenfactuur`, `inkoopfactuur`, `doorbelasting` en `betalingen-white-sun`.
