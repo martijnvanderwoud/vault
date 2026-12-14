@@ -71,6 +71,10 @@ welke versie en of er eerst gepind wordt.
   commits op master die niet in develop staan, ook niet als cherry-pick (een hotfix die niet is
   teruggemerged, vaak alleen de versies: de merge naar master geeft dan een conflict; ik merge
   master eerst in develop, vóór stap 2);
+- hoofdissues die in YouTrack al resolved zijn (zoals Done of Released): meestal werk dat al in productie staat, als
+  cherry-pick die niet als hotfix is herkend. Zoek per issue uit waarom het erin staat (welke
+  commit, staat die al in master?) en leg dat voor: stap 3 zou het anders de tag
+  `release candidate` geven;
 - de rc-branches onder "Configuratie klaar in infra", met hoeveel commits ze achterlopen;
 - het aantal inhoudelijke hoofdissues en de repo's met commits zonder issue;
 - het plan van de frontends: per frontend de versie, en wat er vreemd aan is (een versie die al

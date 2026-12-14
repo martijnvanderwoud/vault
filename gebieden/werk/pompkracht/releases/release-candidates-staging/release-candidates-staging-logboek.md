@@ -319,6 +319,12 @@ Tijdens de uitrol van [[staging-releases/2026-12-14|2026-12-14]]:
   vaak zonder `(#n)`, op develop met: die vielen buiten "Al in productie" (zo kwamen PI-207 en
   ROEP-1090, al Released/Done, als hoofdissue in het overzicht) en gaven een valse waarschuwing.
   Nu worden titels vergeleken zonder `(#n)` aan het eind.
+- Achteraf bleek dat ook PI-211 en PW-109 (cherry-picks in `portal`) ten onrechte in deze uitrol
+  stonden. De vier issues zijn uit de notitie gehaald en de tag `release candidate` is eraf gehaald.
+  Gecontroleerd met de verbeterde herkenning op `release_inhoud` uit `state.json`. Nieuw:
+  `staging_overzicht.py` waarschuwt bovenaan voor hoofdissues die in YouTrack al resolved zijn
+  (`resolved` van het issue, dat YouTrack afleidt uit de State), en de skill legt die voor bij het
+  stoppunt van stap 1.
 - Proefmerge naar master (`git merge-tree`) vóór staging: in het frontendplan (develop in master)
   en bij het klaarzetten (de release branch in master, voor de productie-uitrol). Een conflict is
   een afwijking. Voor deze uitrol bleek `portal` (`release/2.72.0`) een conflict te geven in

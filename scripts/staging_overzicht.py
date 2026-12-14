@@ -4,9 +4,11 @@
 Leest de repo's uit data/staging-repos.json, haalt per repo de commits op die in develop
 staan en niet in master (via gh, zonder lokale clones), en volgt de issuenummers in de
 commits via de YouTrack-parents tot het hoofdissue. Toont ook de rc-branches in infra.
-Waarschuwt bovenaan voor commits op master die niet in develop staan (merges en cherry-picks niet
-meegeteld; titels worden vergeleken zonder " (#n)" aan het eind): een
-hotfix die niet naar develop is teruggemerged, geeft anders pas bij de release-PR een conflict.
+Waarschuwt bovenaan voor hoofdissues die in YouTrack al resolved zijn (meestal werk dat al in
+productie staat, als cherry-pick die niet als hotfix is herkend), en voor commits op master die
+niet in develop staan (merges en cherry-picks niet meegeteld; titels worden vergeleken zonder
+" (#n)" aan het eind): een hotfix die niet naar develop is teruggemerged, geeft anders pas bij de
+release-PR een conflict.
 Gebruik: staging_overzicht.py [--uit BESTAND]. Zonder --uit gaat de markdown naar stdout.
 Het token komt uit YOUTRACK_TOKEN in ~/vault/.env en wordt nooit getoond.
 """
@@ -125,7 +127,7 @@ ISSUES = {}
 def issue(id_):
     if id_ not in ISSUES:
         try:
-            data = youtrack('issues/' + id_, 'idReadable,summary,parent(issues(idReadable)),'
+            data = youtrack('issues/' + id_, 'idReadable,summary,resolved,parent(issues(idReadable)),'
                                             'customFields(name,value(name))')
         except urllib.error.HTTPError:
             ISSUES[id_] = None
@@ -138,6 +140,7 @@ def issue(id_):
             'type': (fields.get('Type') or {}).get('name', ''),
             'state': (fields.get('State') or {}).get('name', ''),
             'parent': parents[0]['idReadable'] if parents else None,
+            'resolved': data['resolved'] is not None,  # tijdstip dat YouTrack afleidt uit de State
         }
     return ISSUES[id_]
 
@@ -255,6 +258,14 @@ def main():
                    '> Waarschijnlijk een hotfix die niet naar develop is teruggemerged. De release-PR of -merge naar '
                    'master geeft dan een conflict: merge master eerst in develop.', '>']
         regels += ['> - `%s`: %s' % (repo, '; '.join(t.replace('|', '/') for t in titels)) for repo, titels in niet_terug]
+        regels.append('')
+
+    al_resolved = [r for r in sorted(hoofd) if issue(r) and issue(r)['resolved']]
+    if al_resolved:
+        regels += ['> [!warning] Hoofdissues die in YouTrack al resolved zijn',
+                   '> Waarschijnlijk staat hun werk al in productie, als cherry-pick die niet als hotfix is herkend. '
+                   'Controleer of ze in deze uitrol horen, vóór stap 3 de tag `release candidate` zet.', '>']
+        regels += ['> - %s %s (%s)' % (r, issue(r)['summary'], issue(r)['state']) for r in al_resolved]
         regels.append('')
 
     regels += ['## Configuratie klaar in infra', '']
