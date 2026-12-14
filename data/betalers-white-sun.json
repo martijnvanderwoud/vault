@@ -1,5 +1,5 @@
 {
-  "toelichting": "Naam van de betaler zoals die op het Knab-overzicht van White Sun staat (in de omschrijving of als tegenrekeninghouder) en de relatie in Franca's Acumulus. Zie gebieden/werk/betalingen-white-sun.md.",
+  "toelichting": "Naam van de betaler zoals die op het Knab-overzicht van White Sun staat (in de omschrijving of als tegenrekeninghouder) en de relatie in Franca's Acumulus. Zie gebieden/werk/administratie/white-sun/betalingen-white-sun.md.",
   "betalers": [
     {"bank": "Hr MJJ Gauthier", "contactid": 9247824, "relatie": "Michel Gauthier"},
     {"bank": "Mw HE Tollenaar", "contactid": 9456515, "relatie": "Rike Tollenaar"},

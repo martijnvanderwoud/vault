@@ -7,7 +7,7 @@ allowed-tools: Bash(/usr/bin/python3 -I ~/vault/scripts/uren_naar_youtrack.py*)
 # Uren naar YouTrack
 
 Zet de tijden van één dag uit LogMyTime om naar work items in YouTrack via
-`scripts/uren_naar_youtrack.py`. Achtergrond staat in `gebieden/werk/urenregistratie.md`.
+`scripts/uren_naar_youtrack.py`. Achtergrond staat in `gebieden/werk/uren/urenregistratie.md`.
 
 ## Uitvoeren
 

@@ -107,22 +107,28 @@ def notitie_lezen(path, lijsten=LIJSTEN):
 
 def agents(map=AGENTS):
     """De agents uit gebieden/agents/<agent>.md met een veld `runs`: {naam: frontmatter}, met `runs`
-    als Path. Andere notities in die map, zoals agent-runs.md, tellen niet mee."""
+    als lijst van Paths. In de notitie is `runs` één map, of een lijst van mappen voor een agent met
+    meer onderwerpen (zoals Fien). Andere notities in die map, zoals agent-runs.md, tellen niet mee."""
     result = {}
     for path in sorted(Path(map).glob('*.md')):
         fm, _ = notitie_lezen(path)
         if fm.get('runs'):
-            result[path.stem] = dict(fm, runs=VAULT / fm['runs'], lijsten=LIJSTEN + tuple(fm.get('lijsten') or ()))
+            mappen = fm['runs'] if isinstance(fm['runs'], list) else [fm['runs']]
+            result[path.stem] = dict(fm, runs=[VAULT / m for m in mappen],
+                                     lijsten=LIJSTEN + tuple(fm.get('lijsten') or ()))
     return result
 
 
 def notities(runs, agent):
-    """De run-notities van deze agent in map `runs`: alleen die met `agent: <agent>`. Andere notities
-    in de map, zoals een eigen dashboard, worden zo nooit opnieuw geschreven."""
-    runs = Path(runs)
-    if not runs.is_dir():
-        return []
-    return [p for p in sorted(runs.glob('*.md')) if notitie_lezen(p)[0].get('agent') == agent]
+    """De run-notities van deze agent in de mappen `runs` (een lijst, zoals `agents()` die geeft):
+    alleen die met `agent: <agent>`. Andere notities in de map, zoals een eigen dashboard, worden zo
+    nooit opnieuw geschreven. Een map die (nog) niet bestaat, heeft geen runs."""
+    paden = []
+    for map in runs:
+        map = Path(map)
+        if map.is_dir():
+            paden += [p for p in sorted(map.glob('*.md')) if notitie_lezen(p)[0].get('agent') == agent]
+    return paden
 
 
 def laatste_per_onderwerp(paden, lijsten=LIJSTEN):

@@ -32,6 +32,6 @@ __pycache__/
 # Gegenereerd dashboard van de agents (wijzigt bij elke run)
 gebieden/agents/dashboard.md
 # Run-notities van Ward: elke dag opnieuw geschreven, de geschiedenis staat in meldingen/
-gebieden/werk/ward-bewaking/runs/
+gebieden/werk/pompkracht/bewaking/ward-bewaking/runs/
 # Run-notitie van Loes: elk uur opnieuw geschreven, de geschiedenis staat in meldingen/
-gebieden/werk/loes-logbewaking/runs/
+gebieden/werk/pompkracht/bewaking/loes-logbewaking/runs/

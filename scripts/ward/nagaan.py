@@ -8,7 +8,7 @@ Zo krijgt Ward geen vrije SSH: de allowlist laat alleen dit script toe, en het s
 commando. De onderwerpen in MET_ARGUMENTEN (PKI-1172: herstarts) krijgen namen van een namespace,
 pod, container of node, die alleen kleine letters, cijfers, `-` en `.` mogen bevatten (zoals bij Loes,
 scripts/loes/logs.py), zodat ze niets aan het commando kunnen toevoegen.
-Achtergrond: gebieden/werk/ward-bewaking/ward-bewaking-logboek.md, stap 3.
+Achtergrond: gebieden/werk/pompkracht/bewaking/ward-bewaking/ward-bewaking-logboek.md, stap 3.
 """
 import os
 import sys

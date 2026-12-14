@@ -54,7 +54,7 @@ def stand():
     place bewerkt. Bestanden met een punt ervoor (tijdelijke bestanden) tellen niet mee."""
     paden = [agentruns.AGENTS] + sorted(agentruns.AGENTS.glob('*.md'))
     try:
-        mappen = [a['runs'] for a in agentruns.agents().values()]
+        mappen = [m for a in agentruns.agents().values() for m in a['runs']]
     except (OSError, ValueError):  # een half bewerkte notitie per agent: de volgende tik opnieuw
         mappen = []
     for runs in mappen:

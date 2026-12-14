@@ -35,7 +35,7 @@ so = po.so
 BORD = 'Pompkracht Kanban Board'
 SPRINT = 'Kanban workflow'
 START, EIND = '<!-- youtrack:start -->', '<!-- youtrack:eind -->'
-UITROLLEN = os.path.expanduser('~/vault/gebieden/werk/productie-releases/uitrollen')
+UITROLLEN = os.path.expanduser('~/vault/gebieden/werk/pompkracht/releases/productie-releases/uitrollen')
 YOUTRACK = 'https://crimsoncricket.myjetbrains.com/youtrack/issue/'
 
 

@@ -1,7 +1,7 @@
 ---
 description: Loes leest de logs - controleert elk uur de logs van de applicaties van Pompkracht in productie en meldt nieuwe fouten en waarschuwingen
 tags: [agents, loes, monitoring, logs]
-runs: gebieden/werk/loes-logbewaking/runs
+runs: gebieden/werk/pompkracht/bewaking/loes-logbewaking/runs
 interval: 12h
 proces: Python
 ---
@@ -13,7 +13,7 @@ ERROR- en WARN-meldingen die nog nooit gezien zijn. Een script haalt de logs op 
 fingerprints; een sessie met Loes start alleen als er een nieuwe fingerprint is. Hoe het werkt:
 [[loes-logbewaking]].
 
-- Run-notitie: `gebieden/werk/loes-logbewaking/runs/loes-logs.md`, bij elke run opnieuw
+- Run-notitie: `gebieden/werk/pompkracht/bewaking/loes-logbewaking/runs/loes-logs.md`, bij elke run opnieuw
   geschreven. Aandachtspunten: de problemen met ophalen of lezen van de logs in die run, en elke
   gemelde fingerprint die ik nog niet heb afgehandeld (in `data/loes/negeren.json` of
   `data/loes/afgehandeld.json`). Die blijven bij elke run staan tot ik ze afhandel.

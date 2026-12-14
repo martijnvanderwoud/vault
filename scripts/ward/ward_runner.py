@@ -4,7 +4,7 @@
 De checks staan in scripts/ward/checks/ (`hosts`, `cpu`, `schijf`, `pvc`, `herstarts`), de verwachte waarden in
 data/ward/baseline.json. Die referentie pas ik bewust met de hand aan, nooit automatisch. Een check
 geeft per subject een uitkomst: bij de huidige checks is dat een host, maar het kan ook iets anders
-zijn (zoals een workload). Documentatie: gebieden/werk/ward-bewaking/ward-bewaking.md.
+zijn (zoals een workload). Documentatie: gebieden/werk/pompkracht/bewaking/ward-bewaking/ward-bewaking.md.
 
     ward_runner.py [--alleen CHECK] [--dry-run] [--referentie PAD] [--uitkomsten PAD] [--status MAP]
                    [--model MODEL]
@@ -22,14 +22,14 @@ een `alarm`, 3 als een check een fout gaf. Alleen een verandering levert iets op
 niet elke dag opnieuw; wat telt als verandering is de fingerprint van een uitkomst (zie
 `fingerprint`). Wordt een subject slechter of anders niet `ok`, dan start een headless sessie met
 Ward (`claude -p`) voor die check, die de bevinding nagaat, een notitie in
-gebieden/werk/ward-bewaking/meldingen/ schrijft en mij mailt. Is er alleen herstel naar `ok`, dan
+gebieden/werk/pompkracht/bewaking/ward-bewaking/meldingen/ schrijft en mij mailt. Is er alleen herstel naar `ok`, dan
 schrijft de runner zelf een korte notitie daar en volgt een macOS-melding, zonder model en zonder
 mail (mailen kan alleen via de claude.ai-koppeling, dus via een sessie). Mislukt de sessie, dan volgt
 een macOS-melding (van de watcher, via de run-notitie) en blijft de oude status staan, zodat de
 volgende run het opnieuw probeert. De status, met de tijd van de laatste geslaagde run, schrijft
 alleen een geslaagde run.
 Voor het agents-dashboard schrijft de runner per check een run-notitie in
-gebieden/werk/ward-bewaking/runs/ (gebieden/agents/agent-runs.md): bij de start `running`, aan het
+gebieden/werk/pompkracht/bewaking/ward-bewaking/runs/ (gebieden/agents/agent-runs.md): bij de start `running`, aan het
 eind `done` met de subjects die niet `ok` zijn als aandachtspunten, of `failed` als de check een fout
 gaf of de sessie met Ward mislukte. Elke run schrijft dezelfde notitie opnieuw: per check telt alleen
 de laatste run. De melding bij `failed` komt van de watcher.
@@ -43,7 +43,7 @@ van de vorige run (~/.ward/status/<check>-geschiedenis.json) en geeft een nieuwe
 schrijft die na elke geslaagde check, ook als de sessie met Ward daarna mislukt (de bevinding staat
 dan nog in de geschiedenis, en de oude status laat de volgende run hem opnieuw zien); niet bij
 `--dry-run` of een test. Geeft de check bij de eerste run een inventaris, dan schrijft de runner die in
-gebieden/werk/ward-bewaking/meldingen/, zonder sessie met Ward; bij `--dry-run` toont hij hem.
+gebieden/werk/pompkracht/bewaking/ward-bewaking/meldingen/, zonder sessie met Ward; bij `--dry-run` toont hij hem.
 """
 import argparse
 import fcntl
@@ -68,14 +68,14 @@ VAULT = Path(__file__).resolve().parent.parent.parent
 REFERENTIE = VAULT / 'data/ward/baseline.json'
 HEADLESS = Path(__file__).resolve().parent / 'headless'
 MAIL_HOOK = VAULT / 'scripts/agent_mail_hook.py'
-MELDINGEN = VAULT / 'gebieden/werk/ward-bewaking/meldingen'  # bevindingen en herstel, de geschiedenis van Ward
+MELDINGEN = VAULT / 'gebieden/werk/pompkracht/bewaking/ward-bewaking/meldingen'  # bevindingen en herstel, de geschiedenis van Ward
 
 HOME = Path.home()
 WARD = HOME / '.ward'  # werkmap van de sessie, buiten de vault: geen projectinstellingen of hooks
 LOGS = WARD / 'logs'
 STATUS = WARD / 'status'  # <check>.json per check
 LOCKS = WARD / 'locks'  # <check>.lock per check
-RUNS = VAULT / 'gebieden/werk/ward-bewaking/runs'
+RUNS = VAULT / 'gebieden/werk/pompkracht/bewaking/ward-bewaking/runs'
 # Volgorde van de velden in een run-notitie; een gestopte run start je opnieuw met launchd.
 VELDEN = ('description', 'agent', 'onderwerp', 'status', 'started', 'ended', 'reason', 'step', 'aandacht',
           'resume', 'pid', 'kosten', 'beurten', 'model', 'log', 'notitie')

@@ -9,7 +9,7 @@ allowed-tools: Bash(/usr/bin/python3 -I ~/vault/scripts/weekplanning.py*), Bash(
 Maakt de planning van de komende week (ma t/m zo) en schrijft die naar
 `gebieden/weekplanning/<maandag>.md`. Midden in de week: zie
 [Herplannen tijdens de week](#herplannen-tijdens-de-week). Achtergrond, regels en bevindingen:
-`gebieden/vault/weekplanning-plan.md`. De rekenregels zitten in `scripts/weekplanning.py`; jij
+`gebieden/weekplanning/weekplanning-plan.md`. De rekenregels zitten in `scripts/weekplanning.py`; jij
 verzamelt alleen de invoer.
 
 ## Regels
@@ -166,4 +166,4 @@ Noemt `weekplanning.py` bij "nog te gaan" een paar minuten meer dan `uren.py`, o
 boven het declarabele doel uit, dan is dat bedoeld: het script rondt het doel en wat er nog te gaan is naar
 boven af op 5 min (`kleinste_blok_min`, via `op_blok`), zodat de planning nooit te weinig heeft. Geef het
 getal van het script, maar meld het verschil niet en vraag er niet naar. Achtergrond: "Nog te gaan wijkt af
-van `uren.py`" in `gebieden/vault/weekplanning-plan.md`.
+van `uren.py`" in `gebieden/weekplanning/weekplanning-plan.md`.

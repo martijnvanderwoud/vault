@@ -4,7 +4,7 @@ van Pompkracht in productie (PKI-1166).
 
 Welke applicaties, hun logformaat en de server-node staan in data/loes/config.json, de genegeerde
 fingerprints (elk met een reden) in data/loes/negeren.json. Documentatie:
-gebieden/werk/loes-logbewaking/loes-logbewaking.md.
+gebieden/werk/pompkracht/bewaking/loes-logbewaking/loes-logbewaking.md.
 
     loes_runner.py [--dry-run] [--zonder-loes] [--invoer PAD] [--opslaan MAP] [--status MAP] [--model MODEL]
 
@@ -12,13 +12,13 @@ Per container haalt de runner de logs op sinds de laatst geziene regel min de ov
 gooit de regels weg die hij al zag (pod + container + tijd + regel), ontleedt de rest tot entries en
 maakt van elke ERROR en WARN een fingerprint. Een fingerprint die nog nooit gezien is en niet
 genegeerd wordt, is nieuw: dan start één headless sessie met Loes (`claude -p`) voor alle nieuwe
-fingerprints van de run, die ze nagaat, een melding in gebieden/werk/loes-logbewaking/meldingen/
+fingerprints van de run, die ze nagaat, een melding in gebieden/werk/pompkracht/bewaking/loes-logbewaking/meldingen/
 schrijft en mij mailt. Mislukt die sessie, dan blijft de oude status staan en probeert de volgende
 run het opnieuw. Alleen een geslaagde run schrijft de status (~/.loes/status.json) en de aantallen
 per fingerprint per uur (~/.loes/tellingen.jsonl, voor PKI-1167). Een tweede runner stopt meteen
 (lock). launchd start de runner elk uur (scripts/loes/nl.crimsoncricket.loes.plist). Log in
 ~/.loes/logs/.
-Voor het agents-dashboard schrijft de runner één run-notitie, gebieden/werk/loes-logbewaking/runs/loes-logs.md
+Voor het agents-dashboard schrijft de runner één run-notitie, gebieden/werk/pompkracht/bewaking/loes-logbewaking/runs/loes-logs.md
 (gebieden/agents/agent-runs.md): bij de start `running`, aan het eind `done`, of `failed` als de
 sessie met Loes mislukt. Aandachtspunten zijn de problemen met het ophalen of lezen van de logs in
 deze run, en elke gemelde fingerprint die ik nog niet heb afgehandeld: die staat niet in
@@ -26,7 +26,7 @@ data/loes/negeren.json en niet in data/loes/afgehandeld.json, en blijft zo bij e
 
 `--dry-run` haalt op en toont, zonder lock, status, sessie of dashboard. `--zonder-loes` is voor
 de eerste run: alles wat nieuw is, wordt bekend zonder sessie, en de lijst met fingerprints komt in
-een inventaris in gebieden/werk/loes-logbewaking/meldingen/, om door te nemen. `--invoer` leest pods
+een inventaris in gebieden/werk/pompkracht/bewaking/loes-logbewaking/meldingen/, om door te nemen. `--invoer` leest pods
 en logs uit een JSON-bestand in plaats van over SSH (zie logs.BestandBron): een test, die Loes als
 test meekrijgt. `--opslaan` bewaart de ruwe logs die opgehaald zijn, als voorbeelden. Bij een test
 geldt de status alleen met `--status MAP`; zonder vergelijkt de runner met niets en schrijft hij niets.
@@ -57,7 +57,7 @@ NEGEREN = VAULT / 'data/loes/negeren.json'
 AFGEHANDELD = VAULT / 'data/loes/afgehandeld.json'
 HEADLESS = Path(__file__).resolve().parent / 'headless'
 MAIL_HOOK = VAULT / 'scripts/agent_mail_hook.py'
-MAP = VAULT / 'gebieden/werk/loes-logbewaking'
+MAP = VAULT / 'gebieden/werk/pompkracht/bewaking/loes-logbewaking'
 MELDINGEN = MAP / 'meldingen'
 RUNS = MAP / 'runs'
 PROJECTEN = Path.home() / 'IdeaProjects/pompkracht'

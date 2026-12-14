@@ -29,13 +29,13 @@ aan mij voor met wat je ziet. Ga nooit om een fout van een script heen.
 
 ## Uitrolnotitie
 
-De uitrolnotitie is `gebieden/werk/release-candidates-staging/staging-releases/<datum>.md`, met `<datum>` de dag van
+De uitrolnotitie is `gebieden/werk/pompkracht/releases/release-candidates-staging/staging-releases/<datum>.md`, met `<datum>` de dag van
 stap 1. Bepaal bij de start eerst of er nog een uitrol loopt. Neem de nieuwste notitie in die map
 (de namen zijn datums, dus de laatste op naam) en kijk of de infra-PR er al in staat:
 
 ```bash
-ls gebieden/werk/release-candidates-staging/staging-releases/ | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}\.md$' | tail -1
-grep -c 'Gepusht op .*/pull/' gebieden/werk/release-candidates-staging/staging-releases/<nieuwste>.md
+ls gebieden/werk/pompkracht/releases/release-candidates-staging/staging-releases/ | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}\.md$' | tail -1
+grep -c 'Gepusht op .*/pull/' gebieden/werk/pompkracht/releases/release-candidates-staging/staging-releases/<nieuwste>.md
 jq -r 'if .pr == null then "geen pr" elif .opgeruimd then "opgeruimd" else "niet opgeruimd" end' ~/staging-runs/infra.json
 ```
 
@@ -58,7 +58,7 @@ Staat de uitrolnotitie van vandaag er al, draai dit dan niet zonder mijn akkoord
 `staging_overzicht.py --uit` overschrijft het hele bestand, ook de secties van stap 2–4.
 
 ```bash
-/usr/bin/python3 -I scripts/staging_overzicht.py --uit gebieden/werk/release-candidates-staging/staging-releases/<datum>.md
+/usr/bin/python3 -I scripts/staging_overzicht.py --uit gebieden/werk/pompkracht/releases/release-candidates-staging/staging-releases/<datum>.md
 /usr/bin/python3 -I scripts/staging_frontends.py --plan
 ```
 
@@ -85,7 +85,7 @@ released de frontends meteen en zonder stoppunt.
 ## 2. Release branches en frontends
 
 ```bash
-/usr/bin/python3 -I scripts/staging_release_branches.py --uit gebieden/werk/release-candidates-staging/staging-releases/<datum>.md
+/usr/bin/python3 -I scripts/staging_release_branches.py --uit gebieden/werk/pompkracht/releases/release-candidates-staging/staging-releases/<datum>.md
 ```
 
 Op de achtergrond. Dit start de frontendketen (released, pusht en merget zelf) en zet de
@@ -120,7 +120,7 @@ akkoord geef.
 ## 3. Pushen, taggen en wachten op de RC's
 
 ```bash
-/usr/bin/python3 -I scripts/staging_release_branches.py --push --uit gebieden/werk/release-candidates-staging/staging-releases/<datum>.md
+/usr/bin/python3 -I scripts/staging_release_branches.py --push --uit gebieden/werk/pompkracht/releases/release-candidates-staging/staging-releases/<datum>.md
 ```
 
 Op de achtergrond (tot 40 minuten). Het script controleert per repo of de branch en
@@ -133,7 +133,7 @@ een rode run (met de link). Een rode run of een fout leg je voor; zonder fouten 
 stap 4. Mislukte het taggen, dan kan het apart, eerst droog:
 
 ```bash
-/usr/bin/python3 -I scripts/staging_release_branches.py --tag --droog --uit gebieden/werk/release-candidates-staging/staging-releases/<datum>.md
+/usr/bin/python3 -I scripts/staging_release_branches.py --tag --droog --uit gebieden/werk/pompkracht/releases/release-candidates-staging/staging-releases/<datum>.md
 ```
 
 En pas na mijn akkoord zonder `--droog`.
@@ -144,7 +144,7 @@ De eerste keer in een uitrol met `--opnieuw`: `~/staging-runs/infra.json` bevat 
 stand van de vorige uitrol.
 
 ```bash
-/usr/bin/python3 -I scripts/staging_infra_pr.py --opnieuw --uit gebieden/werk/release-candidates-staging/staging-releases/<datum>.md
+/usr/bin/python3 -I scripts/staging_infra_pr.py --opnieuw --uit gebieden/werk/pompkracht/releases/release-candidates-staging/staging-releases/<datum>.md
 ```
 
 Het script rebaset de rc-branches van de hoofdissues in de release op een nieuwe
@@ -183,7 +183,7 @@ Zeg ik dat de infra-PR gemerged is, ruim dan de gemergede branches in infra op: 
 die in de PR zaten en `feature/staging-rc-<datum>`. Eerst droog:
 
 ```bash
-/usr/bin/python3 -I scripts/staging_infra_pr.py --opruimen --droog --uit gebieden/werk/release-candidates-staging/staging-releases/<datum>.md
+/usr/bin/python3 -I scripts/staging_infra_pr.py --opruimen --droog --uit gebieden/werk/pompkracht/releases/release-candidates-staging/staging-releases/<datum>.md
 ```
 
 Het script weigert als de PR niet gemerged is, of gemerged met een andere head dan de gepushte.

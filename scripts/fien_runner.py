@@ -2,11 +2,11 @@
 """Runner van Fien: ruimt op wat af is, zonder model. Drie taken:
 
 - `taken`: archiveert de LogMyTime-taken waarvan het issue af is, met logmytime_taken_archiveren.py
-  (hooguit --max taken, standaard 100). Plan: gebieden/vault/logmytime-taken-archiveren-plan.md.
+  (hooguit --max taken, standaard 100). Plan: gebieden/werk/uren/logmytime-taken-archiveren/logmytime-taken-archiveren-plan.md.
 - `npm`: verwijdert de oude develop-versies van onze npm-packages uit Nexus, met nexus_opruimen.py
-  (hooguit --max-npm versies, standaard 50). Zie gebieden/werk/npm-develop-versies-opruimen/.
+  (hooguit --max-npm versies, standaard 50). Zie gebieden/werk/pompkracht/onderhoud/npm-develop-versies-opruimen/.
 - `docker`: verwijdert de oude tags van onze Docker-images uit Nexus, met nexus_docker_opruimen.py
-  (hooguit --max-docker tags, standaard 50). Zie gebieden/werk/docker-images-opruimen/.
+  (hooguit --max-docker tags, standaard 50). Zie gebieden/werk/pompkracht/onderhoud/docker-images-opruimen/.
 
     fien_runner.py [--dry-run] [--alleen taken|npm|docker] [--max N] [--max-npm N] [--max-docker N]
 
@@ -15,10 +15,12 @@ launchd start ze apart: `taken` elke maandag om 8:00 (scripts/fien/nl.crimsoncri
 `npm` elke dag om 8:05 (scripts/fien/nl.crimsoncricket.fien-npm.plist) en `docker` elke dag om 8:10
 (scripts/fien/nl.crimsoncricket.fien-docker.plist). Logs in ~/.fien/logs/.
 
-Voor het agents-dashboard schrijft de runner per taak een run-notitie in
-gebieden/werk/logmytime-archiveren/runs/ (gebieden/agents/agent-runs.md): `fien-<jaar>-w<week>.md`
-(onderwerp `taken`, één per week), `fien-<jjjj-mm-dd>-npm.md` (onderwerp `npm`, één per dag) en
-`fien-<jjjj-mm-dd>-docker.md` (onderwerp `docker`, één per dag). Bij de start `running`, aan het eind
+Voor het agents-dashboard schrijft de runner per taak een run-notitie (gebieden/agents/agent-runs.md),
+in de map van het onderwerp (RUNS): `fien-<jaar>-w<week>.md` in
+gebieden/werk/uren/logmytime-taken-archiveren/runs/ (onderwerp `taken`, één per week),
+`fien-<jjjj-mm-dd>-npm.md` in gebieden/werk/pompkracht/onderhoud/npm-develop-versies-opruimen/runs/
+(onderwerp `npm`, één per dag) en `fien-<jjjj-mm-dd>-docker.md` in
+gebieden/werk/pompkracht/onderhoud/docker-images-opruimen/runs/ (onderwerp `docker`, één per dag). Bij de start `running`, aan het eind
 `done` of `failed`.
 Aandachtspunten bij `taken`: taken die door `--max` of een fout blijven liggen en taken met een
 issue-ID dat YouTrack niet kent. Bij `npm`: versies die door `--max-npm` of een fout blijven liggen
@@ -50,7 +52,10 @@ import nexus_docker_opruimen  # noqa: E402
 import nexus_opruimen  # noqa: E402
 
 VAULT = Path(__file__).resolve().parent.parent
-RUNS = VAULT / 'gebieden/werk/logmytime-archiveren/runs'
+# Per onderwerp de map met run-notities; dezelfde mappen staan in `runs` van gebieden/agents/fien.md.
+RUNS = {'taken': VAULT / 'gebieden/werk/uren/logmytime-taken-archiveren/runs',
+        'npm': VAULT / 'gebieden/werk/pompkracht/onderhoud/npm-develop-versies-opruimen/runs',
+        'docker': VAULT / 'gebieden/werk/pompkracht/onderhoud/docker-images-opruimen/runs'}
 VELDEN = ('description', 'agent', 'onderwerp', 'status', 'started', 'ended', 'reason', 'step', 'aandacht',
           'resume', 'pid', 'gearchiveerd', 'wacht', 'open', 'verwijderd', 'over')
 RESUME = {'taken': 'launchctl kickstart gui/$(id -u)/nl.crimsoncricket.fien',
@@ -109,7 +114,7 @@ def aandacht(regels, gedaan, fout):
 
 
 def run_starten(path, onderwerp, moment, titel):
-    RUNS.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     run_schrijven(path, onderwerp, {'status': 'running', 'started': moment.isoformat(), 'ended': '',
                                     'resume': RESUME[onderwerp], 'pid': os.getpid()},
                   '# %s\n\nDe runner draait sinds %s.\n' % (titel, moment.isoformat()))
@@ -338,13 +343,13 @@ def main():
 
     mislukt = False
     if args.alleen in (None, 'taken'):
-        mislukt |= taken(moment, RUNS / ('fien-%d-w%02d.md' % (jaar, week)), args)
+        mislukt |= taken(moment, RUNS['taken'] / ('fien-%d-w%02d.md' % (jaar, week)), args)
     if args.alleen in (None, 'npm'):
         start = nu_lokaal()
-        mislukt |= npm(start, RUNS / ('fien-%s-npm.md' % start.date().isoformat()), args)
+        mislukt |= npm(start, RUNS['npm'] / ('fien-%s-npm.md' % start.date().isoformat()), args)
     if args.alleen in (None, 'docker'):
         start = nu_lokaal()
-        mislukt |= docker(start, RUNS / ('fien-%s-docker.md' % start.date().isoformat()), args)
+        mislukt |= docker(start, RUNS['docker'] / ('fien-%s-docker.md' % start.date().isoformat()), args)
     if not args.dry_run:
         subprocess.run([sys.executable, str(VAULT / 'scripts/build_index.py')], check=False, capture_output=True)
     sys.exit(1 if mislukt else 0)

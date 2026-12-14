@@ -1,7 +1,10 @@
 ---
 description: Fien, van finished - ruimt op wat af is - elke maandag LogMyTime-taken waarvan het YouTrack-issue al een week af is, elke dag oude npm-develop-versies en Docker-tags in Nexus
 tags: [agents, fien, logmytime, uren, nexus, npm, docker]
-runs: gebieden/werk/logmytime-archiveren/runs
+runs:
+  - gebieden/werk/uren/logmytime-taken-archiveren/runs
+  - gebieden/werk/pompkracht/onderhoud/npm-develop-versies-opruimen/runs
+  - gebieden/werk/pompkracht/onderhoud/docker-images-opruimen/runs
 interval: [taken 8d, npm 4d, docker 4d]
 proces: Python
 ---
@@ -25,11 +28,13 @@ launchd-jobs, dus mislukt de ene, dan draaien de andere toch.
   `scripts/nexus_docker_opruimen.py`, hooguit 50 per run (`--max-docker`). Documentatie en
   beslissingen: [[docker-images-opruimen]], [[docker-images-opruimen-beslissingen]].
 
-- Run-notities: `gebieden/werk/logmytime-archiveren/runs/` (de map heet nog naar de eerste taak):
-  `fien-<jaar>-w<week>.md` per week (onderwerp `taken`, wat gearchiveerd is, wat wacht en wat nog
-  open is) en `fien-<jjjj-mm-dd>-npm.md` per dag (onderwerp `npm`, wat verwijderd is en waar
-  `latest` naartoe verschoof) en `fien-<jjjj-mm-dd>-docker.md` per dag (onderwerp `docker`, wat
-  verwijderd is). Een tweede run in dezelfde week of op dezelfde dag overschrijft de notitie.
+- Run-notities: per taak in de map `runs/` van zijn onderwerp (de drie mappen in `runs`):
+  `fien-<jaar>-w<week>.md` per week in `gebieden/werk/uren/logmytime-taken-archiveren/runs/`
+  (onderwerp `taken`, wat gearchiveerd is, wat wacht en wat nog open is),
+  `fien-<jjjj-mm-dd>-npm.md` per dag in `gebieden/werk/pompkracht/onderhoud/npm-develop-versies-opruimen/runs/`
+  (onderwerp `npm`, wat verwijderd is en waar `latest` naartoe verschoof) en
+  `fien-<jjjj-mm-dd>-docker.md` per dag in `gebieden/werk/pompkracht/onderhoud/docker-images-opruimen/runs/`
+  (onderwerp `docker`, wat verwijderd is). Een tweede run in dezelfde week of op dezelfde dag overschrijft de notitie.
 - Aandachtspunten bij `taken`: alleen taken die door `--max 100` of een fout bleven liggen, en taken
   met een issue-ID vooraan dat YouTrack niet kent. Gearchiveerde taken zijn verwacht gedrag en taken
   zonder issue-ID (zoals Reistijd) geen probleem: die staan alleen in de tekst.

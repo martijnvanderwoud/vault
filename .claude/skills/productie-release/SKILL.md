@@ -30,13 +30,13 @@ aan mij voor met wat je ziet. Ga nooit om een fout van een script heen.
 
 ## Uitrolnotitie
 
-De uitrolnotitie is `gebieden/werk/productie-releases/uitrollen/<datum>.md`, met `<datum>` de dag
+De uitrolnotitie is `gebieden/werk/pompkracht/releases/productie-releases/uitrollen/<datum>.md`, met `<datum>` de dag
 van stap 1. Bepaal bij de start eerst of er nog een uitrol loopt. Neem de nieuwste notitie in die
 map en kijk of de opruiming van YouTrack er al in staat:
 
 ```bash
-ls gebieden/werk/productie-releases/uitrollen/ | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}\.md$' | tail -1
-grep -c '^Opgeruimd op ' gebieden/werk/productie-releases/uitrollen/<nieuwste>.md
+ls gebieden/werk/pompkracht/releases/productie-releases/uitrollen/ | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}\.md$' | tail -1
+grep -c '^Opgeruimd op ' gebieden/werk/pompkracht/releases/productie-releases/uitrollen/<nieuwste>.md
 ```
 
 - **Geen notitie, of de opruiming staat erin (1):** de vorige uitrol is af. Begin een nieuwe bij
@@ -51,7 +51,7 @@ Staat de uitrolnotitie van vandaag er al, draai dit dan niet zonder mijn akkoord
 `productie_overzicht.py --uit` overschrijft het hele bestand, ook de secties van de latere stappen.
 
 ```bash
-/usr/bin/python3 -I scripts/productie_overzicht.py --uit gebieden/werk/productie-releases/uitrollen/<datum>.md
+/usr/bin/python3 -I scripts/productie_overzicht.py --uit gebieden/werk/pompkracht/releases/productie-releases/uitrollen/<datum>.md
 ```
 
 Het script leest alleen (GitHub en YouTrack) en linkt de nieuwste notitie van de release
@@ -80,7 +80,7 @@ Ga pas verder als ik akkoord geef.
 Eerst klaarzetten (pusht niets, een paar minuten):
 
 ```bash
-/usr/bin/python3 -I scripts/productie_releases.py --uit gebieden/werk/productie-releases/uitrollen/<datum>.md
+/usr/bin/python3 -I scripts/productie_releases.py --uit gebieden/werk/pompkracht/releases/productie-releases/uitrollen/<datum>.md
 ```
 
 Per repo maakt dit in `~/productie-runs/<repo>` `feature/next-version` vanaf de release branch met
@@ -101,7 +101,7 @@ git -C ~/productie-runs/<repo> diff origin/develop..feature/next-version
 Daarna, op de achtergrond:
 
 ```bash
-/usr/bin/python3 -I scripts/productie_releases.py --push --uit gebieden/werk/productie-releases/uitrollen/<datum>.md
+/usr/bin/python3 -I scripts/productie_releases.py --push --uit gebieden/werk/pompkracht/releases/productie-releases/uitrollen/<datum>.md
 ```
 
 Elke repo in een eigen thread: controles, push van `feature/next-version`, de PR's "Release X.Y.Z"
@@ -119,7 +119,7 @@ De eerste keer in een uitrol met `--opnieuw`: `~/productie-runs/infra.json` beva
 stand van de vorige uitrol.
 
 ```bash
-/usr/bin/python3 -I scripts/productie_infra_pr.py --opnieuw --uit gebieden/werk/productie-releases/uitrollen/<datum>.md
+/usr/bin/python3 -I scripts/productie_infra_pr.py --opnieuw --uit gebieden/werk/pompkracht/releases/productie-releases/uitrollen/<datum>.md
 ```
 
 Het script rebaset de `-release`-branches van de getagde hoofdissues op een nieuwe
@@ -151,7 +151,7 @@ Wacht tot ik zeg dat productie draait en dat die subtaken af zijn. Ruim YouTrack
 Eerst droog (wijzigt niets, schrijft de sectie YouTrack in de uitrolnotitie):
 
 ```bash
-/usr/bin/python3 -I scripts/productie_youtrack.py --uit gebieden/werk/productie-releases/uitrollen/<datum>.md
+/usr/bin/python3 -I scripts/productie_youtrack.py --uit gebieden/werk/pompkracht/releases/productie-releases/uitrollen/<datum>.md
 ```
 
 **Stoppunt.** Leg voor: het aantal hoofdissues naar Released en naar Done (met de Released-issues
@@ -160,7 +160,7 @@ omdat ze al af zijn en niet op het bord staan, en de hoofdissues die blijven sta
 subtaak nog open is (met die subtaak). Na mijn akkoord:
 
 ```bash
-/usr/bin/python3 -I scripts/productie_youtrack.py --uitvoeren --uit gebieden/werk/productie-releases/uitrollen/<datum>.md
+/usr/bin/python3 -I scripts/productie_youtrack.py --uitvoeren --uit gebieden/werk/pompkracht/releases/productie-releases/uitrollen/<datum>.md
 ```
 
 Het script leest daarna terug wat er nog op het bord staat, welke issues de tag nog hebben en of
@@ -187,7 +187,7 @@ de stap uit de state en de notitie:
 ```bash
 jq -c '{datum, repos: (.repos|map_values({versie, gepusht, klaar, fout}))}' ~/productie-runs/state.json
 jq -c '{datum, pr, rc: [.rc[]|{branch,status}]}' ~/productie-runs/infra.json
-grep -E '^(Droge run van|Opgeruimd op) ' gebieden/werk/productie-releases/uitrollen/<datum>.md
+grep -E '^(Droge run van|Opgeruimd op) ' gebieden/werk/pompkracht/releases/productie-releases/uitrollen/<datum>.md
 ```
 
 - De datum in `state.json` ligt vóór die van de uitrolnotitie: dat is nog de state van de vorige

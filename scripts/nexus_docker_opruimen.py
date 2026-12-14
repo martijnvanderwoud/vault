@@ -16,7 +16,7 @@ Alle andere `X.Y.Z`- en `X.Y.Z-rc.N`-tags gaan weg. Een onbekende tag buiten het
 is een aandachtspunt. In Nexus is elke tag een eigen component met één manifest-asset; het script
 verwijdert per component (dus per tag) en controleert na elke verwijdering dat de andere tags van
 het image er nog zijn. Is er een andere tag verdwenen, dan stopt het. De Nexus-taken "Docker cleanup
-artifacts" en "Cleanup blob store" maken de ruimte daarna vrij. Zie gebieden/werk/docker-images-opruimen/.
+artifacts" en "Cleanup blob store" maken de ruimte daarna vrij. Zie gebieden/werk/pompkracht/onderhoud/docker-images-opruimen/.
 De servicegebruiker komt uit ~/vault/.env en wordt nooit getoond.
 """
 import argparse

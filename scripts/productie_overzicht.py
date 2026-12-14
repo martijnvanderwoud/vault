@@ -37,7 +37,7 @@ gh, youtrack, Afwijking = so.gh, so.youtrack, ip.Afwijking
 
 TAG = 'release candidate'
 RELEASE_RE = re.compile(r'^feature/([A-Z][A-Z0-9]+-\d+)-release$')
-RC_NOTITIES = os.path.expanduser('~/vault/gebieden/werk/release-candidates-staging/staging-releases')
+RC_NOTITIES = os.path.expanduser('~/vault/gebieden/werk/pompkracht/releases/release-candidates-staging/staging-releases')
 # Na de uitrol: Feature en Bug worden Released, de rest (Maintenance, Support, Task) Done.
 RELEASED = {'Feature', 'Bug'}
 # Flyway-migratie: SQL zoals db/migration/V12.10.0.0__remove_hook.sql, of Java zoals

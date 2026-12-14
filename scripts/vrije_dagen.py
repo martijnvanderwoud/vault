@@ -3,7 +3,7 @@
 
 Een regel heeft `datum`, optioneel `tot` (meer dagen) en `half` (ja: een halve dag). Elke werkdag
 (ma t/m vr) van datum t/m tot telt als 1 dag = 5,6 u (28 / 5), een halve dag als 2,8 u. Vaste waarde,
-los van het weektarget en de planning (zie gebieden/vault/weekplanning-plan.md).
+los van het weektarget en de planning (zie gebieden/weekplanning/weekplanning-plan.md).
 
 Gebruik: vrije_dagen.py [--peildatum JJJJ-MM-DD]  toont de vrije dagen en wat er na de peildatum nog
 gereserveerd is.

@@ -340,7 +340,7 @@ De twee controles na stap 4, nagekeken op 19-11:
   de watcher zelf is op 18-11 om 15:18 onder launchd getest met twee testnotities (één `paused`, één
   `failed`), elk één melding.
 - Eén fout in `watcher.log`: `fout bij processen: FileNotFoundError` om 16:34:22 op 19-11, op het
-  moment dat de runmap van Debbie verhuisde naar `gebieden/werk/dependabot-routine/runs/` (een
+  moment dat de runmap van Debbie verhuisde naar `gebieden/werk/pompkracht/onderhoud/dependabot-routine/runs/` (een
   notitie verdween tussen het opsommen en het lezen). De watcher liep door; de volgende tik vond de
   nieuwe map via `runs` in [[debbie]]. Geen aanpassing nodig: een notitie die verdwijnt, gebeurt
   verder alleen als ik er een weghaal.

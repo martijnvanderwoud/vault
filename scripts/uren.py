@@ -6,7 +6,7 @@ Peildatum (--tot) is standaard vandaag. Het jaar volgt de ISO-weken van de peild
 overgang bij week 2, ma 5-1); --vanaf (standaard het begin van dat jaar) geldt alleen voor declarabel per
 klant. Tijden worden niet afgerond: de som van DurationSeconds, zoals ik ze zelf al afgerond log.
 Met --schrijf (alleen voor de standaardperiode) wordt de stand ook weggeschreven naar
-gebieden/werk/uren-overzicht.md. Met --zet-week (peildatum een zondag) wordt het weektarget van de week
+gebieden/werk/uren/uren-overzicht.md. Met --zet-week (peildatum een zondag) wordt het weektarget van de week
 erna vastgezet in data/weekplanning/weektargets.csv; een week die er al staat, verandert niet meer.
 De sleutel komt uit LOGMYTIME_API_KEY in ~/vault/.env en wordt nooit getoond.
 """
@@ -24,7 +24,7 @@ import vrije_dagen  # noqa: E402
 UREN_PER_WEEK = 28
 VRIJ_BUDGET = 196
 WEEKTARGETS = os.path.expanduser('~/vault/data/weekplanning/weektargets.csv')
-OVERZICHT = os.path.expanduser('~/vault/gebieden/werk/uren-overzicht.md')
+OVERZICHT = os.path.expanduser('~/vault/gebieden/werk/uren/uren-overzicht.md')
 
 
 def jaar(iso_jaar):
@@ -240,7 +240,7 @@ def main():
     ap.add_argument('--vanaf', type=date.fromisoformat, help='begin voor declarabel per klant')
     ap.add_argument('--tot', type=date.fromisoformat, default=vandaag, help='peildatum')
     ap.add_argument('--details', action='store_true', help='toon ook uren per TypeID en afwezigheid')
-    ap.add_argument('--schrijf', action='store_true', help='schrijf de stand naar gebieden/werk/uren-overzicht.md')
+    ap.add_argument('--schrijf', action='store_true', help='schrijf de stand naar gebieden/werk/uren/uren-overzicht.md')
     ap.add_argument('--zet-week', action='store_true',
                     help='zet het weektarget van de week na de peildatum (een zondag) vast')
     args = ap.parse_args()

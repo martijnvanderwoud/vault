@@ -1,5 +1,5 @@
 {
-  "toelichting": "Koppelingen voor scripts/membirds.py: MemBirds-lidnummer naar de relatie in Franca's Acumulus, MemBirds-productnaam naar het Acumulus-standaardproduct (naam en prijs excl. btw uit acumulus.py producten), en de vaste factuurgegevens. Zie gebieden/werk/membirds.md.",
+  "toelichting": "Koppelingen voor scripts/membirds.py: MemBirds-lidnummer naar de relatie in Franca's Acumulus, MemBirds-productnaam naar het Acumulus-standaardproduct (naam en prijs excl. btw uit acumulus.py producten), en de vaste factuurgegevens. Zie gebieden/werk/administratie/white-sun/membirds.md.",
   "factuur": {
     "template": 133249,
     "costcenter": 10213,

@@ -1,7 +1,7 @@
 ---
 description: Ward, de bewaker van system health - controleert de hosts van Pompkracht met een launchd-job per check en meldt een verandering
 tags: [agents, ward, monitoring]
-runs: gebieden/werk/ward-bewaking/runs
+runs: gebieden/werk/pompkracht/bewaking/ward-bewaking/runs
 interval: [hosts 2d, cpu 2d, schijf 2d, pvc 2d, herstarts 12h]
 proces: Python
 ---
@@ -14,7 +14,7 @@ productiecluster, en meldt alleen een verandering. Elke check (`hosts`, `cpu`, `
 lock: mislukt of hangt de ene, dan draaien de andere toch. Een script doet de checks; een sessie met
 Ward start alleen als een subject (een host, of bij `herstarts` een herstart) slechter wordt. Hoe het werkt: [[ward-bewaking]].
 
-- Run-notities: `gebieden/werk/ward-bewaking/runs/`, één per check (`ward-<check>.md`), bij elke
+- Run-notities: `gebieden/werk/pompkracht/bewaking/ward-bewaking/runs/`, één per check (`ward-<check>.md`), bij elke
   run van die check opnieuw geschreven. Subjects die niet `ok` zijn, staan erin als aandachtspunten.
 - `interval: [hosts 2d, cpu 2d, schijf 2d, pvc 2d, herstarts 12h]`: per check de langste tijd tussen
   twee runs. Is een check langer dan dat niet begonnen, dan staat Ward met die check onder `Stil`.

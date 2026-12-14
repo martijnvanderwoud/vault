@@ -7,8 +7,8 @@ allowed-tools: Bash(/usr/bin/python3 -I ~/vault/scripts/uren.py*)
 # Uren
 
 Toont de stand uit LogMyTime via `scripts/uren.py` en schrijft die weg naar
-`gebieden/werk/uren-overzicht.md`. Achtergrond, logica en validatiepunten
-staan in `gebieden/werk/urenregistratie.md`.
+`gebieden/werk/uren/uren-overzicht.md`. Achtergrond, logica en validatiepunten
+staan in `gebieden/werk/uren/urenregistratie.md`.
 
 ## Uitvoeren
 
@@ -33,7 +33,7 @@ Zet datums om naar `JJJJ-MM-DD` (jaar is het huidige jaar, tenzij ik een ander n
 - Cijfers komen altijd uit de output van het script. Reken nooit zelf uit en rond niet af:
   de uren zijn al door mij afgerond bij het loggen.
 - Het script is alleen-lezen richting LogMyTime; `--schrijf` overschrijft alleen
-  `gebieden/werk/uren-overzicht.md` (gegenereerd, niet met de hand bewerken). Het leest de API-sleutel zelf uit `.env`; lees `.env` niet.
+  `gebieden/werk/uren/uren-overzicht.md` (gegenereerd, niet met de hand bewerken). Het leest de API-sleutel zelf uit `.env`; lees `.env` niet.
 - Limiet van de API: 500 requests per 24 uur. Draai het script dus niet vaker dan nodig,
   één keer per vraag is genoeg.
 - Lees de output door voor je antwoordt. Als het script een fout geeft (sleutel, netwerk,
@@ -44,12 +44,12 @@ Zet datums om naar `JJJJ-MM-DD` (jaar is het huidige jaar, tenzij ik een ander n
 Geef de cijfers uit de output kort weer in het Nederlands, in dezelfde volgorde:
 declarabel (per klant), het jaar (declarabel, jaardoel, nog te gaan, nog gereserveerd, weken over,
 weektarget) en deze week (vastgezet weektarget, vrije dagen, declarabel doel, gewerkt, nog te gaan).
-Gebruik een decimale komma. Noem de peildatum en dat het overzicht in `gebieden/werk/uren-overzicht.md`
+Gebruik een decimale komma. Noem de peildatum en dat het overzicht in `gebieden/werk/uren/uren-overzicht.md`
 is bijgewerkt.
 
 Vraag ik of ik voor of achter loop, kijk dan naar het weektarget van het jaar: onder 28 u is voor,
 boven 28 u is achter. Het verschil wordt over de rest van het jaar verdeeld, niet in één week
-ingehaald. Zie "Weektarget" in `gebieden/werk/urenregistratie.md`.
+ingehaald. Zie "Weektarget" in `gebieden/werk/uren/urenregistratie.md`.
 
 Wijkt een stand af van wat ik eerder noemde of van het validatiepunt in de notitie,
 zeg dat dan, maar trek zelf geen conclusie over de oorzaak.

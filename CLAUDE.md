@@ -7,10 +7,12 @@ taken, lijsten en kennis. Claude Code werkt hier als assistent.
 
 - `inbox/` ongesorteerde input
 - `dagboek/` daily notes: `dagboek/JJJJ/JJJJ-MM-DD.md`
-- `gebieden/` werk, klanten, privé-domeinen
+- `gebieden/` werk (`werk/`), privé (`prive/`) en andere domeinen; een lopend plan staat als
+  `<onderwerp>-plan.md` in de map van zijn onderwerp
 - `gebieden/agents/` autonome agents: één notitie per agent, de afspraak voor run-notities
   (`agent-runs.md`), het gegenereerde `dashboard.md` en de documentatie van dashboard en watcher
   (`agents-dashboard/`)
+- `gebieden/tools/` tools en koppelingen (MCP's, scripts): hoe Claude ze gebruikt, en hoe ze zijn opgezet en onderhouden
 - `lijsten/` boeken, bewaarplekken, ideeën
 - `data/` gestructureerde data (CSV, JSON)
 - `scripts/` deterministische helpers

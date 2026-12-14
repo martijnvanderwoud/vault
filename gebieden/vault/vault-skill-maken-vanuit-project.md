@@ -46,7 +46,7 @@ Voorbeeld voor de Dependabot-routine; pas taak en bestandsnaam aan.
 > projectoverstijgend worden. Voer de routine nu gewoon concreet in dit project uit,
 > maar houd in de notitie apart bij wat generiek is en wat alleen voor dit project
 > geldt. Lees eerst `~/vault/CLAUDE.md`. Houd tijdens het werk een notitie bij in
-> `~/vault/gebieden/werk/dependabot-routine.md` met de stappen, de commando's, de
+> `~/vault/gebieden/werk/pompkracht/onderhoud/dependabot-routine.md` met de stappen, de commando's, de
 > beslissingen die ik neem en wat ons verrast. Doe niets automatisch dat ik normaal
 > zelf zou beoordelen, maar vraag het me.
 

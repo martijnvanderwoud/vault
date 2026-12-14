@@ -9,8 +9,8 @@ mailt. Daarom weigert deze hook elke Gmail-tool behalve `send_message`, en `send
 `bcc` een ander adres bevat dan ONTVANGER, `to` leeg is of er een `draftId` is (een concept wordt
 verstuurd zoals het is, met zijn eigen ontvangers). Een reply in een bestaande thread weigert hij
 ook. Bij een fout in de invoer weigert hij, nooit stil doorlaten.
-Achtergrond: gebieden/werk/ward-bewaking/ward-bewaking-logboek.md, stap 3 en 9, en
-gebieden/werk/loes-logbewaking/loes-logbewaking-beslissingen.md.
+Achtergrond: gebieden/werk/pompkracht/bewaking/ward-bewaking/ward-bewaking-logboek.md, stap 3 en 9, en
+gebieden/werk/pompkracht/bewaking/loes-logbewaking/loes-logbewaking-beslissingen.md.
 """
 import json
 import sys

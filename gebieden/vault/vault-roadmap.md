@@ -17,7 +17,7 @@ Bijgewerkt op 14-12-2026.
 |---|---|---|
 | [[productie-releases]] | Alle stappen gescript, eerste uitrol op 01-12 (13 releases, infra-PR #1030, YouTrack opgeruimd), skill `productie-release`, uitrolnotitie [[uitrollen/2026-12-01\|2026-12-01]]. Op 14-12 bleek dat de gemergede `-release`-branches in infra niet worden opgeruimd (`feature/PKI-1106-release`, `feature/PKI-906-release` staan er nog) | Opruimstap na de merge van de infra-PR toevoegen aan de skill (zoals stap 6 bij staging) en die twee branches opruimen; daarna testen bij de volgende uitrol, met de skill |
 | [[interview-voortgang]] (vault vullen) | Blok 1 t/m 4 klaar op 15-11: [[over-martijn]], [[werkafspraken]], [[schrijfstem]] | Weekschema loopt via [[weekplanning-plan]]; daarna de kennisnotities in de volgorde uit de interviewnotitie |
-| [[weekplanning-plan]] | Alle stappen klaar op 19-11 (skill `/weekplanning`, weektarget en ruimte); wacht op de eerste echte zondagrun | Zo 22-11 de week plannen met de skill, daarna afronden naar `gebieden/weekplanning/` |
+| [[weekplanning-plan]] | Alle stappen klaar op 19-11 (skill `/weekplanning`, weektarget en ruimte); wacht op de eerste echte zondagrun | Zo 22-11 de week plannen met de skill, daarna afronden in `gebieden/weekplanning/` |
 | [[hardlopen-plan]] | Afgesplitst van [[weekplanning-plan]] op 19-11, nog niet begonnen | Stap 1: gelopen trainingen importeren (eerst een Garmin-export van week 47) |
 | [[logmytime-taken-archiveren-plan]] | Stap 1 t/m 4 klaar op 23-11 (194 taken gearchiveerd); stap 5: agent Fien gebouwd en geladen op 23-11, elke maandag 8:00 | Stap 5 afvinken na een paar maandagruns (eerste op 30-11), daarna stap 6 (afronden) |
 | [[urenfactuur]] | Skill `urenfactuur` en `scripts/urenfactuur.py` gebouwd op 02-12 na de handmatige factuur voor Pompkracht (20260089); script gevalideerd tegen die factuur | Construct (november) via de skill doen en daarbij het klantbestand maken; daarna naar `Afgerond` |
@@ -68,8 +68,10 @@ Werkwijze om een terugkerende taak uit een project om te zetten in een skill:
 
 ## Onderhoud
 
-- Nieuw plan: eigen notitie met voortgang (zoals [[weekplanning-plan]]) en een regel onder
-  `Lopend`.
+- Nieuw plan: eigen notitie `<onderwerp>-plan.md` met voortgang, meteen in de map van het onderwerp
+  (zoals [[logmytime-taken-archiveren-plan]] in `gebieden/werk/uren/logmytime-taken-archiveren/`),
+  en een regel onder `Lopend`. Die map maak ik bij de start aan, zodat het plan bij het afronden niet
+  hoeft te verhuizen. In `gebieden/vault/` staan alleen plannen over de vault zelf.
 - Plan klaar: regel naar `Afgerond`, en het plan wordt een eigen map met drie notities, zoals
   [[release-candidates-staging]] en [[ward-bewaking]]:
   - `<onderwerp>.md`: de documentatie, wat het doet en hoe ik het gebruik, leesbaar voor mensen
