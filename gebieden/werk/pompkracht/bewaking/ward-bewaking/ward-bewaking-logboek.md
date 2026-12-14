@@ -308,3 +308,36 @@ watcher of dashboard voor Ward veranderen.
   [[ward-2026-12-08-herstarts-2]] en mailde. Twee aanroepen geweigerd: commando's met een
   shellvariabele (`N=...; $N`), daarna deed Ward ze los. De prompt zegt nu dat dat niet kan.
 
+## Stap 12: certificaten die interne endpoints serveren (PKI-1156)
+
+2026-12-14. Aanleiding: PKI-1153, KurrentDB serveerde een verlopen certificaat terwijl de
+`Certificate` `Ready` bleef.
+
+- Endpoints uit infra: alleen de chart `kurrentdb` maakt een `Certificate` met de interne issuer
+  (`pk-infra-internal`), en er is één instantie per cluster: `kurrentdb-notifications` in `staging`
+  (dev) en `prd-1` (prd), poort 2113 (service en pod), één replica. De rest gebruikt `pk-infra` via
+  de ingress.
+- Check `certificaten` (`scripts/ward/checks/certificaten.py`): per cluster één SSH-verbinding naar de
+  server-node, `kubectl get endpointslices` voor de pods, `openssl s_client` naar elk pod-IP. Details en
+  fingerprint zoals bij `pvc` (helpers daaruit hergebruikt). Endpoints worden gecontroleerd op
+  `namespace/service:poort` voordat ze in het commando komen.
+- `nagaan.py`: `certificaten` (de `Certificate`s met `notAfter` en `renewalTime`) en `geserveerd
+  NAMESPACE SERVICE POORT` (hetzelfde commando als de check, met subject, issuer, serienummer en
+  datums). Een onderwerp dat het certificaat uit het secret leest, liet ik weg: een hook blokkeert het
+  uitlezen van secrets, en `notAfter` in de status zegt hetzelfde.
+- Referentie `certificaten` (warn 25, alarm 7), plist `nl.crimsoncricket.ward-certificaten` (dagelijks
+  9:00), interval `certificaten 2d` in [[ward]], prompt van Ward bijgewerkt.
+- Getest zonder SSH (`test_ward.py`, klasse `Certificaten`): banden en verlopen, zelfde band met
+  minder dagen is geen verandering, elke pod telt, nooit `ok` zonder datum, kubectl-fout, ontbrekend
+  endpoint, onbereikbaar en onbekende server-node, onveilige endpoints en drempels laten de runner
+  falen, en het commando met `sh -n`. Het commando ook gedraaid met nagemaakte `sudo`, `openssl` en
+  `timeout`.
+- Eerste echte dry-run (14-12, door mij): beide endpoints `warn`, `certificaat niet te lezen: v1`.
+  `kubectl get endpoints` zette een deprecation-waarschuwing op stderr, en die kwam door `2>&1` als
+  pod `v1` in de lijst. Nu EndpointSlices, stderr alleen bij een fout van kubectl, en een regel zonder
+  IPv4-adres als bevinding `regel van kubectl niet te lezen`.
+- Tweede dry-run (14-12, 18:06, door mij): beide `ok`. Staging serveert een certificaat tot
+  2027-03-14 (89 dagen), productie tot 2027-01-30 (46 dagen), het certificaat van de workaround in
+  PKI-1153.
+- Job `nl.crimsoncricket.ward-certificaten` geladen (14-12, 18:08), eerste geplande run 15-12 om 9:00.
+- Job met de hand gestart (14-12, 18:07): exit 0, beide `ok`, status en run-notitie geschreven.

@@ -1,7 +1,8 @@
 #!/usr/bin/python3
 """Runner van Ward, de bewaker van system health: draait de checks van Pompkracht.
 
-De checks staan in scripts/ward/checks/ (`hosts`, `cpu`, `schijf`, `pvc`, `herstarts`), de verwachte waarden in
+De checks staan in scripts/ward/checks/ (`hosts`, `cpu`, `schijf`, `pvc`, `herstarts`,
+`certificaten`), de verwachte waarden in
 data/ward/baseline.json. Die referentie pas ik bewust met de hand aan, nooit automatisch. Een check
 geeft per subject een uitkomst: bij de huidige checks is dat een host, maar het kan ook iets anders
 zijn (zoals een workload). Documentatie: gebieden/werk/pompkracht/bewaking/ward-bewaking/ward-bewaking.md.

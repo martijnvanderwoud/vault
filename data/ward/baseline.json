@@ -95,5 +95,23 @@
         "periode": "7d"
       }
     }
+  },
+  "certificaten": {
+    "warn": 25,
+    "alarm": 7,
+    "clusters": {
+      "pompkracht-dev": {
+        "server": "pompkracht-dev-k3s-0",
+        "endpoints": [
+          "staging/kurrentdb-notifications:2113"
+        ]
+      },
+      "pompkracht-prd": {
+        "server": "pompkracht-prd-k3s-0",
+        "endpoints": [
+          "prd-1/kurrentdb-notifications:2113"
+        ]
+      }
+    }
   }
 }

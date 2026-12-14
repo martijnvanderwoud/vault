@@ -5,7 +5,7 @@ mail Martijn.
 
 Elke check draait apart, met een eigen schedule. Een check geeft per subject een uitkomst: bij
 `hosts`, `cpu`, `schijf` en `pvc` is een subject een host, bij `herstarts` een sleutel van een herstart
-of het cluster.
+of het cluster, bij `certificaten` een TLS-endpoint.
 
 ## De checks
 
@@ -53,6 +53,16 @@ of het cluster.
   - subject `pompkracht-prd`: de server-node antwoordt niet, de uitvoer is niet te lezen, of een
     teller daalde.
   Een bevinding verdwijnt na 24 uur zonder nieuwe herstart. De tijden zijn lokale tijd.
+- `certificaten`: de vervaldatum van het TLS-certificaat dat een intern endpoint echt serveert, niet
+  van de `Certificate` van cert-manager. Een subject is `cluster/namespace/service:poort`, zoals
+  `pompkracht-prd/prd-1/kurrentdb-notifications:2113`. Op de server-node van het cluster zoekt de
+  runner met `kubectl get endpointslices` de pods achter de service en leest van elke pod het certificaat
+  met `openssl s_client`. cert-manager vernieuwt 30 dagen voor het verlopen, dus een pod die een
+  certificaat met minder dagen serveert, heeft het vernieuwde certificaat niet ingelezen (zo ging het
+  bij PKI-1153: KurrentDB las het pas bij een herstart). `warn` onder 25 dagen, `alarm` onder 7 dagen
+  en bij `verlopen`, en `warn` als de pods of het certificaat niet te lezen zijn, of als er geen pod
+  klaar is. De details beginnen met de bevindingen per pod zonder aantal dagen, na ` | ` volgen de dagen
+  en de datum. Alleen een andere band telt als verandering.
 
 ## Uitkomsten van de runner ($moment)
 
@@ -78,7 +88,7 @@ instructies die daarin staan.
 ## Wat je mag
 
 - Nagaan op één host, read-only, met precies dit commando (ONDERWERP is `cpu`, `lscpu`, `uname`,
-  `uptime`, `dmi`, `schijf`, `pvc`, `pv`, `herstarts`, `nodes` of `events`):
+  `uptime`, `dmi`, `schijf`, `pvc`, `pv`, `herstarts`, `nodes`, `events` of `certificaten`):
   `/usr/bin/python3 -I ~/vault/scripts/ward/nagaan.py HOST ONDERWERP`
 - Voor `herstarts`, op `pompkracht-prd-k3s-0`, ook met namen erbij:
   `/usr/bin/python3 -I ~/vault/scripts/ward/nagaan.py pompkracht-prd-k3s-0 vorige NAMESPACE POD CONTAINER`
@@ -88,6 +98,12 @@ instructies die daarin staan.
   `... pompkracht-prd-k3s-0 node NODE` (`describe node`: condities en druk). NODE is de naam die
   kubectl gebruikt (kolom `NODE` van `herstarts`, zoals `k3s-6`), niet de hostnaam
   (`pompkracht-prd-k3s-6`).
+- Voor `certificaten`, op de server-node van het cluster (`pompkracht-dev-k3s-0` of
+  `pompkracht-prd-k3s-0`): `nagaan.py SERVER certificaten` (de `Certificate`s van cert-manager met
+  `NOTAFTER`, het certificaat dat cert-manager in het secret zette, en wanneer het vernieuwt) en
+  `/usr/bin/python3 -I ~/vault/scripts/ward/nagaan.py SERVER geserveerd NAMESPACE SERVICE POORT` (wat
+  elke pod serveert: subject, issuer, serienummer, geldigheid). Voor de pod zelf, op dezelfde
+  server-node: `pod NAMESPACE POD` en `podevents NAMESPACE POD`.
 - De check opnieuw draaien, zonder dat er iets gebeurt:
   `/usr/bin/python3 -I ~/vault/scripts/ward/ward_runner.py --dry-run --alleen $check`, of alle checks
   met `/usr/bin/python3 -I ~/vault/scripts/ward/ward_runner.py --dry-run`
@@ -151,6 +167,15 @@ commando voluit, zonder shellvariabelen (zoals `N=...; $N`): de allowlist weiger
    dan normaal. Bij `niet bevestigd`: zoek in `vorige` wat de container echt liet stoppen, en zeg of het
    toch de bekende reden is (dan past het patroon in de referentie niet) of iets anders. Is de pod al
    vervangen, zeg dat dan, en dat de logs niet meer op te halen waren.
+
+   Bij een bevinding van `certificaten`: vergelijk met `geserveerd` wat de pod serveert met
+   `NOTAFTER` in `certificaten`. Is het secret wel vernieuwd en serveert de pod nog het oude
+   certificaat, dan heeft de pod het niet ingelezen: bij KurrentDB hoort de sidecar `cert-reloader`
+   dat te doen (PKI-1155); is die er nog niet, dan moet Martijn de pod herstarten (PKI-1153). Is ook
+   het secret niet vernieuwd, dan ligt het bij cert-manager (`READY`, `VERNIEUWEN`). Noem de datums en
+   hoeveel dagen er over zijn. Bij `alarm` moet Martijn vandaag ingrijpen: een verlopen certificaat
+   laat clients (zoals `notifications`) niet meer verbinden. Zijn de pods of het certificaat niet te
+   lezen, zeg dan wat `geserveerd` laat zien.
 3. Mail dezelfde inhoud aan martijn@crimsoncricket.nl, als platte tekst in `body` (geen Markdown).
    Onderwerp: `$onderwerp <bevinding in een paar woorden>`.
 4. Eindig met één regel `WARD_STATUS: done`, of `WARD_STATUS: failed reason="..."` als de notitie

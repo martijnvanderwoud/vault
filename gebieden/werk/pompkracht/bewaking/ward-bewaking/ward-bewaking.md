@@ -17,8 +17,9 @@ De eerste check hoort bij Java4Shell (CVE-2026-114938, PKI-1132): zolang de host
 PKI-1161 controleert Ward ook elke dag de schijfruimte, die eerder alleen in de maandelijkse
 systeemcheck met de hand werd bekeken, en sinds PKI-1162 het gebruik van de persistent volume
 claims in de k3s-clusters. Sinds PKI-1172 kijkt Ward elk uur naar herstarts van containers in het
-productiecluster, wat eerder met de hand gebeurde in de maandelijkse systeemcheck. Later komen er
-meer checks bij, zoals certificaten, kernelversies en back-ups.
+productiecluster, wat eerder met de hand gebeurde in de maandelijkse systeemcheck. Sinds PKI-1156
+controleert Ward elke dag de vervaldatum van de TLS-certificaten die interne endpoints (KurrentDB)
+echt serveren. Later komen er meer checks bij, zoals kernelversies en back-ups.
 
 ## Hoe een run verloopt
 
@@ -39,7 +40,7 @@ flowchart TD
 ```
 
 1. **Check.** Elke check heeft een eigen launchd-job (`nl.crimsoncricket.ward-<check>`), die de
-   runner met `--alleen <check>` start. `herstarts` draait elk uur, de andere vier elke dag om 9:00, tegelijk: elke check
+   runner met `--alleen <check>` start. `herstarts` draait elk uur, de andere vijf elke dag om 9:00, tegelijk: elke check
    heeft een eigen lock en status. Alleen over SSH gaan ze om de beurt (een gedeelde lock), want
    tegelijk zijn het te veel verbindingen voor de HAProxy-hosts. Een script maakt per host één SSH-verbinding en vergelijkt het
    resultaat met de referentie in `data/ward/baseline.json`. Er is geen model bij betrokken. Een
@@ -68,6 +69,7 @@ flowchart TD
 | `cpu` | CPU-model en flags uit `/proc/cpuinfo` | ander model dan Cascadelake, of host onbereikbaar | `avx512vbmi` aanwezig |
 | `schijf` | gebruik van `/` uit `df -P /` | 75% of meer, host onbereikbaar, of uitvoer van `df` niet te lezen | 90% of meer |
 | `pvc` | gebruik van de gemounte PVC's per k3s-node (`sudo -n df -P -a`), met namen uit `k3s kubectl get pv` op de server-node | een PVC op 80% of meer, node onbereikbaar, uitvoer niet te lezen, naam van een PVC niet te vinden, of k3s-node van een onbekend cluster | een PVC op 90% of meer |
+| `certificaten` | vervaldatum van het certificaat dat elke pod achter een intern TLS-endpoint serveert (`openssl s_client` vanaf de server-node naar het pod-IP) | minder dan 25 dagen, pods, een regel van kubectl of certificaat niet te lezen, geen pod klaar, server-node onbereikbaar | minder dan 7 dagen, of verlopen |
 | `herstarts` | elk uur de herstarts van containers in `pompkracht-prd`, alle namespaces (`k3s kubectl get pods -A -o json` op de server-node) | `OOMKilled`, een onbekende herstart, een bekende boven zijn maximum, een golf, een verloren reden, een herstart zonder workload, server-node onbereikbaar of uitvoer niet te lezen | - |
 
 Een ander CPU-model zonder VBMI is nog niet gevaarlijk, maar wel een vroeg teken dat TransIP iets
@@ -92,6 +94,37 @@ per cluster de server-node (`clusters`), waar de runner over SSH `sudo -n k3s ku
 voor de namen (`namespace/naam`) bij de uuid's: geen tunnel, dus geen conflict met mijn eigen
 tunnels. De nodes van een cluster zijn de hosts die met `<cluster>-k3s-` beginnen. Alleen PVC's die
 op een pod gemount zijn, tellen mee; local-path-volumes staan op `/` en vallen onder `schijf`.
+
+### Certificaten
+
+Aanleiding is PKI-1153: de `Certificate` `kurrentdb-notifications-tls` bleef `Ready` terwijl
+KurrentDB een verlopen certificaat serveerde, omdat de pod het vernieuwde secret niet had ingelezen.
+De check kijkt daarom naar wat de pod serveert, niet naar cert-manager.
+
+In de referentie (`certificaten`): de drempels `warn` en `alarm` (in dagen) en per cluster de
+server-node en de endpoints, als `namespace/service:poort`:
+
+```json
+"clusters": {
+  "pompkracht-dev": {"server": "pompkracht-dev-k3s-0", "endpoints": ["staging/kurrentdb-notifications:2113"]},
+  "pompkracht-prd": {"server": "pompkracht-prd-k3s-0", "endpoints": ["prd-1/kurrentdb-notifications:2113"]}
+}
+```
+
+Per cluster één SSH-verbinding naar de server-node. Die zoekt met `sudo -n k3s kubectl get endpointslices`
+(label `kubernetes.io/service-name`) de pods achter elke service die klaar zijn, en leest van elke pod het certificaat met
+`openssl s_client -connect <pod-IP>:<poort>` en `openssl x509 -noout -enddate`. De poort is dus de
+poort van de pod (bij KurrentDB gelijk aan die van de service). Het subject is
+`cluster/namespace/service:poort`, zoals `pompkracht-prd/prd-1/kurrentdb-notifications:2113`.
+
+cert-manager vernieuwt 30 dagen voor het verlopen. Een pod die een certificaat met minder dan 25
+dagen serveert, heeft het vernieuwde certificaat dus niet ingelezen, zo'n 3,5 week voor het
+verloopt. Zoals bij `pvc` beginnen de details per pod met de band of de reden, zonder het aantal
+dagen, en telt alleen dat deel als verandering.
+
+KurrentDB is in beide clusters het enige endpoint met een certificaat van de interne issuer
+(`pk-infra-internal`, alleen in de chart `kurrentdb` van infra). Komt er een bij, dan zet ik hem in
+de referentie.
 
 ### Herstarts
 
@@ -181,6 +214,14 @@ laptop, en `Stil` na een paar uur zou elke ochtend vals alarm zijn.
 - **`herstarts`, golf:** node of API-server nagaan (melding van Ward: node-status, events).
 - **`herstarts`, reden verloren of niet toe te schrijven:** de pod bekijken; bij een pod zonder
   workload nagaan waar hij vandaan komt.
+- **`certificaten`, minder dan 25 dagen:** de pod heeft het vernieuwde certificaat niet ingelezen.
+  Met `nagaan.py SERVER certificaten` (`NOTAFTER` van cert-manager) en `nagaan.py SERVER geserveerd
+  NAMESPACE SERVICE POORT` (wat de pod serveert) nagaan of het secret wel vernieuwd is. Zo ja: waarom
+  de `cert-reloader` (PKI-1155) het niet oppakte, en de pod herstarten; zo nee: cert-manager nagaan.
+- **`certificaten`, minder dan 7 dagen of verlopen:** vandaag de pod herstarten (of cert-manager
+  repareren): met een verlopen certificaat verbinden clients zoals `notifications` niet meer.
+- **`certificaten`, niet te lezen of geen pod klaar:** met `nagaan.py SERVER geserveerd ...` en
+  `pod`/`podevents` kijken of de pod draait en TLS serveert.
 - **`warn`, k3s-node van een onbekend cluster:** het cluster met zijn server-node toevoegen aan
   `pvc.clusters` in de referentie.
 - **`warn`, uitvoer van `df` niet te lezen:** met de hand `df -P /` op de host draaien en de check
@@ -229,17 +270,17 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 | --- | --- |
 | Runner en checks | `scripts/ward/ward_runner.py`, `ssh.py`, `checks/`, offline tests in `test_ward.py` |
 | Referentie | `data/ward/baseline.json` |
-| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node; voor `herstarts` op de server-node `herstarts`, `nodes`, `events`, en met namen `vorige` (logs met `--previous`), `pod`, `podevents` en `node`), `scripts/agent_mail_hook.py Ward` (alleen mail aan mij, gedeeld met Loes) |
+| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node; `certificaten`: de `Certificate`s van cert-manager, en met namen `geserveerd` (het certificaat dat elke pod serveert); voor `herstarts` op de server-node `herstarts`, `nodes`, `events`, en met namen `vorige` (logs met `--previous`), `pod`, `podevents` en `node`), `scripts/agent_mail_hook.py Ward` (alleen mail aan mij, gedeeld met Loes) |
 | Schedule | per check `scripts/ward/nl.crimsoncricket.ward-<check>.plist`, geladen in `~/Library/LaunchAgents/` |
 | Meldingen (bevindingen en herstel) | `meldingen/ward-<datum>-<check>.md` in deze map (eerder `ward-<datum>.md`) |
 | Run-notities voor het dashboard | `runs/ward-<check>.md` in deze map, niet in git |
 | Status, locks en logs | `~/.ward/`, per check: `status/<check>.json`, `locks/<check>.lock`, `logs/<check>.log`; `status/herstarts-geschiedenis.json` (tellers en herstarts); gedeeld: `locks/ssh.lock`; per sessie `logs/<melding>.jsonl` |
 | Agentnotitie voor het dashboard | [[ward]] |
-| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check), PKI-1171 (job per check, subjects), PKI-1170 en PKI-1172 (herstarts) |
+| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check), PKI-1171 (job per check, subjects), PKI-1170 en PKI-1172 (herstarts), PKI-1156 (certificaten) |
 
 ## Openstaand
 
-- Meer checks: certificaten, kernelversies, back-ups.
+- Meer checks: kernelversies, back-ups.
 - Het log toont per check elke run de hele tabel (tot 20 regels per check). Korter maken als het te groot wordt.
 
 ## Meer

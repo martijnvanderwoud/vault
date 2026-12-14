@@ -110,6 +110,29 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   bekende herstart, anders meldt dezelfde hapering twee keer. Een `OOMKilled` meldt wel, want die
   komt niet door een hapering.
 - **Herstarts: interval `12h` op het dashboard,** zoals bij Loes: elk uur, maar de laptop slaapt 's nachts.
+- **Certificaten: Ward in plaats van een blackbox exporter** (PKI-1156). Er is geen Prometheus of
+  Alertmanager in de clusters en geen kanaal om vanuit daar te melden; een blackbox exporter zou die
+  hele stack vragen. Ward komt al over SSH op de server-nodes, en heeft referentie, bevindingen, mail
+  en dashboard.
+- **Certificaten: het geserveerde certificaat, niet de `Certificate` of het secret** (PKI-1156). Bij
+  PKI-1153 bleef de `Certificate` `Ready` en was het secret vernieuwd, terwijl KurrentDB nog het oude
+  certificaat serveerde. Alleen wat de pod serveert zegt of clients kunnen verbinden.
+- **Certificaten: per pod, via de EndpointSlices van de service** (PKI-1156), niet via het ClusterIP. Het
+  ClusterIP kiest één pod; met meer pods zou een pod met een oud certificaat soms onzichtbaar blijven.
+  Een service zonder pods die klaar zijn is `warn`, nooit stil `ok`. EndpointSlices en niet
+  `Endpoints`: dat is deprecated sinds Kubernetes 1.33, en de waarschuwing van kubectl kwam bij de
+  eerste dry-run als pod `v1` in de uitvoer. stderr komt nu alleen mee als kubectl faalt, en een regel
+  zonder IPv4-adres is een eigen bevinding in plaats van een host om naar te verbinden. Over SSH op de server-node, zoals
+  `pvc` en `herstarts`: geen tunnel, en de server-node bereikt pod-IP's via het podnetwerk.
+- **Certificaten: `warn` onder 25 dagen, `alarm` onder 7** (PKI-1156). cert-manager vernieuwt 30
+  dagen voor het verlopen; onder 25 dagen is het vernieuwde certificaat dus al vijf dagen niet
+  ingelezen, en is er nog ruim drie weken. Een verlopen certificaat is een eigen band (`verlopen`),
+  zodat de melding het zegt.
+- **Certificaten: endpoints in de referentie, niet afgeleid** (PKI-1156), zoals de hosts en de
+  server-nodes. Alleen KurrentDB gebruikt nu de interne issuer. Een endpoint dat niet antwoordt of
+  geen pods heeft, geeft `warn` in plaats van dat het stil uit de check valt.
+- **Certificaten: geen secrets lezen in `nagaan.py`.** Wat cert-manager in het secret zette, staat al
+  in de status van de `Certificate` (`notAfter`); het secret zelf hoeft Ward niet te zien.
 - **Een `alarm` komt van de host, niet van de referentie.** Testen kan daarom alleen met nagemaakte
   uitkomsten (`--uitkomsten`), niet met een aangepaste referentie.
 

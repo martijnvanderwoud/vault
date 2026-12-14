@@ -1,7 +1,8 @@
 #!/usr/bin/python3
 """Offline tests voor de runner van Ward (PKI-1171): fingerprints en veranderingen per check, de check
 `hosts`, lock en status per check, en de runner met nagemaakte uitkomsten. En de check `herstarts`
-(PKI-1172) met nagemaakte uitvoer van kubectl. Zonder SSH en zonder model.
+(PKI-1172) met nagemaakte uitvoer van kubectl, en de check `certificaten` (PKI-1156) met nagemaakte
+uitvoer van kubectl en openssl. Zonder SSH en zonder model.
 
     /usr/bin/python3 -I ~/vault/scripts/ward/test_ward.py
 """
@@ -21,7 +22,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ward_runner  # noqa: E402
-from checks import herstarts, hosts, pvc, schijf  # noqa: E402
+from checks import certificaten, herstarts, hosts, pvc, schijf  # noqa: E402
 
 os.environ['TZ'] = 'Europe/Amsterdam'  # de fingerprints van herstarts hebben de lokale tijd
 time.tzset()
@@ -560,6 +561,149 @@ class HerstartsInDeRunner(PerCheck):
         with self.assertRaises(ValueError):
             ward_runner.geschiedenis_lezen(path)
         self.assertIsNone(ward_runner.geschiedenis_lezen(self.tmp / 'status/niets.json'))
+
+
+CERT_REF = {'warn': 25, 'alarm': 7, 'clusters': {
+    'pompkracht-dev': {'server': 'dev-srv', 'endpoints': ['staging/kurrentdb-notifications:2113']},
+    'pompkracht-prd': {'server': 'prd-srv', 'endpoints': ['prd-1/kurrentdb-notifications:2113', 'prd-1/ander:443']}}}
+CERT_NU = datetime(2026, 12, 14, 9, 0, tzinfo=timezone.utc)
+DEV = 'pompkracht-dev/staging/kurrentdb-notifications:2113'
+PRD = 'pompkracht-prd/prd-1/kurrentdb-notifications:2113'
+ANDER = 'pompkracht-prd/prd-1/ander:443'
+
+
+def cert_uit(endpoint, *pods):
+    """Uitvoer voor één endpoint, met per pod (naam, uitvoer van openssl x509)."""
+    return '### %s\n' % endpoint + ''.join('POD %s %s \n' % pod for pod in pods)
+
+
+def na(dagen):
+    """`notAfter=` zoals openssl hem schrijft, `dagen` (en een uur) na CERT_NU."""
+    datum = CERT_NU + timedelta(days=dagen, hours=1)
+    return 'notAfter=%s %2d %s GMT' % (certificaten.MAANDEN[datum.month - 1], datum.day,
+                                       datum.strftime('%H:%M:%S %Y'))
+
+
+class Certificaten(unittest.TestCase):
+    """De check `certificaten` zonder SSH: per server-node nagemaakte uitvoer."""
+
+    def run_check(self, uitvoer, hosts_=('dev-srv', 'prd-srv'), ref=None):
+        """`uitvoer`: {server: (returncode, stdout, stderr)}."""
+        self.commando_s = {}
+
+        def op_alle(hosts, commando):
+            self.assertEqual(len(hosts), 1)
+            self.commando_s[hosts[0]] = commando
+            return {hosts[0]: uitvoer[hosts[0]]}
+
+        with mock.patch.object(certificaten.ssh, 'op_alle', side_effect=op_alle):
+            return certificaten.check(list(hosts_), ref or CERT_REF, nu=CERT_NU)
+
+    def prd(self, *pods_per_endpoint):
+        return {'dev-srv': (0, cert_uit('staging/kurrentdb-notifications:2113', ('kurrentdb-notifications-0', na(50))), ''),
+                'prd-srv': (0, ''.join(pods_per_endpoint), '')}
+
+    def test_banden(self):
+        uitkomsten = self.run_check(self.prd(
+            cert_uit('prd-1/kurrentdb-notifications:2113', ('kurrentdb-notifications-0', na(20))),
+            cert_uit('prd-1/ander:443', ('ander-0', na(3)))))
+        self.assertEqual(uitkomsten[DEV], ('ok', 'kurrentdb-notifications-0: nog 50 dagen, tot 2027-02-02 10:00 UTC'))
+        self.assertEqual(uitkomsten[PRD][0], 'warn')
+        self.assertEqual(certificaten.fingerprint(uitkomsten[PRD][1]), 'minder dan 25 dagen: kurrentdb-notifications-0')
+        self.assertIn('nog 20 dagen', uitkomsten[PRD][1])
+        self.assertEqual(uitkomsten[ANDER][0], 'alarm')
+        self.assertEqual(certificaten.fingerprint(uitkomsten[ANDER][1]), 'minder dan 7 dagen: ander-0')
+
+    def test_verlopen(self):
+        uitkomsten = self.run_check(self.prd(
+            cert_uit('prd-1/kurrentdb-notifications:2113', ('kurrentdb-notifications-0', na(-14))),
+            cert_uit('prd-1/ander:443', ('ander-0', na(40)))))
+        self.assertEqual(uitkomsten[PRD][0], 'alarm')
+        self.assertEqual(certificaten.fingerprint(uitkomsten[PRD][1]), 'verlopen: kurrentdb-notifications-0')
+
+    def test_ander_aantal_dagen_in_dezelfde_band_is_geen_verandering(self):
+        vorige = self.run_check(self.prd(cert_uit('prd-1/kurrentdb-notifications:2113', ('kurrentdb-notifications-0', na(20))),
+                                         cert_uit('prd-1/ander:443', ('ander-0', na(40)))))
+        nu = self.run_check(self.prd(cert_uit('prd-1/kurrentdb-notifications:2113', ('kurrentdb-notifications-0', na(19))),
+                                     cert_uit('prd-1/ander:443', ('ander-0', na(39)))))
+        self.assertNotEqual(vorige[PRD], nu[PRD])
+        self.assertEqual(ward_runner.veranderingen('certificaten', vorige, nu), {})
+        nog_later = self.run_check(self.prd(cert_uit('prd-1/kurrentdb-notifications:2113', ('kurrentdb-notifications-0', na(6))),
+                                            cert_uit('prd-1/ander:443', ('ander-0', na(38)))))
+        self.assertEqual(list(ward_runner.veranderingen('certificaten', nu, nog_later)), [PRD])
+
+    def test_elke_pod_telt(self):
+        uitkomsten = self.run_check(self.prd(
+            cert_uit('prd-1/kurrentdb-notifications:2113', ('kurrentdb-notifications-0', na(50)),
+                     ('kurrentdb-notifications-1', na(10))),
+            cert_uit('prd-1/ander:443', ('ander-0', na(40)))))
+        self.assertEqual(uitkomsten[PRD][0], 'warn')
+        self.assertEqual(certificaten.fingerprint(uitkomsten[PRD][1]), 'minder dan 25 dagen: kurrentdb-notifications-1')
+
+    def test_nooit_ok_zonder_datum(self):
+        uitkomsten = self.run_check(self.prd(
+            cert_uit('prd-1/kurrentdb-notifications:2113',
+                     ('kurrentdb-notifications-0', 'Could not read certificate from <stdin> Unable to load certificate')),
+            '### prd-1/ander:443\n'))
+        self.assertEqual(uitkomsten[PRD][0], 'warn')
+        self.assertEqual(certificaten.fingerprint(uitkomsten[PRD][1]), 'certificaat niet te lezen: kurrentdb-notifications-0')
+        self.assertEqual(uitkomsten[ANDER], ('warn', 'geen pods klaar achter de service'))
+
+    def test_kubectl_fout(self):
+        uitkomsten = self.run_check(self.prd(
+            '### prd-1/kurrentdb-notifications:2113\nKUBECTL Error from server (NotFound): endpoints not found \n',
+            cert_uit('prd-1/ander:443', ('ander-0', na(40)))))
+        self.assertEqual(certificaten.fingerprint(uitkomsten[PRD][1]), 'pods niet op te halen')
+        self.assertEqual(uitkomsten[ANDER][0], 'ok')
+
+    def test_regel_zonder_ip_is_een_bevinding(self):
+        # Zo kwam de deprecation-waarschuwing van `kubectl get endpoints` er eerst in, als pod `v1`.
+        uitkomsten = self.run_check(self.prd(
+            cert_uit('prd-1/kurrentdb-notifications:2113', ('kurrentdb-notifications-0', na(50)))
+            + 'REGEL Warning: v1 Endpoints is deprecated,,\n',
+            cert_uit('prd-1/ander:443', ('ander-0', na(40)))))
+        self.assertEqual(uitkomsten[PRD][0], 'warn')
+        self.assertEqual(certificaten.fingerprint(uitkomsten[PRD][1]), 'regel van kubectl niet te lezen')
+
+    def test_endpoint_ontbreekt_in_de_uitvoer(self):
+        uitkomsten = self.run_check(self.prd(cert_uit('prd-1/ander:443', ('ander-0', na(40)))))
+        self.assertEqual(uitkomsten[PRD], ('warn', 'geen uitvoer voor dit endpoint'))
+
+    def test_onbereikbaar_en_onbekende_server(self):
+        uitkomsten = self.run_check({'dev-srv': (255, '', 'ssh: connect to host x: Connection timed out')},
+                                    hosts_=('dev-srv',))
+        self.assertEqual(uitkomsten[DEV], ('warn', 'onbereikbaar: ssh: connect to host x: Connection timed out'))
+        self.assertEqual(ward_runner.fingerprint('certificaten', *uitkomsten[DEV]), ('warn', 'onbereikbaar'))
+        self.assertEqual(uitkomsten[PRD][0], 'warn')
+        self.assertIn('prd-srv staat niet in', uitkomsten[PRD][1])
+        self.assertNotIn('prd-srv', self.commando_s)
+
+    def test_commando_per_cluster_met_zijn_endpoints(self):
+        self.run_check(self.prd(cert_uit('prd-1/kurrentdb-notifications:2113', ('kurrentdb-notifications-0', na(50))),
+                                cert_uit('prd-1/ander:443', ('ander-0', na(40)))))
+        self.assertTrue(self.commando_s['prd-srv'].endswith(
+            'geserveerd prd-1 kurrentdb-notifications 2113; geserveerd prd-1 ander 443'))
+        self.assertTrue(self.commando_s['dev-srv'].endswith('geserveerd staging kurrentdb-notifications 2113'))
+        sh = subprocess.run(['/bin/sh', '-n', '-c', self.commando_s['prd-srv']], capture_output=True, text=True)
+        self.assertEqual(sh.returncode, 0, sh.stderr)
+
+    def test_onveilig_endpoint_laat_de_runner_falen(self):
+        for endpoint in ('prd-1/x:2113; rm -rf /', 'prd-1/x', 'Prd-1/x:1', 'prd-1/x:0', 'prd-1/x:70000'):
+            ref = json.loads(json.dumps(CERT_REF))
+            ref['clusters']['pompkracht-prd']['endpoints'] = [endpoint]
+            with self.assertRaises(ValueError, msg=endpoint):
+                self.run_check(self.prd(), ref=ref)
+
+    def test_drempels_en_lege_referentie(self):
+        for aanpassing in ({'warn': 7, 'alarm': 25}, {'alarm': 0}, {'clusters': {}}):
+            with self.assertRaises(ValueError, msg=aanpassing):
+                self.run_check(self.prd(), ref=dict(CERT_REF, **aanpassing))
+
+    def test_datum_lezen(self):
+        self.assertEqual(certificaten.datum_lezen('notAfter=Jan  3 08:26:43 2027 GMT'),
+                         datetime(2027, 1, 3, 8, 26, 43, tzinfo=timezone.utc))
+        self.assertIsNone(certificaten.datum_lezen('notAfter=Foo  3 08:26:43 2027 GMT'))
+        self.assertIsNone(certificaten.datum_lezen('Unable to load certificate'))
 
 
 class Runner(unittest.TestCase):

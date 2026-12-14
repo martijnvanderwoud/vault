@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'loes'))
 import ssh  # noqa: E402
 import logs  # noqa: E402  (scripts/loes/logs.py: veilige namen en het commando voor --previous)
+from checks import certificaten  # noqa: E402
 
 COMMANDO_S = {
     'cpu': "grep -E '^(model name|flags)' /proc/cpuinfo | sort | uniq -c",
@@ -41,6 +42,13 @@ COMMANDO_S = {
     'herstarts': "sudo -n k3s kubectl get pods -A -o wide | awk 'NR == 1 || $5 != \"0\"'",
     'nodes': 'sudo -n k3s kubectl get nodes -o wide',
     'events': 'sudo -n k3s kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -n 150',
+    # PKI-1156, op een server-node: de Certificates van cert-manager, met de notAfter van het
+    # certificaat dat cert-manager in het secret zette en wanneer het vernieuwt. Wijkt NOTAFTER af van
+    # wat de pod serveert (`geserveerd`), dan heeft de pod het vernieuwde certificaat niet ingelezen.
+    'certificaten': ('sudo -n k3s kubectl get certificates -A -o custom-columns='
+                     'NAMESPACE:.metadata.namespace,NAAM:.metadata.name,SECRET:.spec.secretName,'
+                     'READY:.status.conditions[0].status,NOTAFTER:.status.notAfter,'
+                     'VERNIEUWEN:.status.renewalTime,REVISIE:.status.revision'),
 }
 # PKI-1172, op de server-node: (namen van de argumenten, commando). De logs van de vorige instantie
 # met hetzelfde commando als Loes, beperkt tot de laatste 300 regels.
@@ -52,6 +60,11 @@ MET_ARGUMENTEN = {
         'sudo -n k3s kubectl get events -n %s --field-selector involvedObject.name=%s --sort-by=.lastTimestamp'
         % (ns, pod))),
     'node': (('NODE',), lambda node: 'sudo -n k3s kubectl describe node %s' % node),
+    # PKI-1156, op een server-node: het certificaat dat elke pod achter de service serveert, zoals de
+    # check `certificaten` het leest, met meer velden.
+    'geserveerd': (('NAMESPACE', 'SERVICE', 'POORT'), lambda ns, svc, poort: (
+        certificaten.functie('-noout -subject -issuer -serial -dates')
+        + 'geserveerd %s %s %d' % certificaten.endpoint_lezen('%s/%s:%s' % (ns, svc, poort)))),
 }
 STAART = {'vorige', 'events'}  # bij logs telt het eind, niet het begin
 MAX = 20000  # tekens per stroom
