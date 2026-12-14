@@ -280,7 +280,7 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 
 ## Openstaand
 
-- Meer checks: kernelversies, back-ups.
+- Meer checks: kernelversies, back-ups, en de publieke Let's Encrypt-certificaten van de ingresses (PKI-1181).
 - Het log toont per check elke run de hele tabel (tot 20 regels per check). Korter maken als het te groot wordt.
 
 ## Meer
