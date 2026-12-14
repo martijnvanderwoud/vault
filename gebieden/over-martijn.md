@@ -14,8 +14,9 @@ Zelfstandig softwareontwikkelaar onder de naam Crimson Cricket. Ik werk al tien 
 Pompkracht, samen met Hendrik, en heb daar veel applicaties ontwikkeld (eigen notities daarover
 komen in `gebieden/werk/pompkracht/`). Daarvoor werkte ik voor andere klanten, onder meer APMT
 (dochter van Maersk) en ING Investment Management (later NNIP). Ik heb organisatiepsychologie
-gestudeerd. Ik werk 28 uur per week in een strak weekschema, met daarnaast hardloop- en
-krachttraining (zie [[urenregistratie]]). Ik heb geen website; mijn domeinnaam verwijst naar
+gestudeerd. Ik werk gemiddeld 28 uur per week, met daarnaast hardloop- en
+krachttraining, in een weekplanning die gedetailleerd is maar meeschuift (zie [[weekplanning]] en
+[[urenregistratie]]). Ik heb geen website; mijn domeinnaam verwijst naar
 mijn LinkedIn-profiel.
 
 Ik ben getrouwd met Franca (White Sun Qigong), en we hebben twee zoons die allebei op een
@@ -81,9 +82,10 @@ uit mijn hoofd.
   herhaalde handelingen mogen eruit; het inzicht wil ik houden en ik wil precies weten hoe het
   werkt. Ik doe de administratie van mijn eigen bedrijf en die van Franca in Acumulus, en houd
   onze privéfinanciën bij in Excels.
-- **Mijn weekplanning.** Die is nu strak en rigide, zodat ik zeker weet dat ik op mijn werkuren
-  uitkom en mijn trainingen kan doen. Geautomatiseerd zou het flexibeler kunnen, omdat de gevolgen
-  van een aanpassing dan snel door te rekenen zijn. Dat zou ik heel fijn vinden.
+- **Mijn weekplanning.** Was strak en rigide, zodat ik zeker wist dat ik op mijn werkuren
+  uitkwam en mijn trainingen kon doen. Sinds december 2026 maakt `/weekplanning` hem: nog steeds
+  gedetailleerd, maar flexibel, omdat de gevolgen van een aanpassing snel door te rekenen zijn. Zie
+  [[weekplanning]].
 - **Mails en andere berichten opstellen.** Voorzetten zijn heel fijn; ik wil er meestal zelf nog
   naar kijken, maar het opstellen hoef ik niet zelf te doen.
 - **Beheerwerk voor de shared hosting.** Bij Pompkracht automatiseer ik al veel, in betaalde tijd.

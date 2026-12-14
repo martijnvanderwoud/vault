@@ -28,7 +28,7 @@ Herplannen tijdens de week (herplannen: {vanaf, gewerkt_uren} in het weekbestand
 zijn voorbij. Nog te gaan = declarabel doel − gewerkt_uren (t/m de dag voor vanaf, uit uren.py),
 opnieuw verdeeld over de rest van de week met gelijke ruimte.
 
-Met --schrijf komt de planning ook als notitie in gebieden/weekplanning/<maandag>.md, en verdwijnen de
+Met --schrijf komt de planning ook als notitie in gebieden/weekplanning/weken/<maandag>.md, en verdwijnen de
 notities van eerdere weken (de weekbestanden blijven).
 """
 import csv
@@ -46,7 +46,7 @@ VAULT = Path(__file__).resolve().parent.parent
 DATA = VAULT / "data" / "weekplanning"
 TRAININGEN = VAULT / "data" / "hardlopen" / "trainingen"
 TEMPOS = VAULT / "data" / "hardlopen" / "tempos.json"
-NOTITIES = VAULT / "gebieden" / "weekplanning"
+NOTITIES = VAULT / "gebieden" / "weekplanning" / "weken"
 WEEKTARGETS = DATA / "weektargets.csv"
 MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september",
            "oktober", "november", "december"]
@@ -714,7 +714,7 @@ def week_tonen(week, toewijzing, dagsoorten, weekconflicten, datums, trainingen,
 
 def notitie_schrijven(week, toewijzing, dagsoorten, weekconflicten, datums, trainingen, invoer_pad, doel,
                       vrij_namen, herplannen=None, gewerkt_min=0):
-    """Schrijft de planning als Markdown-notitie naar gebieden/weekplanning/<maandag>.md."""
+    """Schrijft de planning als Markdown-notitie naar gebieden/weekplanning/weken/<maandag>.md."""
     def datum_tekst(d):
         return f"{d.day} {MAANDEN[d.month - 1]}"
 
@@ -739,7 +739,7 @@ def notitie_schrijven(week, toewijzing, dagsoorten, weekconflicten, datums, trai
         f"# Weekplanning {periode} {zondag.year}",
         "",
         f"> Gegenereerd door `scripts/weekplanning.py --schrijf` uit `{bron}`. Niet met de hand",
-        "> bewerken: wijzigingen gaan via het weekbestand. Achtergrond: [[weekplanning-plan]].",
+        "> bewerken: wijzigingen gaan via het weekbestand. Achtergrond: [[weekplanning]].",
         "",
         f"**Werk** {werk} · **{doel_tekst(doel).replace('.', ',')}** · **ruimte** per werkdag "
         f"{ruimte_tekst(week)}",

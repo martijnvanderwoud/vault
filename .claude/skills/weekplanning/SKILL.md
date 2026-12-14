@@ -7,16 +7,16 @@ allowed-tools: Bash(/usr/bin/python3 -I ~/vault/scripts/weekplanning.py*), Bash(
 # Weekplanning
 
 Maakt de planning van de komende week (ma t/m zo) en schrijft die naar
-`gebieden/weekplanning/<maandag>.md`. Midden in de week: zie
-[Herplannen tijdens de week](#herplannen-tijdens-de-week). Achtergrond, regels en bevindingen:
-`gebieden/weekplanning/weekplanning-plan.md`. De rekenregels zitten in `scripts/weekplanning.py`; jij
+`gebieden/weekplanning/weken/<maandag>.md`. Midden in de week: zie
+[Herplannen tijdens de week](#herplannen-tijdens-de-week). Achtergrond en regels:
+`gebieden/weekplanning/weekplanning.md`, de redenen in `weekplanning-beslissingen.md`. De rekenregels zitten in `scripts/weekplanning.py`; jij
 verzamelt alleen de invoer.
 
 ## Regels
 
 - Reken nooit zelf: geen duur, werkuren, ruimte of opstaantijd uit het hoofd. Alles komt uit
   `weekplanning.py` en `trainingsduur.py`. Klopt iets niet, pas dan de invoer aan, niet de uitkomst.
-- `gebieden/weekplanning/*.md` is gegenereerd: niet met de hand bewerken. `data/weekplanning/weektargets.csv`
+- `gebieden/weekplanning/weken/*.md` is gegenereerd: niet met de hand bewerken. `data/weekplanning/weektargets.csv`
   schrijft alleen `uren.py --zet-week`.
 - Reistijd zoek je niet zelf op (9292 en Google Maps laden het reisadvies via JavaScript). Vraag om
   een screenshot van Google Maps met de aankomsttijd ingesteld. Heen telt vanaf het vertrek van huis
@@ -55,7 +55,7 @@ van `wind-90-week-01.json`:
 - Dagen een plek naar voren: boekdag di → `dag` ma, wo → di, do → wo, vr → do, za → vr, zo (off) →
   za, ma → zo. Zet de boekdag in `boekdag`.
 - Bij een bandbreedte in km de ondergrens; `doel_km` is het weekdoel uit het boek.
-- Opbouw van de onderdelen zoals in de bevindingen van stap 1 van het plan (progressive warm-up,
+- Opbouw van de onderdelen zoals onder Trainingen in `weekplanning-beslissingen.md` (progressive warm-up,
   strides midden in een easy run met herstel na elke stride, jog na elke herhaling, "easy progressing
   to moderate" in twee helften, Kenyan-style progression).
 - `dagsoort` per training: `easy` (easy run, ook met strides), `zwaar` (herhalingen, tempo,
@@ -104,7 +104,7 @@ neem over wat nog klopt en vervang de rest.
 /usr/bin/python3 -I ~/vault/scripts/weekplanning.py ~/vault/data/weekplanning/weken/<maandag>.json --schrijf
 ```
 
-Altijd met `--schrijf`: dat zet de notitie in `gebieden/weekplanning/<maandag>.md`. Het verwijdert ook de
+Altijd met `--schrijf`: dat zet de notitie in `gebieden/weekplanning/weken/<maandag>.md`. Het verwijdert ook de
 notities van eerdere weken: die tonen alleen de laatste herplanning, en git bewaart elke versie. De
 weekbestanden in `data/weekplanning/weken/` blijven staan. Geeft het script een
 fout, meld die letterlijk en zoek de oorzaak in de invoer.
@@ -122,7 +122,7 @@ Kort, in het Nederlands, met getallen uit de output:
 - welke agenda-items je hebt weggelaten
 
 Vraag wat er moet schuiven. Pas bij een wijziging het weekbestand aan en reken opnieuw door, tot ik
-tevreden ben. Noem tot slot dat de planning in `gebieden/weekplanning/<maandag>.md` staat.
+tevreden ben. Noem tot slot dat de planning in `gebieden/weekplanning/weken/<maandag>.md` staat.
 
 ## Herplannen tijdens de week
 
@@ -165,5 +165,5 @@ voor nu niet kloppen en kijk naar de rest van de dag.
 Noemt `weekplanning.py` bij "nog te gaan" een paar minuten meer dan `uren.py`, of komt het weektotaal net
 boven het declarabele doel uit, dan is dat bedoeld: het script rondt het doel en wat er nog te gaan is naar
 boven af op 5 min (`kleinste_blok_min`, via `op_blok`), zodat de planning nooit te weinig heeft. Geef het
-getal van het script, maar meld het verschil niet en vraag er niet naar. Achtergrond: "Nog te gaan wijkt af
-van `uren.py`" in `gebieden/weekplanning/weekplanning-plan.md`.
+getal van het script, maar meld het verschil niet en vraag er niet naar. Achtergrond: "Het declarabele doel naar boven
+op 5 min" in `gebieden/weekplanning/weekplanning-beslissingen.md`.

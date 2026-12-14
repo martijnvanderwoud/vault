@@ -162,7 +162,7 @@ Daarna blok 4: de geparkeerde onderwerpen ordenen.
 - **Hardlopen:** schema van John Davis uit *Marathon Excellence*, een specifieke trainingsmethode; nog
   bijna niets vastgelegd. TrainingPeaks-vraag staat al in de backlog van [[vault-roadmap]].
 - **Weekschema:** gedetailleerd uitgewerkt in een Excel; de uren per weekdag in [[urenregistratie]] zijn
-  daar maar een klein deel van. Kandidaat om als data in de vault te brengen.
+  daar maar een klein deel van. Kandidaat om als data in de vault te brengen. Gedaan op 14-12-2026: [[weekplanning]].
 - **Taken en Nirvana:** hoe Martijn met taken werkt. Wens: vanuit vault-sessies ook kunnen schrijven in
   Nirvana of een alternatief dat makkelijker te koppelen is (de community-MCP leest alleen).
 - **Financiën privé:** hoe het is geregeld, reserveringen en potjes, en de verdeling tussen Franca en

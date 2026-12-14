@@ -1,5 +1,5 @@
 {
-  "toelichting": "De regels uit de Uitgangspunten van gebieden/weekplanning/weekplanning-plan.md, als data voor scripts/weekplanning.py. Het declarabele doel van een week komt uit data/weekplanning/weektargets.csv (uren.py --zet-week); voorlopig_weektarget_uren geldt alleen voor een week die nog niet is vastgezet. wijkt_eerst: wat als eerste wijkt als het werk niet past, eerst de ruimte (tot 0), dan de stabiliteitsroutines.",
+  "toelichting": "De regels uit gebieden/weekplanning/weekplanning.md, als data voor scripts/weekplanning.py. Het declarabele doel van een week komt uit data/weekplanning/weektargets.csv (uren.py --zet-week); voorlopig_weektarget_uren geldt alleen voor een week die nog niet is vastgezet. wijkt_eerst: wat als eerste wijkt als het werk niet past, eerst de ruimte (tot 0), dan de stabiliteitsroutines.",
   "voorlopig_weektarget_uren": 28,
   "werkuren_schuiven_binnen_week": true,
   "kleinste_blok_min": 5,

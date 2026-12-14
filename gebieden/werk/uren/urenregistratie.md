@@ -29,8 +29,8 @@ git-history). `uren.py` volgde deze logica tot 19-11-2026 (zie Weektarget):
 
 ## Weektarget
 
-Sinds 19-11-2026 (stap 8 van [[weekplanning-plan]]) rekent `uren.py` met een weekgebaseerd jaar en
-een weektarget, niet meer met het kalenderjaar en een target per dag (zie Beslissingen in het plan).
+Sinds 19-11-2026 (stap 8 van de weekplanning, zie [[weekplanning-logboek]]) rekent `uren.py` met een weekgebaseerd jaar en
+een weektarget, niet meer met het kalenderjaar en een target per dag (zie [[weekplanning-beslissingen]]).
 
 - **Jaar:** de ISO-weken van het jaar. 2026 begint als overgang bij week 2 (ma 5-1) en loopt tot en met
   week 53 (zo 3-1-2027): 52 weken. Wat ik op 1 en 2 januari 2026 werkte, telt niet mee. Vanaf 2027 week 1

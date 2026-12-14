@@ -8,7 +8,7 @@ tags: [hardlopen, trainingpeaks, garmin, plan]
 Doel: de gelopen trainingen staan in de vault naast wat er gepland was, en als mijn geschatte
 5K-tempo verandert, hoef ik de workouts in TrainingPeaks niet meer met de hand om te zetten.
 
-Afgesplitst van [[weekplanning-plan]] op 2026-11-19 (daar stap 10 en 11), omdat het meer met
+Afgesplitst van het weekplanning-plan (nu [[weekplanning-logboek]]) op 2026-11-19 (daar stap 10 en 11), omdat het meer met
 hardlopen dan met de weekplanning te maken heeft. Bouwt voort op de tempo's en de trainingsduur uit
 stap 1 van dat plan (`data/hardlopen/tempos.json`, `scripts/trainingsduur.py`).
 
@@ -34,7 +34,7 @@ Elke stap is één losse sessie. Start in `~/vault` en zeg: "Doe de eerste open 
   onofficiële bibliotheek, een browser of Playwright is verboden door de Terms of Use (zie de backlog
   in [[vault-roadmap]]). Alleen exports die ik zelf maak en officiële importfuncties.
 - **Tempo's** als percentage van het 5K-tempo zijn percentages van tempo, niet van snelheid (zie
-  Beslissingen in [[weekplanning-plan]]).
+  [[weekplanning-beslissingen]]).
 
 ## Stappen
 
