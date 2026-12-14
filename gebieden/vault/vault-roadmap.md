@@ -9,14 +9,13 @@ Overzicht van alle plannen, niet de plannen zelf. Elk lopend plan heeft een eige
 stappen, voortgang en bevindingen. Hier staat per plan alleen de stand en de volgende stap. Zie [[vault-doel]] voor
 het waarom en [[vault-beslissingen]] voor de gemaakte keuzes.
 
-Bijgewerkt op 02-12-2026.
+Bijgewerkt op 14-12-2026.
 
 ## Lopend
 
 | Plan | Stand | Volgende stap |
 |---|---|---|
-| [[release-candidates-staging]] | Alle stappen gescript, eerste uitrol op 13-11 (infra-PR #999), skill `staging-release-candidates` | Testen bij de volgende uitrol, met de skill |
-| [[productie-releases]] | Alle stappen gescript, eerste uitrol op 01-12 (13 releases, infra-PR #1030, YouTrack opgeruimd), skill `productie-release`, uitrolnotitie [[uitrollen/2026-12-01\|2026-12-01]] | Testen bij de volgende uitrol, met de skill |
+| [[productie-releases]] | Alle stappen gescript, eerste uitrol op 01-12 (13 releases, infra-PR #1030, YouTrack opgeruimd), skill `productie-release`, uitrolnotitie [[uitrollen/2026-12-01\|2026-12-01]]. Op 14-12 bleek dat de gemergede `-release`-branches in infra niet worden opgeruimd (`feature/PKI-1106-release`, `feature/PKI-906-release` staan er nog) | Opruimstap na de merge van de infra-PR toevoegen aan de skill (zoals stap 6 bij staging) en die twee branches opruimen; daarna testen bij de volgende uitrol, met de skill |
 | [[interview-voortgang]] (vault vullen) | Blok 1 t/m 4 klaar op 15-11: [[over-martijn]], [[werkafspraken]], [[schrijfstem]] | Weekschema loopt via [[weekplanning-plan]]; daarna de kennisnotities in de volgorde uit de interviewnotitie |
 | [[weekplanning-plan]] | Alle stappen klaar op 19-11 (skill `/weekplanning`, weektarget en ruimte); wacht op de eerste echte zondagrun | Zo 22-11 de week plannen met de skill, daarna afronden naar `gebieden/weekplanning/` |
 | [[hardlopen-plan]] | Afgesplitst van [[weekplanning-plan]] op 19-11, nog niet begonnen | Stap 1: gelopen trainingen importeren (eerst een Garmin-export van week 47) |
@@ -37,6 +36,7 @@ Bijgewerkt op 02-12-2026.
 | Hostingfactuur FLOW via Acumulus-API, skill `/hostingfactuur-flow` | 17-11-2026, eerste factuur 20260084 | [[hosting-transip]], [[acumulus]] |
 | Ward: elke ochtend de hosts van Pompkracht controleren (eerst AVX-512 VBMI voor Java4Shell), melden bij een verandering, op het agents-dashboard | 18-11-2026 (PKI-1133) | [[ward-bewaking]] |
 | Oude npm-develop-versies in Nexus opruimen: servicegebruiker `repo-cleanup`, `scripts/nexus_opruimen.py`, dagelijkse taak `npm` van Fien; verschuiven van `latest` geaccepteerd (PKI-1145) | 1-12-2026, na een week dagelijkse runs zonder aandachtspunten | [[npm-develop-versies-opruimen]] |
+| Release candidates voor staging: alle stappen gescript, skill `staging-release-candidates`; getest met de uitrol van 14-12 (13 RC's, infra-PR #1056), met daarbij hervatten zonder dubbele releases, opruimen na de merge (stap 6), waarschuwing voor hotfixes die niet terug zijn in develop en proefmerges naar master vóór de infra-PR | 14-12-2026 | [[release-candidates-staging]], [[release-candidates-staging-logboek]] |
 | Concept-mail met bijlage in zakelijke Gmail: geen eigen script nodig, de Gmail-koppeling neemt een bestandsreferentie naar een kopie in de scratchpad (plan voor een eigen script vervallen) | 2-12-2026 | [[gmail-concept-met-bijlage]], [[vault-beslissingen]] |
 
 Werkwijze om een terugkerende taak uit een project om te zetten in een skill:

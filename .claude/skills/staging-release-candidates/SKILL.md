@@ -36,16 +36,21 @@ stap 1. Bepaal bij de start eerst of er nog een uitrol loopt. Neem de nieuwste n
 ```bash
 ls gebieden/werk/release-candidates-staging/staging-releases/ | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}\.md$' | tail -1
 grep -c 'Gepusht op .*/pull/' gebieden/werk/release-candidates-staging/staging-releases/<nieuwste>.md
+jq -r 'if .pr == null then "geen pr" elif .opgeruimd then "opgeruimd" else "niet opgeruimd" end' ~/staging-runs/infra.json
 ```
 
-- **Geen notitie, of de PR staat erin (1):** de vorige uitrol is af. Begin een nieuwe bij stap 1,
-  met `<datum>` = `date +%F`.
+- **Geen notitie, of de PR staat erin (1) en `infra.json` zegt `opgeruimd`:** de vorige uitrol is
+  af. Begin een nieuwe bij stap 1, met `<datum>` = `date +%F`.
+- **De PR staat erin (1), maar `niet opgeruimd`:** stap 6 van die uitrol ontbreekt nog. Meld dat
+  en vraag of de PR gemerged is; doe dan eerst stap 6, met de datum van die notitie, en begin pas
+  daarna een nieuwe uitrol. Anders blijven de rc-branches in infra staan en komen ze terug in het
+  overzicht van de nieuwe uitrol.
 - **De PR staat er niet in (0):** die uitrol loopt nog, ook als hij van een eerdere dag is. Ga
   verder in die notitie, met die datum, via `Hervatten`. Meld dat eerst. Wil ik toch een nieuwe
   uitrol beginnen, dan zeg ik dat.
 
-Volgorde in de notitie: Frontends, Release branches, Infra-PR (secties van stap 2–4), daarna
-Configuratie klaar in infra en de hoofdissues (stap 1).
+Volgorde in de notitie: Frontends, Release branches, Infra-PR (secties van stap 2, 3, 4 en 6),
+daarna Configuratie klaar in infra en de hoofdissues (stap 1).
 
 ## 1. Overzicht
 
@@ -62,12 +67,17 @@ welke versie en of er eerst gepind wordt.
 
 **Stoppunt.** Leg voor, kort:
 
-- waarschuwingen bovenaan de notitie (mislukte PR-lookups: dan kan een hoofdissue ontbreken);
+- waarschuwingen bovenaan de notitie: mislukte PR-lookups (dan kan een hoofdissue ontbreken) en
+  commits op master die niet in develop staan, ook niet als cherry-pick (een hotfix die niet is
+  teruggemerged, vaak alleen de versies: de merge naar master geeft dan een conflict; ik merge
+  master eerst in develop, vóór stap 2);
 - de rc-branches onder "Configuratie klaar in infra", met hoeveel commits ze achterlopen;
 - het aantal inhoudelijke hoofdissues en de repo's met commits zonder issue;
 - het plan van de frontends: per frontend de versie, en wat er vreemd aan is (een versie die al
   in de npm-repo staat, 0 commits terwijl hij wel in een image-repo zit, een release-PR die al
-  open staat).
+  open staat). Een afwijking "de release-PR naar master krijgt een conflict" komt uit een
+  proefmerge van develop in master: die frontend kan stap 2 niet door tot ik master in develop
+  heb gemerged.
 
 Ik controleer de hoofdissues zelf in Obsidian. Ga pas verder als ik akkoord geef: stap 2
 released de frontends meteen en zonder stoppunt.
@@ -80,8 +90,11 @@ released de frontends meteen en zonder stoppunt.
 
 Op de achtergrond. Dit start de frontendketen (released, pusht en merget zelf) en zet de
 release branches van alle image-repo's klaar in `~/staging-runs/<repo>`, zonder te pushen. Ook
-een herstart na een halve run gaat met hetzelfde commando: het script slaat over wat al gedaan
-is.
+een herstart gaat met hetzelfde commando, ook na stap 3 (bijvoorbeeld voor één repo die eerst een
+afwijking had). De uitrol heet naar de datum van de uitrolnotitie; wat daarin al gedaan is, wordt
+overgenomen: een frontend die al gepubliceerd is, wordt niet opnieuw gereleased, een open PR
+`Release X.Y.Z` voor de geplande versie wordt overgenomen, en een image-repo die al gepusht is,
+wordt niet opnieuw klaargezet. Image-repo's die nog niet gepusht zijn, worden opnieuw klaargezet.
 
 **Stoppunt.** Lees de secties Frontends en Release branches in de uitrolnotitie en leg voor:
 
@@ -98,6 +111,9 @@ git -C ~/staging-runs/<repo> diff origin/develop..<release-branch>
 
 Een afwijking los je niet zelf op. "Er staat al een release branch op de remote" betekent dat de
 vorige release nog niet is afgerond, of dat ik er met de hand een heb gemaakt: dat beslis ik.
+"… naar master (bij de productie-uitrol) geeft een conflict" komt uit een proefmerge van de release
+branch in master: ik merge master in develop, daarna zet stap 2 de repo opnieuw klaar. Zo gaat er
+niets naar staging dat bij de productie-uitrol niet naar master kan.
 Repo's met een afwijking slaat `--push` vanzelf over; de rest kan door. Ga pas verder als ik
 akkoord geef.
 
@@ -140,6 +156,12 @@ los het op in `~/staging-runs/infra` (vaak in versleutelde secrets-bestanden: lo
 op) en rond af met `git rebase --continue`. Zeg ik dat het klaar is, draai dan hetzelfde
 commando **zonder** `--opnieuw`: het gaat verder waar het was.
 
+**Bij een conflict met master** (proefmerge van elke RC in master, zoals de productie-uitrol die
+straks doet) stopt het script vóór het pushen. Leg per repo de RC en de bestanden voor. Ik merge
+master in de release branch; dat geeft een nieuwe RC. Wacht tot die er is (stap 3 volgt hem niet
+meer: controleer de tag op de tip van de release branch) en draai dan met `--opnieuw`. Nooit de
+infra-PR maken met een RC die niet zonder conflict in master kan.
+
 Faalt het script om een andere reden (bijvoorbeeld een RC-tag die niet op de tip van de release
 branch staat, omdat een build nog loopt), leg dat dan voor.
 
@@ -150,9 +172,24 @@ Eindig met:
 - de link naar de infra-PR (uit de sectie Infra-PR van de uitrolnotitie). Mergen doe ik zelf;
 - de RC-tags per repo en de repo's die niet meegingen, met de reden;
 - de rc-branches die in de PR zitten;
-- wat je onderweg tegenkwam aan bugs of verbeterpunten in de scripts, als voorstel.
+- wat je onderweg tegenkwam aan bugs of verbeterpunten in de scripts, als voorstel;
+- dat stap 6 volgt zodra ik de PR heb gemerged.
 
 Commit niets: de SessionEnd-hook commit de uitrolnotitie.
+
+## 6. Opruimen na de merge
+
+Zeg ik dat de infra-PR gemerged is, ruim dan de gemergede branches in infra op: de rc-branches
+die in de PR zaten en `feature/staging-rc-<datum>`. Eerst droog:
+
+```bash
+/usr/bin/python3 -I scripts/staging_infra_pr.py --opruimen --droog --uit gebieden/werk/release-candidates-staging/staging-releases/<datum>.md
+```
+
+Het script weigert als de PR niet gemerged is, of gemerged met een andere head dan de gepushte.
+Een branch die sinds de PR veranderd is, blijft staan (`blijft staan` in de sectie Infra-PR). Leg
+voor wat er verwijderd wordt en wat blijft staan, en draai na mijn akkoord zonder `--droog`. Een
+branch die blijft staan, verwijder je niet zelf: dat beslis ik.
 
 ## Hervatten
 
@@ -161,17 +198,19 @@ de stap uit de state:
 
 ```bash
 jq -c '{datum, hoofdissues: (.hoofdissues|length?), repos: (.repos|map_values({branch, gepusht, rc, fout}))}' ~/staging-runs/state.json
-jq -c '{datum, pr, rc: [.rc[]|{branch,status}]}' ~/staging-runs/infra.json
+jq -c '{datum, pr, rc: [.rc[]|{branch,status,opgeruimd}], pr_branch, opgeruimd}' ~/staging-runs/infra.json
 ```
 
 - De datum in `state.json` ligt vóór die van de uitrolnotitie: dat is nog de state van de vorige
-  uitrol. Stap 1 is gedaan, het stoppunt van stap 1 komt nog. (`state.json` krijgt de datum van
-  stap 2, dus die kan ook later liggen dan de notitie.)
+  uitrol. Stap 1 is gedaan, het stoppunt van stap 1 komt nog. (`state.json` en `frontends.json`
+  krijgen de datum van de uitrolnotitie, ook als stap 2 op een latere dag draait.)
 - Repo's zonder `gepusht` en zonder `fout`: stap 2 is gedaan, het stoppunt van stap 2 komt nog.
 - Alles gepusht of met een fout, geen `hoofdissues`: stap 3 opnieuw (`--push` slaat gepushte
   repo's over), of alleen `--tag`.
 - `infra.json` van deze uitrol met een rc-branch op `conflict`: stap 4 zonder `--opnieuw`, na
   mijn bevestiging dat het conflict is opgelost.
-- `infra.json` van deze uitrol met een `pr`: klaar, ga naar stap 5.
+- `infra.json` van deze uitrol met een `pr`, zonder `opgeruimd`: stap 5 als die nog
+  niet gemeld is, daarna stap 6 zodra ik zeg dat de PR gemerged is.
+- `infra.json` met `opgeruimd`: de uitrol is af.
 
 Meld wat je vond voordat je iets start.

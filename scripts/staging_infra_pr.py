@@ -7,12 +7,18 @@ in de release zitten (de hoofdissues in ~/staging-runs/state.json, van staging_r
 --tag of --push). Daarna één commit met de image tags: per image-repo met een open release branch
 de hoogste tag X.Y.Z-rc.N, en die moet op de tip van die branch staan. De diff van die commit mag
 alleen de tag-regels uit data/staging-repos.json raken.
+Na de tag-commit (ook met --droog) een proefmerge per image-repo van de RC in master (zoals bij de productie-
+uitrol): een conflict stopt het script, want oplossen geeft een nieuwe RC.
 Slaagt alles, dan pusht het script alleen die branch (nooit --force) en maakt het de PR naar
 develop. Mergen doe ik zelf. Geeft een rebase een conflict, dan stopt het script: los het op in de
 clone, rond af met `git rebase --continue` en draai het script opnieuw; het gaat dan verder waar
 het was. --opnieuw gooit die stand weg, --droog pusht niet en maakt geen PR.
-Gebruik: staging_infra_pr.py [--droog] [--opnieuw] [--uit BESTAND]. Met --uit komt de samenvatting
-als sectie in de uitrolnotitie, na de release branches.
+--opruimen (na mijn merge van de PR) verwijdert de rc-branches uit de PR en feature/staging-rc-<datum>
+van de remote: alleen als de PR gemerged is met precies de gepushte head, en per branch alleen als
+hij nog op de tip staat van toen (anders een melding en blijft hij staan). Met --droog alleen wat
+er zou gebeuren.
+Gebruik: staging_infra_pr.py [--droog] [--opnieuw | --opruimen] [--uit BESTAND]. Met --uit komt de
+samenvatting als sectie in de uitrolnotitie, na de release branches.
 """
 import datetime
 import importlib.util
@@ -163,6 +169,29 @@ def tags_committen(cfg, pad, s):
     s['sha'] = git(pad, 'rev-parse', 'HEAD').strip()
 
 
+def master_conflicten(cfg, s):
+    """Proefmerge per image-repo van de RC (tip van de release branch) in de huidige master.
+
+    Een conflict daar los je op met een commit op de release branch, dus met een nieuwe RC: dat moet
+    vóór de infra-PR, anders gaat er bij de productie-uitrol een ongeteste build naar productie.
+    """
+    fe = rb.laad_script('staging_frontends')
+    s.pop('master_conflict', None)
+    conflicten = []
+    for repo, t in sorted(s['tags'].items()):
+        if 'rc' not in t:
+            continue
+        rpad = rb.clone(cfg['org'], repo)
+        bestanden = fe.merge_conflicten(rpad, 'origin/master', t['sha'])
+        if bestanden:
+            conflicten.append('`%s` %s: %s' % (repo, t['rc'], ', '.join('`%s`' % f for f in bestanden)))
+    if conflicten:
+        s['master_conflict'] = conflicten
+        raise SystemExit('Merge naar master (bij de productie-uitrol) geeft een conflict, er is niets gepusht. '
+                         'Merge master in de release branch, wacht op de nieuwe RC en draai opnieuw met '
+                         '--opnieuw:\n' + '\n'.join(conflicten))
+
+
 def controleren_voor_push(cfg, pad, s):
     git(pad, 'fetch', '-q', '--prune', 'origin')
     if git(pad, 'rev-parse', 'origin/develop').strip() != s['develop']:
@@ -208,10 +237,54 @@ def pushen(cfg, pad, s, release):
                              check=True, capture_output=True, text=True).stdout.strip().split('\n')[-1]
 
 
+def opruimen(cfg, s, droog):
+    """Verwijdert na de merge de rc-branches uit de PR en de PR-branch zelf van de remote."""
+    pr = json.loads(subprocess.run(['gh', 'pr', 'view', s['pr'], '--json', 'state,headRefOid'],
+                                   check=True, capture_output=True, text=True).stdout)
+    if pr['state'] != 'MERGED':
+        raise SystemExit('%s is niet gemerged (%s): eerst mergen, dan opruimen' % (s['pr'], pr['state']))
+    if pr['headRefOid'] != s['sha']:
+        raise SystemExit('%s is gemerged met head %s, niet met de gepushte %s' % (s['pr'], pr['headRefOid'][:8], s['sha'][:8]))
+    pad = os.path.join(RUNS, cfg['infra'])
+    te_doen = [(rc, rc['tip']) for rc in s['rc'] if rc['status'] == 'klaar']
+    te_doen.append((s.setdefault('pr_branch', {'branch': s['branch']}), s['sha']))
+    for item, tip in te_doen:
+        if 'opgeruimd' in item:
+            continue
+        item.pop('opruimen', None)
+        remote = git(pad, 'ls-remote', '--heads', 'origin', item['branch']).split()
+        if not remote:
+            item['opruimen'] = 'stond al niet meer op de remote'
+        elif remote[0] != tip:
+            item['opruimen'] = '**blijft staan**: veranderd sinds de PR (%s, verwacht %s)' % (remote[0][:8], tip[:8])
+        elif droog:
+            item['opruimen'] = 'zou verwijderd worden (`--droog`)'
+        else:
+            # Met lease: alleen verwijderen als de remote nog precies op die tip staat.
+            ref = 'refs/heads/' + item['branch']
+            git(pad, 'push', '-q', '--force-with-lease=%s:%s' % (ref, tip), 'origin', ':' + ref)
+            item['opgeruimd'] = datetime.datetime.now().isoformat(timespec='seconds')
+    # Af als geen van de branches nog op de remote staat: door ons verwijderd of al weg (GitHub
+    # verwijdert de PR-branch vaak zelf bij de merge). Blijft er een staan, dan beslis ik.
+    weg = all('opgeruimd' in item or item.get('opruimen') == 'stond al niet meer op de remote'
+              for item, _ in te_doen)
+    if weg and not droog and 'opgeruimd' not in s:
+        s['opgeruimd'] = datetime.datetime.now().isoformat(timespec='seconds')
+
+
+def opruim_status(item):
+    if 'opgeruimd' in item:
+        return 'verwijderd op %s' % item['opgeruimd'][:16].replace('T', ' ')
+    return item.get('opruimen')
+
+
 def samenvatting(s):
     pad = os.path.join(RUNS, 'infra')
     if 'pr' in s:
         intro = 'Gepusht op %s: %s. Mergen doe ik zelf.' % (s['gepusht'][:16].replace('T', ' '), s['pr'])
+    elif s.get('master_conflict'):
+        intro = ('**Conflict met master, niets gepusht.** Merge master in de release branch, wacht op de nieuwe '
+                 'RC en draai `staging_infra_pr.py --opnieuw`:\n\n' + '\n'.join('- ' + c for c in s['master_conflict']))
     elif any(rc['status'] == 'conflict' for rc in s['rc']):
         intro = ('**Conflict, wacht op mij.** Los het op in `%s`, rond af met `git rebase --continue` en draai '
                  '`staging_infra_pr.py` opnieuw.' % pad)
@@ -237,6 +310,12 @@ def samenvatting(s):
                for n in s['niet_mee']]
     if not s['rc'] and not s['niet_mee']:
         regels.append('- geen')
+    if 'pr_branch' in s:
+        regels += ['', '### Opruimen na de merge', '']
+        regels += ['- `%s`: %s' % (item['branch'], opruim_status(item))
+                   for item in [rc for rc in s['rc'] if rc['status'] == 'klaar'] + [s['pr_branch']]]
+        regels += ['', 'Opgeruimd op %s: de uitrol is af.' % s['opgeruimd'][:16].replace('T', ' ') if 'opgeruimd' in s
+                   else 'Nog niet alles opgeruimd: de uitrol is pas af als geen van deze branches nog op de remote staat.']
     return '\n'.join(regels + ['', EIND])
 
 
@@ -262,6 +341,26 @@ def main():
     if 'hoofdissues' not in release:
         raise SystemExit('Geen hoofdissues in %s: draai eerst staging_release_branches.py --tag' % rb.STATE)
 
+    if '--opruimen' in args:
+        if '--opnieuw' in args:
+            raise SystemExit('--opruimen en --opnieuw gaan niet samen')
+        s = json.load(open(INFRA_STATE)) if os.path.exists(INFRA_STATE) else {}
+        if 'pr' not in s:
+            raise SystemExit('Geen PR in %s: niets op te ruimen' % INFRA_STATE)
+        try:
+            opruimen(cfg, s, '--droog' in args)
+        except subprocess.CalledProcessError as e:
+            raise SystemExit('`%s` faalde: %s' % (' '.join(e.cmd), (e.stderr or '').strip()))
+        finally:
+            json.dump(s, open(INFRA_STATE, 'w'), indent=2)
+            sectie = samenvatting(s)
+            if uit:
+                schrijf_sectie(uit, sectie)
+                print('Samenvatting geschreven in %s' % uit, file=sys.stderr)
+            else:
+                print(sectie)
+        return
+
     s = json.load(open(INFRA_STATE)) if os.path.exists(INFRA_STATE) and '--opnieuw' not in args else None
     if s and 'pr' in s:
         raise SystemExit('De PR staat er al: %s. Begin een nieuwe met --opnieuw.' % s['pr'])
@@ -272,6 +371,7 @@ def main():
     try:
         if rebasen(pad, s):
             tags_committen(cfg, pad, s)
+            master_conflicten(cfg, s)
             if '--droog' not in args:
                 pushen(cfg, pad, s, release)
     except Afwijking as e:

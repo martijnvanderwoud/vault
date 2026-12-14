@@ -291,3 +291,41 @@ op 2026-11-12. De beslissingen die eruit volgden, staan in [[release-candidates-
   lijst staat in `data/staging-repos.json`, de verschillen per repo ook, de frontendversies gaan via
   `frontends`, infra is `Flow-Cloud-Systems/infra`, en "sinds de vorige release" is
   `master...develop`.
+
+## 2026-12-14, uitrol: hervatten, opruimen en hotfixes
+
+Tijdens de uitrol van [[staging-releases/2026-12-14|2026-12-14]]:
+
+- Twee rc-branches van een vorige uitrol (PKI-1106, PKI-906) stonden nog in infra: na de merge van
+  de infra-PR werd niets opgeruimd. Nieuw: stap 6, `staging_infra_pr.py --opruimen [--droog]`.
+  Verwijdert na de merge de rc-branches uit de PR en `feature/staging-rc-<datum>`, alleen als de
+  PR gemerged is met de gepushte head en de branch nog op de tip van toen staat (push met lease).
+  De skill rekent een uitrol pas af als `infra.json` opgeruimd zegt.
+- Hotfixes op master die niet naar develop waren teruggemerged, gaven conflicten in de release-PR's
+  van `portal-ui-common`, `portal-employee-ui` en `portal-worker-ui`. Nieuw: `staging_overzicht.py`
+  waarschuwt bovenaan voor commits op master die niet in develop staan (merges niet meegeteld).
+- Een herstart van stap 2 releasede `iam-login-ui` en `portal-enrollment-ui` opnieuw (1.3.0 en
+  2.2.0, alleen de versiebump): de keten plande elke run vers en overschreef `frontends.json`.
+  Nu heet een uitrol naar de datum van de uitrolnotitie, en wordt wat in die uitrol al gedaan is
+  overgenomen: gepubliceerde frontends, een open PR `Release X.Y.Z` voor de geplande versie,
+  gemergede prepare-PR's, en gepushte image-repo's. `basis` (master vóór de eerste release in de
+  uitrol) zorgt dat de tag `release candidate` ook de inhoud van een eerdere release in dezelfde
+  uitrol dekt.
+- De sectie Release branches kwam binnen de markers van Frontends terecht; nu komt hij erna.
+- Bij het afronden: stap 6 rekende een uitrol niet af als GitHub de PR-branch al zelf had
+  verwijderd. Nu zet `--opruimen` `opgeruimd` in `infra.json` zodra geen van de branches nog op de
+  remote staat.
+- Cherry-picks werden alleen herkend bij precies dezelfde titel. Op master staat een hotfixcommit
+  vaak zonder `(#n)`, op develop met: die vielen buiten "Al in productie" (zo kwamen PI-207 en
+  ROEP-1090, al Released/Done, als hoofdissue in het overzicht) en gaven een valse waarschuwing.
+  Nu worden titels vergeleken zonder `(#n)` aan het eind.
+- Proefmerge naar master (`git merge-tree`) vóór staging: in het frontendplan (develop in master)
+  en bij het klaarzetten (de release branch in master, voor de productie-uitrol). Een conflict is
+  een afwijking. Voor deze uitrol bleek `portal` (`release/2.72.0`) een conflict te geven in
+  `pom.xml` en `application.properties`: de versieregels uit de twee commits "Update versions for hotfix" op master.
+- Een conflict van release naar master pas bij de productie-uitrol oplossen is fout: dat geeft een
+  commit op de release branch, dus een nieuwe build, en die tag gaat via Nexus naar productie
+  zonder op staging te zijn getest. De proefmerge draait daarom ook in `staging_infra_pr.py`, na de
+  tag-commit en vóór het pushen (ook met `--droog`): een conflict stopt het script. Voor
+  `portal` in deze uitrol kwam die check te laat (#1056 was al gemerged): master gaat met de hand
+  in `release/2.72.0`, en de nieuwe RC met de hand in infra.

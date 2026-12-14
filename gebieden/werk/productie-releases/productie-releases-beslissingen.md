@@ -57,3 +57,16 @@ Waarom [[productie-releases]] werkt zoals het werkt. Hoe het zo gekomen is, staa
   wijzigingen in hetzelfde bestand). Anders stopt het bij die repo en legt het het conflict voor.
 - **De volgende app-versie begint op `.0`**: `roep.app.version=7.29.0.1` (opgehoogd door een
   cherry-pick op de release branch) wordt `7.30.0.0`. Het vierde cijfer telt binnen een release.
+- **Een `master` met wijzigingen die niet in de release zitten, stopt de uitrol van die repo**
+  (besloten 2026-12-14). Zo'n conflict oplossen tijdens de productie-uitrol geeft een commit op de
+  release branch, dus een nieuwe build, en die tag gaat via Nexus naar productie zonder op staging te
+  zijn getest. Eerst gaat master in de release branch, dan de nieuwe RC naar staging, pas daarna naar
+  productie. De staging-uitrol voorkomt dit nu met proefmerges naar master vóór de infra-PR (zie
+  [[release-candidates-staging-logboek]]); de waarschuwing in stap 1 blijft het vangnet voor een
+  hotfix na de staging-uitrol. Staat in het stoppunt van stap 1 van de skill.
+- **Na de merge van de infra-PR worden de gemergede `-release`-branches opgeruimd** (besloten
+  2026-12-14, nog te bouwen). Op 14-12 stonden `feature/PKI-1106-release` en `feature/PKI-906-release`
+  nog in infra, terwijl die hoofdissues al in productie waren. Net als stap 6 bij staging
+  (`staging_infra_pr.py --opruimen`): eerst droog, alleen als de PR gemerged is met de gepushte head
+  en de branch sinds de PR niet veranderd is, en een uitrol is pas af als alles is opgeruimd. Bij het
+  bouwen ook die twee branches opruimen. Volgende stap in [[vault-roadmap]].

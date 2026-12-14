@@ -6,7 +6,8 @@ een branch release/X.Y.Z vanaf origin/develop, met één commit "Prepare release
 versie zonder -SNAPSHOT (bij npm blijft package.json zoals hij is), het base image gepind op
 de nieuwste tag met digest van Docker Hub, en bij iam en portal de frontendversies in het
 pre-release-profiel (uit package.json op master van de frontend). Daarna controleert het per repo
-of de diff alleen die regels raakt, en legt het de stand vast in ~/staging-runs/state.json. Van
+of de diff alleen die regels raakt en of de release branch zonder conflict in master te mergen is
+(proefmerge, voor de productie-uitrol), en legt het de stand vast in ~/staging-runs/state.json. Van
 de image-repo's wordt niets gepusht: dat is het stoppunt.
 Tegelijk start het de frontendketen uit staging_frontends.py, parallel en zonder stoppunt. Die
 released de frontends naar de npm-repo en pusht en merget daarvoor zelf, alleen bij frontends
@@ -22,6 +23,10 @@ in de release zit: de commits in master...release/X.Y.Z van elke image-repo met 
 branch, en in de release-merge van elke frontend die vandaag gepubliceerd is. Vanaf dan gaat
 nieuw werk op develop niet meer mee, dus begint de Dependabot-routine een nieuwe parent. --tag
 doet alleen die stap (idempotent; met --droog zonder te taggen). De hoofdissues komen in de state, voor staging_infra_pr.py.
+De datum in state.json is die van de uitrol: de naam van de uitrolnotitie (--uit), zonder --uit
+vandaag. Wordt het klaarzetten in dezelfde uitrol opnieuw gedraaid, dan worden repo's die al
+gepusht zijn ongewijzigd overgenomen uit de state, net als hoofdissues en tag; de rest wordt
+opnieuw klaargezet.
 Gebruik: staging_release_branches.py [--push | --tag [--droog]] [--repos A,B] [--uit BESTAND]. Zonder --uit
 gaat de samenvatting naar stdout; met --uit komt hij als sectie in die notitie.
 """
@@ -44,6 +49,7 @@ RUNS = os.path.expanduser('~/staging-runs')
 STATE = os.path.join(RUNS, 'state.json')
 FRONTENDS = os.path.join(RUNS, 'frontends.json')
 START, EIND = '<!-- release-branches:start -->', '<!-- release-branches:eind -->'
+FRONTENDS_EIND = '<!-- frontends:eind -->'
 TAG = 'release candidate'
 
 
@@ -184,6 +190,11 @@ def klaarzetten(cfg, entry):
         raise Afwijking('diff raakt onverwachte bestanden: %s' % ', '.join(sorted(bestanden - verwacht)))
     if weg != sorted(w[0] for w in wijzigingen) or erbij != sorted(w[1] for w in wijzigingen):
         raise Afwijking('diff bevat andere regels dan de versie, het base image en de frontends')
+    # De release branch gaat bij de productie-uitrol naar master: een conflict daar wil ik vóór staging weten.
+    conflicten = laad_script('staging_frontends').merge_conflicten(pad, 'origin/master', branch)
+    if conflicten:
+        raise Afwijking('%s naar master (bij de productie-uitrol) geeft een conflict in %s: merge master eerst '
+                        'in develop en zet opnieuw klaar' % (branch, ', '.join('`%s`' % f for f in conflicten)))
     return {'versie': versie, 'branch': branch, 'sha': git(pad, 'rev-parse', 'HEAD').strip(),
             'develop': git(pad, 'rev-parse', 'origin/develop').strip(), 'commits': nieuw,
             'image_oud': base_ref(oud_image, cfg['images'][entry['image']['soort']]['huidig']),
@@ -277,11 +288,13 @@ def open_release_branch(org, repo):
     return branches[0] if branches else None
 
 
-def release_inhoud(cfg):
+def release_inhoud(cfg, datum):
     """Per repo (base, head) van wat er in deze release zit, plus meldingen voor wat ontbreekt.
 
-    Image-repo's: master...release/X.Y.Z. Frontends die vandaag gepubliceerd zijn (frontends.json):
-    de merge-commit van de PR "Release X.Y.Z" naar master, ten opzichte van zijn eerste parent.
+    Image-repo's: master...release/X.Y.Z. Frontends die in deze uitrol gepubliceerd zijn
+    (frontends.json met de datum van de uitrol): de merge-commit van de PR "Release X.Y.Z" naar
+    master, ten opzichte van de basis (master vóór de eerste release in deze uitrol), of zonder
+    basis (stond al in de npm-repo) ten opzichte van zijn eerste parent.
     """
     org, inhoud, meldingen = cfg['org'], {}, []
     for entry in cfg['repos']:
@@ -295,9 +308,8 @@ def release_inhoud(cfg):
         if branch:
             inhoud[entry['repo']] = ('master', branch)
     frontends = json.load(open(FRONTENDS)) if os.path.exists(FRONTENDS) else {}
-    vandaag = datetime.date.today().isoformat()
     for repo, m in frontends.get('repos', {}).items():
-        if frontends['datum'] != vandaag or 'gepubliceerd' not in m:
+        if frontends['datum'] != datum or 'gepubliceerd' not in m:
             continue
         prs = [p for p in gh_json('pr', 'list', '-R', '%s/%s' % (org, repo), '--base', 'master', '--state', 'merged',
                                   '--search', '"Release %s" in:title' % m['versie'], '--json', 'title,mergeCommit')
@@ -306,8 +318,8 @@ def release_inhoud(cfg):
             meldingen.append('%s: %d PR\'s "Release %s" naar master, verwacht 1' % (repo, len(prs), m['versie']))
             continue
         sha = prs[0]['mergeCommit']['oid']
-        parent = gh_json('api', 'repos/%s/%s/commits/%s' % (org, repo, sha))['parents'][0]['sha']
-        inhoud[repo] = (parent, sha)
+        basis = m.get('basis') or gh_json('api', 'repos/%s/%s/commits/%s' % (org, repo, sha))['parents'][0]['sha']
+        inhoud[repo] = (basis, sha)
     return inhoud, meldingen
 
 
@@ -318,7 +330,7 @@ def taggen(cfg, state, droog=False):
     """
     overzicht = laad_script('staging_overzicht')
     keys = overzicht.project_keys()
-    inhoud, meldingen = release_inhoud(cfg)
+    inhoud, meldingen = release_inhoud(cfg, state['datum'])
     hoofd = {}
     for repo, (base, head) in sorted(inhoud.items()):
         print('%s: hoofdissues in %s...%s' % (repo, base[:12], head), file=sys.stderr)
@@ -368,9 +380,9 @@ def kort(image):
 def samenvatting(datum, resultaten, handmatig, tag=None):
     afwijkingen = [(r, m) for r, m in resultaten.items() if 'fout' in m]
     if any('gepusht' in m for m in resultaten.values()):
-        intro = 'Klaargezet op %s in `~/staging-runs` en gepusht met `--push`.' % datum
+        intro = 'Uitrol van %s: klaargezet in `~/staging-runs` en gepusht met `--push`.' % datum
     else:
-        intro = ('Klaargezet op %s in `~/staging-runs`, nog niet gepusht. Na controle: '
+        intro = ('Uitrol van %s: klaargezet in `~/staging-runs`, nog niet gepusht. Na controle: '
                  '`staging_release_branches.py --push`.' % datum)
     regels = [START, '## Release branches', '', intro, '']
     if afwijkingen:
@@ -412,6 +424,10 @@ def schrijf_sectie(pad, sectie):
     tekst = open(pad).read() if os.path.exists(pad) else ''
     if START in tekst and EIND in tekst:
         tekst = tekst[:tekst.index(START)] + sectie + tekst[tekst.index(EIND) + len(EIND):]
+    elif FRONTENDS_EIND in tekst:
+        # Na de sectie Frontends, niet binnen zijn markers.
+        i = tekst.index(FRONTENDS_EIND) + len(FRONTENDS_EIND)
+        tekst = tekst[:i] + '\n\n' + sectie + tekst[i:]
     else:
         m = re.search(r'^## ', tekst, re.M)
         tekst = (tekst[:m.start()] + sectie + '\n\n' + tekst[m.start():]) if m else tekst.rstrip('\n') + '\n\n' + sectie + '\n'
@@ -463,12 +479,22 @@ def main():
         uitvoer(uit, samenvatting(state['datum'], state['repos'], handmatig, state.get('tag')))
         return
 
-    datum = datetime.date.today().isoformat()
+    datum = laad_script('staging_frontends').uitrol_datum(uit)
+    # De state van deze uitrol uit een eerdere run; die van een andere uitrol telt niet.
+    vorige = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    if vorige.get('datum') != datum:
+        vorige = {}
     resultaten = {}
-    keten = frontendketen(cfg, images)
+    keten = frontendketen(cfg, images, datum)
     # Repo's zonder frontends eerst; iam en portal wachten alleen op hun eigen frontends.
     for entry in sorted(images, key=lambda e: bool(e.get('frontends'))):
         if entry.get('handmatig'):
+            continue
+        v = vorige.get('repos', {}).get(entry['repo'], {})
+        if 'gepusht' in v:
+            # Al gepusht in deze uitrol: niet opnieuw klaarzetten, ook niet als develop intussen veranderd is.
+            print('%s: overgenomen (gepusht %s)' % (entry['repo'], v['branch']), file=sys.stderr)
+            resultaten[entry['repo']] = v
             continue
         print('%s …' % entry['repo'], file=sys.stderr)
         try:
@@ -481,25 +507,24 @@ def main():
         except subprocess.CalledProcessError as e:
             resultaten[entry['repo']] = {'fout': 'git faalde: `%s`: %s' % (' '.join(e.cmd), (e.stderr or '').strip())}
 
-    # Met --repos alleen die repo's bijwerken in de state van dezelfde dag.
-    vorige = json.load(open(STATE)) if alleen and os.path.exists(STATE) else {}
-    if vorige.get('datum') == datum:
+    # Repo's die deze run niet raakte (--repos) en hoofdissues en tag van deze uitrol blijven staan.
+    if vorige:
         resultaten = {**vorige['repos'], **resultaten}
-    json.dump({'datum': datum, 'repos': resultaten}, open(STATE, 'w'), indent=2)
+    json.dump({**vorige, 'datum': datum, 'repos': resultaten}, open(STATE, 'w'), indent=2)
     if keten:
         keten.afwachten()
         keten.uitvoer(uit)
     uitvoer(uit, samenvatting(datum, resultaten, handmatig))
 
 
-def frontendketen(cfg, images):
+def frontendketen(cfg, images, datum):
     """Start de frontendketen uit staging_frontends.py voor de frontends van deze image-repo's."""
     nodig = {f for e in images for f in e.get('frontends', {}).values()}
     if not nodig:
         return None
     module = laad_script('staging_frontends')
     module.controleer_token()
-    keten = module.Keten(cfg, nodig)
+    keten = module.Keten(cfg, nodig, datum)
     keten.plannen()
     keten.starten()
     return keten

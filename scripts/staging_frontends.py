@@ -20,8 +20,15 @@ zelf (klasse Keten) en laat iam en portal wachten op hun frontends.
 Het script pusht alleen feature/prepare-release-* en feature/next-version-* van frontends uit de
 config, nooit met --force. (PR's naar develop moeten van feature/*, hotfix/* of dependabot/* komen:
 dat eist de org-brede workflow "GitFlow Pull Request Validator".)
+Het plan doet een proefmerge van develop in master (git merge-tree): geeft die een conflict, dan is
+dat een afwijking, zodat ik master eerst in develop merge.
 Stond een frontend al in de npm-repo en staat develop nog op die versie, dan volgt alleen nog de
 volgende versie.
+Hervatten: de uitrol heet naar de datum van de uitrolnotitie (--uit). Hoort frontends.json bij deze
+uitrol, dan wordt een frontend die erin al gepubliceerd is, overgenomen en niet opnieuw gereleased
+(alleen nog de volgende versie, als die ontbreekt). Een open PR "Release X.Y.Z" van develop naar
+master voor de versie uit het plan wordt overgenomen. "basis" is master vóór de eerste release van
+de frontend in deze uitrol; staging_release_branches.py --tag neemt basis..release-merge als inhoud.
 Gebruik: staging_frontends.py [--plan] [--repos A,B] [--uit BESTAND]. Met --plan alleen het plan.
 """
 import datetime
@@ -42,6 +49,27 @@ PR_BODY = 'Opened by `staging_frontends.py` for a staging release.\n\n🤖 Gener
 
 class Afwijking(Exception):
     """Deze frontend kan niet verder; de melding komt in de samenvatting."""
+
+
+def merge_conflicten(pad, doel, bron):
+    """Bestanden met een conflict als bron in doel gemerged wordt (proefmerge, niets uitgecheckt)."""
+    r = subprocess.run(['git', 'merge-tree', '--write-tree', '--name-only', '--no-messages', doel, bron],
+                       cwd=pad, capture_output=True, text=True)
+    if r.returncode == 0:
+        return []
+    if r.returncode == 1:
+        return [regel for regel in r.stdout.splitlines()[1:] if regel]
+    raise subprocess.CalledProcessError(r.returncode, r.args, r.stdout, r.stderr)
+
+
+def uitrol_datum(uit):
+    """De datum van de uitrol: de naam van de uitrolnotitie (JJJJ-MM-DD.md), zonder --uit vandaag."""
+    if not uit:
+        return datetime.date.today().isoformat()
+    naam = os.path.basename(uit)
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}\.md', naam):
+        raise SystemExit('De uitrolnotitie %s heet niet JJJJ-MM-DD.md: daaruit komt de datum van de uitrol' % uit)
+    return naam[:-3]
 
 
 def run(cwd, *args):
@@ -117,6 +145,10 @@ def plannen(org, repo, deps, plan):
         return m
     if not m['commits']:
         raise Afwijking('develop loopt niet voor op master, maar %s staat niet in de npm-repo' % versie)
+    conflicten = merge_conflicten(pad, 'origin/master', 'origin/develop')
+    if conflicten:
+        raise Afwijking('de release-PR naar master krijgt een conflict in %s: merge master eerst in develop'
+                        % ', '.join('`%s`' % f for f in conflicten))
     pinnen = {}
     for naam, spec in pompkracht_deps(pkg).items():
         if '-' not in spec:
@@ -128,10 +160,17 @@ def plannen(org, repo, deps, plan):
             raise Afwijking('`%s` hangt af van %s, en die staat niet (goed) in het plan' % (repo, dep))
         pinnen[naam] = plan[dep]['versie']
     m['pinnen'] = pinnen
+    m['basis'] = git(pad, 'rev-parse', 'origin/master').strip()
     open_prs = json.loads(gh('pr', 'list', '-R', '%s/%s' % (org, repo), '--base', 'master', '--head', 'develop',
-                             '--json', 'number'))
+                             '--json', 'number,title,headRefOid'))
     if open_prs:
-        raise Afwijking('er staat al een PR develop → master open: #%d' % open_prs[0]['number'])
+        pr = open_prs[0]
+        # Alleen de release-PR van precies deze versie en deze develop overnemen (bijvoorbeeld na een
+        # conflict dat met de hand is opgelost); met pinnen zou develop nog veranderen.
+        if (len(open_prs) > 1 or pr['title'] != 'Release ' + versie or pr['headRefOid'] != m['develop']
+                or pinnen):
+            raise Afwijking('er staat al een PR develop → master open: #%d' % pr['number'])
+        m['release_pr'] = pr['number']
     for prefix in ('feature/prepare-release-', 'feature/next-version-'):
         if git(pad, 'ls-remote', '--heads', 'origin', prefix + '*').strip():
             raise Afwijking('er staat al een %s*-branch op de remote' % prefix)
@@ -241,8 +280,12 @@ def release(org, repo, m):
     if rest:
         raise Afwijking('nog develop-builds op develop: %s' % ', '.join(rest))
     titel = 'Release ' + m['versie']
-    nr = pr_maken(org, repo, 'master', 'develop', titel)
-    m['release_pr'] = nr
+    if 'release_pr' in m:
+        nr = m['release_pr']
+        print('%s: bestaande PR #%d overgenomen' % (repo, nr), file=sys.stderr)
+    else:
+        nr = pr_maken(org, repo, 'master', 'develop', titel)
+        m['release_pr'] = nr
     head = json.loads(gh('pr', 'view', str(nr), '-R', '%s/%s' % (org, repo), '--json', 'headRefOid'))['headRefOid']
     if head != m['develop']:
         raise Afwijking('PR #%d wijst naar %s, niet naar develop uit het plan' % (nr, head[:8]))
@@ -363,7 +406,7 @@ def fout(m, e):
 class Keten:
     """De frontendketen: elke frontend in een eigen thread, die alleen wacht op wat hij nodig heeft."""
 
-    def __init__(self, cfg, alleen=None):
+    def __init__(self, cfg, alleen=None, datum=None):
         self.org = cfg['org']
         frontends = [e for e in cfg['repos'] if e['rol'] == 'frontend']
         self.orde, self.deps = volgorde(frontends)
@@ -378,16 +421,38 @@ class Keten:
         self.klaar = {r: threading.Event() for r in self.orde}
         self.lock = threading.Lock()
         self.threads = []
-        self.datum = datetime.date.today().isoformat()
+        self.datum = datum or datetime.date.today().isoformat()
+        # De stand van deze uitrol uit een eerdere run; die van een andere uitrol telt niet.
+        vorige = json.load(open(STATE)) if os.path.exists(STATE) else {}
+        self.vorige = vorige['repos'] if vorige.get('datum') == self.datum else {}
+        self.snapshot = json.loads(json.dumps(self.vorige))
 
     def plannen(self):
         for repo in self.orde:
+            v = self.vorige.get(repo, {})
+            if 'gepubliceerd' in v:
+                # In deze uitrol al gepubliceerd: niet opnieuw releasen, hooguit de volgende versie.
+                print('%s: overgenomen (%s gepubliceerd)' % (repo, v['versie']), file=sys.stderr)
+                m = json.loads(json.dumps(v))
+                m.pop('fout', None)
+                self.repos[repo] = m
+                self.bewaar(repo)
+                continue
             print('%s: plan' % repo, file=sys.stderr)
             try:
                 self.repos[repo] = plannen(self.org, repo, self.deps, self.repos)
             except (Afwijking, subprocess.CalledProcessError) as e:
                 self.repos[repo] = {}
                 fout(self.repos[repo], e)
+            if 'prepare_pr' in v:
+                # Uit een eerdere run van deze uitrol; een nieuwe prepare-PR in deze run vervangt hem.
+                self.repos[repo]['prepare_pr'] = v['prepare_pr']
+            if 'release' in v:
+                # De release-merge staat al op master: de basis van toen geldt nog.
+                if 'basis' not in v:
+                    raise SystemExit('%s: release-merge in %s zonder basis' % (repo, STATE))
+                self.repos[repo]['basis'] = v['basis']
+                self.repos[repo]['release'] = v['release']
             self.bewaar(repo)
 
     def bewaar(self, repo):
@@ -434,7 +499,7 @@ class Keten:
         finally:
             self.bewaar(repo)
             self.klaar[repo].set()
-        if 'fout' in m or 'gepubliceerd' not in m:
+        if 'fout' in m or 'gepubliceerd' not in m or 'volgende' in m:
             return
         # De develop-build van deze frontend zet de lock files van zijn afnemers terug op @develop:
         # pas als die gepubliceerd zijn.
@@ -453,7 +518,8 @@ class Keten:
         uitvoer(uit, self.samenvatting(uitgevoerd))
 
     def samenvatting(self, uitgevoerd=True):
-        return samenvatting(self.datum, {r: self.repos[r] for r in self.orde if r in self.repos}, uitgevoerd)
+        return samenvatting(datetime.date.today().isoformat(),
+                            {r: self.repos[r] for r in self.orde if r in self.repos}, uitgevoerd)
 
 
 def main():
@@ -461,7 +527,7 @@ def main():
     uit = args[args.index('--uit') + 1] if '--uit' in args else None
     alleen = set(args[args.index('--repos') + 1].split(',')) if '--repos' in args else None
     cfg = json.load(open(DATA))
-    keten = Keten(cfg, alleen)
+    keten = Keten(cfg, alleen, uitrol_datum(uit))
     if alleen and alleen - set(keten.orde):
         raise SystemExit('Onbekende frontend: %s' % ', '.join(sorted(alleen - set(keten.orde))))
     controleer_token()

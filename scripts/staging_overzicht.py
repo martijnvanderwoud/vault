@@ -4,6 +4,9 @@
 Leest de repo's uit data/staging-repos.json, haalt per repo de commits op die in develop
 staan en niet in master (via gh, zonder lokale clones), en volgt de issuenummers in de
 commits via de YouTrack-parents tot het hoofdissue. Toont ook de rc-branches in infra.
+Waarschuwt bovenaan voor commits op master die niet in develop staan (merges en cherry-picks niet
+meegeteld; titels worden vergeleken zonder " (#n)" aan het eind): een
+hotfix die niet naar develop is teruggemerged, geeft anders pas bij de release-PR een conflict.
 Gebruik: staging_overzicht.py [--uit BESTAND]. Zonder --uit gaat de markdown naar stdout.
 Het token komt uit YOUTRACK_TOKEN in ~/vault/.env en wordt nooit getoond.
 """
@@ -78,8 +81,13 @@ def titel(commit):
     return commit['commit']['message'].split('\n')[0]
 
 
+def zonder_pr(t):
+    """Titel zonder " (#n)" aan het eind: een cherry-pick krijgt een ander PR-nummer, of geen."""
+    return PR_RE.sub('', t).rstrip()
+
+
 def master_titels(org, repo, commits, base='master'):
-    """Titels van commits in base (meestal master) sinds de oudste commit die daar nog niet in staat."""
+    """Titels (zonder_pr) van commits in base (meestal master) sinds de oudste commit die daar nog niet in staat."""
     if not commits:
         return set()
     since = min(c['commit']['committer']['date'] for c in commits)
@@ -87,7 +95,7 @@ def master_titels(org, repo, commits, base='master'):
                           % (org, repo, base, since), '--jq', '.[] | select(.parents | length == 1) | '
                           '.commit.message | split("\\n")[0]'],
                          check=True, capture_output=True, text=True).stdout
-    return set(out.splitlines())
+    return {zonder_pr(t) for t in out.splitlines()}
 
 
 MISLUKT = []  # PR-lookups die ook na herkansingen mislukten
@@ -176,7 +184,7 @@ def analyseer(org, repo, keys, base='master', head='develop'):
     per_root, zonder, bumps, gepickt = {}, [], 0, []
     for c in commits:
         msg = titel(c)
-        if len(c['parents']) == 1 and msg in in_master:
+        if len(c['parents']) == 1 and zonder_pr(msg) in in_master:
             gepickt.append(msg)
             continue
         ids = [i for i in ISSUE_RE.findall(c['commit']['message']) if i.split('-')[0] in keys]
@@ -215,10 +223,17 @@ def main():
     hoofd = {}  # hoofdissue-id -> {'repos': {repo: set(issue-ids)}}
     per_repo = []
     gepickt = []  # (repo, titel) van commits die als hotfix al in master staan
+    niet_terug = []  # (repo, [titels]) van commits op master die niet in develop staan
     for entry in config['repos']:
         repo = entry['repo']
         try:
             n, per_root, zonder, bumps, al_in_master = analyseer(org, repo, keys)
+            # Commits op master (geen merges) die ook niet als cherry-pick in develop staan.
+            alleen_master = [c for c in commits_alleen_in(org, repo, 'develop', 'master') if len(c['parents']) == 1]
+            in_develop = master_titels(org, repo, alleen_master, base='develop')
+            ontbreekt = [titel(c) for c in alleen_master if zonder_pr(titel(c)) not in in_develop]
+            if ontbreekt:
+                niet_terug.append((repo, ontbreekt))
         except subprocess.CalledProcessError as e:
             per_repo.append((entry, None, [], 0, e.stderr.strip()))
             continue
@@ -234,6 +249,12 @@ def main():
                    '> Commits uit deze PR\'s staan bij "Zonder issue" en kunnen een hoofdissue missen. '
                    'Draai het script opnieuw.', '>']
         regels += ['> - ' + m for m in MISLUKT]
+        regels.append('')
+    if niet_terug:
+        regels += ['> [!warning] Master heeft commits die niet in develop staan',
+                   '> Waarschijnlijk een hotfix die niet naar develop is teruggemerged. De release-PR of -merge naar '
+                   'master geeft dan een conflict: merge master eerst in develop.', '>']
+        regels += ['> - `%s`: %s' % (repo, '; '.join(t.replace('|', '/') for t in titels)) for repo, titels in niet_terug]
         regels.append('')
 
     regels += ['## Configuratie klaar in infra', '']

@@ -26,7 +26,8 @@ flowchart TD
     s4["4. Infra-PR<br>rc-branches en image tags"]
     h["conflict: ik los het op<br>in ~/staging-runs/infra"]
     s5["5. Ik merge de PR<br>naar develop van infra"]
-    s1 --> c1 --> s2 --> c2 --> s3 --> s4 --> s5
+    s6["6. Opruimen<br>gemergede branches in infra"]
+    s1 --> c1 --> s2 --> c2 --> s3 --> s4 --> s5 --> s6
     s4 -.-> h -.-> s4
 ```
 
@@ -46,6 +47,9 @@ flowchart TD
    rc-branches van de hoofdissues in de release gerebased, en één commit met alle image tags. Een
    conflict (vaak in versleutelde secrets) los ik zelf op; daarna gaat het script verder.
 5. **Mergen.** De PR naar `develop` van infra merge ik zelf.
+6. **Opruimen.** Na de merge verwijdert het script de rc-branches die in de PR zaten en
+   `feature/staging-rc-<datum>` uit infra, alleen als ze sinds de PR niet veranderd zijn. Pas dan
+   is de uitrol af; anders komen de rc-branches terug in het overzicht van de volgende uitrol.
 
 ### Wat er parallel loopt bij het klaarzetten
 

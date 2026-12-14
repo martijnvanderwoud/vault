@@ -62,7 +62,10 @@ kort:
 
 - de waarschuwingen bovenaan: een RC op de tip die niet gelijk is aan wat op staging staat, een
   `master` met wijzigingen die niet in de release zitten, productiebestanden die elkaar
-  tegenspreken;
+  tegenspreken. Een `master` met wijzigingen die niet in de release zitten (vaak een hotfix na de
+  staging-uitrol) stopt de uitrol van die repo: los het nooit op tijdens de productie-uitrol, want
+  een commit op de release branch geeft een build die niet op staging is getest. Eerst merge ik
+  master in de release branch, dan gaat de nieuwe RC naar staging, en pas daarna naar productie;
 - per repo de release (productie nu → straks) en de bron-RC als dat niet `rc.0` is;
 - Flyway-migraties die hernoemd worden en open PR's op de release branches;
 - de `-release`-branches in infra, en welke **niet** meegaan omdat hun hoofdissue de tag
