@@ -16,7 +16,7 @@ kosten: 0.75
 beurten: 29
 geweigerd: 0
 log: "~/dependabot-runs/.logs/2026-w51-portal-worker-ui.jsonl"
-issue_state: "In Progress"
+issue_state: "Done"
 ---
 # Debbie-run portal-worker-ui
 
