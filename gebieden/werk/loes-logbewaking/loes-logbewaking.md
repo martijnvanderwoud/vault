@@ -80,7 +80,9 @@ dat de presentation id: scanners vragen daar paden op als `.env` of `id_rsa`, en
 gaven 665 WARNs 402 fingerprints. Alleen een id die geen uuid is, wordt `<id>`: zo hebben de
 scanners één fingerprint (genegeerd) en echte presentaties zonder code een eigen (`<uuid>`, niet
 genegeerd), zodat een piek van echte bezoekers zonder code, zoals door een kapotte link, niet wegvalt.
-Alleen een kale uuid telt: `<uuid>.html` is ook een scanner.
+Alleen een kale uuid telt: `<uuid>.html` is ook een scanner. Een tweede regel maakt van het
+verzonnen Server Action-ID in `Server Reference ID did not match ... Received "..."` altijd `<id>`:
+scanners sturen steeds andere waarden, en anders gaf elke waarde een nieuwe melding.
 
 ## Wat ik doe bij een melding
 

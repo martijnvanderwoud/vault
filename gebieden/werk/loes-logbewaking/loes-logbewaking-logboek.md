@@ -124,3 +124,19 @@ PKI-1167 (pieken, na twee weken tellingen).
 - 28 tests.
 
 Alle acceptatiecriteria van PKI-1166 zijn gehaald.
+
+## Meldingen van 11-12 tot en met 14-12 doorgenomen (14-12)
+
+- Samen één voor één doorgenomen, acht openstaande fingerprints:
+  - Genegeerd: `85c9bb1de9ff` (rostering-api, lege GraphQL-request; WARN-logging volgt via RPAAS-548),
+    `166f608a59de` (profile-presentation-ui, scanner op Server Actions) en `76d336b92ff0` (portal,
+    POST-bots, net als `bee1ea4219ce` bij iam).
+  - Afgehandeld: de vier FlexService-fingerprints in cata en more (storing van een kwartier op
+    12-12, vanzelf hersteld, een piek blijft tellen) en `db4e66bfbb62` (ats, catch-all bij een
+    afgebroken download; geen issue tenzij hij in een piek terugkomt).
+- De catch-all van ats is minder riskant dan Loes dacht: de fingerprint neemt het bovenste eigen
+  frame uit de hele entry, inclusief `Caused by`, dus een fout uit onze eigen code krijgt een eigen
+  fingerprint.
+- Nieuwe normalisatieregel voor profile-presentation-ui: `Received "<id>"`. Scanners sturen steeds
+  andere Server Action-ID's (`x`, `z34fdde3ab…`), en elke waarde gaf een nieuwe fingerprint en een
+  sessie. `ada732a1edae` is opgegaan in `166f608a59de`. 29 tests.

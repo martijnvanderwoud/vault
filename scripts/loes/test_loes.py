@@ -245,6 +245,21 @@ class Echt(unittest.TestCase):
         self.assertEqual(scanners, {'5262d2e1df5a'})  # de genegeerde fingerprint van de scanners
         self.assertTrue(fp('3f2a9c1d-1111-4222-8333-444455556666')[1]['bericht'].endswith('presentation id <uuid>'))
 
+    def test_server_reference_id_van_scanners(self):
+        # Zoals in data/loes/config.json: elk verzonnen Server Action-ID geeft dezelfde fingerprint.
+        config = loes_runner.config_lezen(loes_runner.CONFIG)
+        extra = config['apps']['profile-presentation-ui']['normalisaties']
+
+        def fp(i):
+            regels = ['2026-12-14T08:58:22.024+01:00 Error: The Server Reference ID did not match the expected '
+                      'format. Received "%s".' % i,
+                      '2026-12-14T08:58:22.025+01:00     at Object.get (.next/server/chunks/[root-of-the-server]'
+                      '__15bjnu5yieigz._.js:2:2682)']
+            entries, _ = parsers.ontleden('nextjs', logs.regels_lezen('\n'.join(regels))[0])
+            return parsers.fingerprint('profile-presentation-ui', entries[0], EIGEN, extra)[0]
+
+        self.assertEqual({fp(i) for i in ('x', 'z34fdde3ab', 'abc', '')}, {'166f608a59de'})  # genegeerd
+
 
 CONFIG = {'server': 'x', 'namespace': 'prd-1', 'overlap_minuten': 5, 'eigen_pakketten': EIGEN,
           'apps': {'cata': {'release': 'web-app-cata', 'formaat': 'spring', 'repo': 'cata', 'normalisaties': []},

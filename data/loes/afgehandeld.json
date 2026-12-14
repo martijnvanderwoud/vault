@@ -54,5 +54,40 @@
     "level": "WARN",
     "bericht": "FB JAVA SDK: streaming webSocket will reconnect because of null",
     "notitie": "Reconnect of the FeatBit SDK to featbit-els. Kept known, not ignored: a peak means FeatBit is down. (decided 2026-12-07)"
+  },
+  {
+    "fingerprint": "4f608ffe5abb",
+    "app": "cata",
+    "level": "WARN",
+    "bericht": "Error resolving username for candidate <n>",
+    "notitie": "FlexService (onlinevestiging) unreachable on 2026-12-12 from 11:48 to about 12:01 (local time): connect timeouts in cata and more on two nodes at once. No data loss, the syncs skip and catch up; recovered by itself. Kept known, not ignored: a peak means the FlexService link is down. (decided 2026-12-14)"
+  },
+  {
+    "fingerprint": "34bac8e16777",
+    "app": "cata",
+    "level": "WARN",
+    "bericht": "Error retrieving wage documents for username <hex>",
+    "notitie": "FlexService (onlinevestiging) unreachable on 2026-12-12 from 11:48 to about 12:01 (local time): connect timeouts in cata and more on two nodes at once. No data loss, the syncs skip and catch up; recovered by itself. Kept known, not ignored: a peak means the FlexService link is down. (decided 2026-12-14)"
+  },
+  {
+    "fingerprint": "ba0c8b94b68e",
+    "app": "more",
+    "level": "WARN",
+    "bericht": "Error retrieving worker personal data",
+    "notitie": "FlexService (onlinevestiging) unreachable on 2026-12-12 from 11:48 to about 12:01 (local time): connect timeouts in cata and more on two nodes at once. No data loss, the syncs skip and catch up; recovered by itself. Kept known, not ignored: a peak means the FlexService link is down. (decided 2026-12-14)"
+  },
+  {
+    "fingerprint": "5ac519bd23d6",
+    "app": "more",
+    "level": "WARN",
+    "bericht": "Error retrieving worker personal data",
+    "notitie": "FlexService (onlinevestiging) unreachable on 2026-12-12 from 11:48 to about 12:01 (local time): connect timeouts in cata and more on two nodes at once. No data loss, the syncs skip and catch up; recovered by itself. Kept known, not ignored: a peak means the FlexService link is down. (decided 2026-12-14)"
+  },
+  {
+    "fingerprint": "db4e66bfbb62",
+    "app": "ats",
+    "level": "ERROR",
+    "bericht": "Unexpected REST controller error",
+    "notitie": "Catch-all in RESTExceptionHandler without an own stack frame; this time a client that aborted a byte[] download (ClientAbortException: Broken pipe, once on 2026-12-13). Errors from our own code get their own fingerprint via the nl.pompkracht frame. Kept known, not ignored: a peak counts. No issue for a dedicated handler unless it comes back in a peak. (decided 2026-12-14)"
   }
 ]

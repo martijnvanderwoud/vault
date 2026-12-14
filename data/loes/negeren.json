@@ -53,7 +53,7 @@
     "app": "profile-presentation-ui",
     "level": "ERROR",
     "bericht": "Error: The Server Reference ID did not match the expected format. Received \"x\".",
-    "reden": "Scanner probing Next.js Server Actions with a bogus action id (\"x\") in a POST /; Next.js rejects it. A failing real Server Action gives a different fingerprint (decided 2026-12-07)."
+    "reden": "Scanner probing Next.js Server Actions with a bogus action id (\"x\") in a POST /; Next.js rejects it. A failing real Server Action gives a different fingerprint (decided 2026-12-07). Superseded by 166f608a59de since 2026-12-14: a normalisation rule in config.json turns every received id into <id>."
   },
   {
     "fingerprint": "3c0524957876",
@@ -82,5 +82,26 @@
     "level": "WARN",
     "bericht": "Authorization request not found, redirecting to /oauth<n>/authorization/iam",
     "reden": "Handled OAuth2 case in AuthenticationFailureHandlerAdapter (back button, stale callback URL, double login or expired session): portal simply restarts the login. Expected behaviour; problems with IAM itself surface as other messages (decided 2026-12-10)."
+  },
+  {
+    "fingerprint": "85c9bb1de9ff",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "GraphQL operations must contain a non-empty `query` or a `persistedQuery` extension.",
+    "reden": "Apollo BAD_REQUEST for a request without a query (client error from a scanner or broken client); the server is fine and the client gets a 400. The old formatError logs it as ERROR; logging client errors as WARN is RPAAS-548 (decided 2026-12-14)."
+  },
+  {
+    "fingerprint": "166f608a59de",
+    "app": "profile-presentation-ui",
+    "level": "ERROR",
+    "bericht": "Error: The Server Reference ID did not match the expected format. Received \"<id>\".",
+    "reden": "Scanners sending POST / with a bogus Server Action id; Next.js rejects it on the format before any of our code runs (our actions only live on /[profile-presentation-id]). The id is normalised to <id> in config.json, so every variant has this one fingerprint (decided 2026-12-14)."
+  },
+  {
+    "fingerprint": "76d336b92ff0",
+    "app": "portal",
+    "level": "WARN",
+    "bericht": "Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]",
+    "reden": "Bots POSTing to non-existent paths (19x in 4 seconds on 2026-12-14 after a wordpress_test_cookie: WordPress login brute force); Spring answers 405. Portal's only POST endpoint, /uitloggen/, works. Same as bee1ea4219ce for iam (decided 2026-12-14)."
   }
 ]
