@@ -28,6 +28,11 @@ verzamelt alleen de invoer.
 `<maandag>` is de maandag van de komende week (op zondag: morgen), als `JJJJ-MM-DD`. Noem ik een
 andere week, neem dan die maandag.
 
+Is het geen zondag, heeft de lopende week al een weekbestand in `data/weekplanning/weken/` en zeg ik
+niet welke week ik bedoel, vraag dan eerst of ik de lopende week wil herplannen (zie
+[Herplannen tijdens de week](#herplannen-tijdens-de-week)) of de volgende week wil plannen. Haal
+niets op voordat ik heb gekozen.
+
 ### 1. Ophalen, in één keer
 
 Doe deze drie tegelijk:
@@ -128,12 +133,18 @@ tevreden ben. Noem tot slot dat de planning in `gebieden/weekplanning/weken/<maa
 
 Als ik midden in de week iets meld dat de planning raakt: later opgestaan, een run die langer (of
 korter) duurde, een afspraak erbij of afgezegd, iets dat vervalt. Ook vooraf, voor een latere dag in
-de week (bv. "morgen sta ik later op"). `<maandag>` is de maandag van deze week, `<vanaf>` is altijd
+de week (bv. "morgen sta ik later op"). En elke avond, ook zonder wijziging, om de gewerkte uren van
+vandaag bij te werken. `<maandag>` is de maandag van deze week, `<vanaf>` is altijd
 vandaag, ook als de wijziging pas later in de week valt, `<gisteren>` de dag ervoor. Herplan niet vanaf
 morgen: dan ontbreken de uren van vandaag nog in LogMyTime en telt het script ze niet als gewerkt.
 Uitzondering: is vandaag klaar en staan al mijn uren van vandaag in LogMyTime (bv. 's avonds, omdat ik
-vandaag meer of minder werkte dan gepland), dan is `<vanaf>` morgen en `<gisteren>` vandaag. Vraag het
-na als ik dat niet zeg.
+vandaag meer of minder werkte dan gepland), dan is `<vanaf>` morgen en `<gisteren>` vandaag.
+
+'s Avonds (vanaf 18:00) is dat mijn dagelijkse routine: de gewerkte uren wijken bijna altijd af van de
+planning, dus herplan ik elke avond. Start ik de skill 's avonds, neem dan aan dat mijn uren van vandaag
+in LogMyTime staan en herplan vanaf morgen, zonder het te vragen. Noem ik geen wijziging, dan is de
+enige wijziging het bijwerken van de gewerkte uren. Vraag alleen na of mijn uren erin staan als ik vóór
+18:00 herplan en het niet zeg.
 
 De dagen voor `<vanaf>` zijn voorbij. Nog te gaan = declarabel doel − wat ik t/m `<gisteren>` werkte;
 het script verdeelt dat opnieuw over de dagen vanaf `<vanaf>`, met gelijke ruimte. Vandaag rekent het
