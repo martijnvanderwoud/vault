@@ -19,3 +19,4 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[ward-2026-12-08-herstarts]] — Ward 2026-12-08 - inventaris bij de eerste run van herstarts
 - [[ward-2026-12-08-pvc]] — Ward 2026-12-08 - warn, PVC prd-1/data-sonatype-nexus3-0 op pompkracht-prd-k3s-7 zit op 85% (20.7 GB vrij van 125Gi)
 - [[ward-2026-12-09-pvc]] — Ward 2026-12-09 - herstel bij pvc: 1 weer ok
+- [[ward-2026-12-15-herstarts]] — Ward 2026-12-15 - warn, notifications herstartte twee keer rond 08:21 doordat KurrentDB net vervangen werd; draait weer

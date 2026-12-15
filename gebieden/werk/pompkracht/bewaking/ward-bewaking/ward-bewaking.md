@@ -74,7 +74,8 @@ flowchart TD
 
 Een ander CPU-model zonder VBMI is nog niet gevaarlijk, maar wel een vroeg teken dat TransIP iets
 verandert. Alles wat niet `ok` is, blijft als aandachtspunt op het dashboard staan tot het subject
-weer `ok` is of ik de referentie aanpas.
+weer `ok` is, ik de referentie aanpas, of ik de run op `resolved` zet. Dat laatste blijft gelden tot
+er een aandachtspunt bij komt of verandert; zie `Afhandelen` in [[ward]].
 
 Wat telt als verandering, is de fingerprint van een uitkomst: bij `ok` alleen de uitkomst, bij een
 host die niet antwoordt `onbereikbaar` (zonder de foutmelding van ssh), en anders de reden, of het

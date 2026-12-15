@@ -341,3 +341,12 @@ watcher of dashboard voor Ward veranderen.
   PKI-1153.
 - Job `nl.crimsoncricket.ward-certificaten` geladen (14-12, 18:08), eerste geplande run 15-12 om 9:00.
 - Job met de hand gestart (14-12, 18:07): exit 0, beide `ok`, status en run-notitie geschreven.
+
+## 2026-12-15: crash bij het starten van Ward, en afhandelen
+
+- `herstarts` mislukte sinds 8-12 bij elke run die Ward wilde starten (`KeyError: 'N'`): in `prompt.md`
+  stond `$N` als voorbeeld, en `Template` zag dat als variabele. Nu `$$N`, met een test die de echte
+  prompt voor elke check invult. Door de crash is over de onbereikbare server-node op 9-12 en 10-12
+  geen mail gestuurd.
+- Een run op `resolved` blijft dat zolang er geen nieuw aandachtspunt is (veld `afgehandeld` tijdens
+  een run en na een mislukte run). Getest in `test_ward.py`, klasse `PerCheck`.

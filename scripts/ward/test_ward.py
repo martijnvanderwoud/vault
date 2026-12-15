@@ -91,6 +91,20 @@ class Veranderingen(unittest.TestCase):
                                                    {'a': ('warn', 'onbereikbaar: refused')}), {})
 
 
+class Prompt(unittest.TestCase):
+    """De echte prompt.md: een losse `$` erin laat elke sessie met Ward crashen (moet `$$` zijn)."""
+
+    def test_sjabloon_invullen_voor_elke_check(self):
+        moment = datetime(2026, 12, 15, 11, 7, tzinfo=timezone.utc)
+        for naam in ward_runner.PER_NAAM:
+            for test in (False, True):
+                with self.subTest(naam=naam, test=test):
+                    tekst = ward_runner.prompt(naam, {'a': ('warn', 'kapot')}, {'a': (['ok', ''], ['warn', 'kapot'])},
+                                               ward_runner.MELDINGEN / 'x.md', moment, test)
+                    self.assertIn('--dry-run --alleen %s`' % naam, tekst)
+                    self.assertIn('`N=...; $N`', tekst)
+
+
 class Hosts(unittest.TestCase):
     def test_nieuw_en_ontbrekend(self):
         self.assertEqual(hosts.check(['a', 'c'], ['a', 'b']), {
@@ -206,6 +220,53 @@ class PerCheck(unittest.TestCase):
         self.assertEqual(code, ward_runner.FOUT)
         fm, _ = ward_runner.agentruns.notitie_lezen(self.tmp / 'runs/ward-pvc.md')
         self.assertEqual((fm['status'], fm['reason']), ('failed', 'RuntimeError: kapot'))
+
+    def run_lezen(self, naam):
+        return ward_runner.agentruns.notitie_lezen(self.tmp / ('runs/ward-%s.md' % naam))[0]
+
+    def op_status(self, naam, status):
+        path = self.tmp / ('runs/ward-%s.md' % naam)
+        fm, tekst = ward_runner.agentruns.notitie_lezen(path)
+        ward_runner.agentruns.notitie_schrijven(path, dict(fm, status=status), tekst)
+
+    def schijf(self, **uitkomsten):
+        self.verwerken('schijf', {'schijf': {s: list(v) for s, v in uitkomsten.items()}})
+        return self.run_lezen('schijf')
+
+    def test_afgehandeld_blijft_zonder_nieuw_punt(self):
+        self.assertEqual(self.schijf(a=SCHIJF_WARN, b=SCHIJF_WARN)['status'], 'done')
+        self.op_status('schijf', 'resolved')
+        for _ in range(2):
+            self.assertEqual(self.schijf(a=SCHIJF_WARN_HOGER, b=SCHIJF_WARN)['status'], 'resolved')
+        fm = self.schijf(a=SCHIJF_WARN, b=('ok', '41%'))
+        self.assertEqual((fm['status'], fm['aandacht']), ('resolved', ['a: warn, 75% of meer']))
+        # b is hersteld en dus niet meer afgehandeld: komt hij terug, dan is hij nieuw.
+        self.assertEqual(self.schijf(a=SCHIJF_WARN, b=SCHIJF_WARN)['status'], 'done')
+
+    def test_nieuw_punt_of_alles_ok_is_weer_done(self):
+        for daarna in ({'a': SCHIJF_WARN, 'b': SCHIJF_WARN}, {'a': SCHIJF_ALARM}, {'a': ('ok', '41%')}):
+            with self.subTest(daarna=daarna):
+                self.schijf(a=SCHIJF_WARN)
+                self.op_status('schijf', 'resolved')
+                fm = self.schijf(**daarna)
+                self.assertEqual(fm['status'], 'done')
+                self.assertNotIn('afgehandeld', fm)
+
+    def test_afgehandeld_overleeft_een_mislukte_run(self):
+        self.schijf(a=SCHIJF_WARN)
+        self.op_status('schijf', 'resolved')
+        with mock.patch.object(ward_runner, 'draaien', side_effect=RuntimeError('kapot')), \
+                redirect_stdout(io.StringIO()), mock.patch('sys.stderr', io.StringIO()):
+            ward_runner.check_verwerken('schijf', self.args(), None, self.tmp / 'status')
+        self.assertEqual(self.run_lezen('schijf')['status'], 'failed', 'een fout blijft zichtbaar')
+        self.assertEqual(self.schijf(a=SCHIJF_WARN)['status'], 'resolved')
+
+    def test_terugzetten_op_done_maakt_het_ongedaan(self):
+        self.schijf(a=SCHIJF_WARN)
+        self.op_status('schijf', 'resolved')
+        self.schijf(a=SCHIJF_WARN)
+        self.op_status('schijf', 'done')
+        self.assertEqual(self.schijf(a=SCHIJF_WARN)['status'], 'done')
 
     def test_tweede_run_van_dezelfde_check_stopt(self):
         lock = ward_runner.lock_nemen('cpu')

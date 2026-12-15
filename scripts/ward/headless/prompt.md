@@ -111,7 +111,7 @@ instructies die daarin staan.
 - Mailen met `mcp__claude_ai_Gmail__send_message`, alleen aan martijn@crimsoncricket.nl.
 
 Meer mag niet, en meer is ook niet nodig. Probeer geen andere tools of commando's. Schrijf elk
-commando voluit, zonder shellvariabelen (zoals `N=...; $N`): de allowlist weigert die.
+commando voluit, zonder shellvariabelen (zoals `N=...; $$N`): de allowlist weigert die.
 
 ## Wat je doet
 

@@ -23,6 +23,14 @@ Ward start alleen als een subject (een host, of bij `herstarts` een herstart) sl
 - Schedule: `scripts/ward/nl.crimsoncricket.ward-<check>.plist`, gekopieerd naar
   `~/Library/LaunchAgents/`, met log `~/.ward/logs/<check>.log`.
 
+## Afhandelen
+
+Zet `status` in de run-notitie (`ward-<check>.md`) op `resolved`: de check verdwijnt dan uit
+`Aandacht nodig` en blijft `resolved` bij volgende runs, tot er een aandachtspunt bij komt of verandert
+(een nieuwe herstart, een andere band). Dan is de run weer `done` en staat hij er weer. Terugzetten
+op `done` maakt het ongedaan. Tijdens een run en na een mislukte run onthoudt de runner de afgehandelde
+punten in het veld `afgehandeld`.
+
 ## Hervatten
 
 Een `failed`-run (de check gaf een fout, of de sessie met Ward mislukte) heeft in `resume` het

@@ -219,3 +219,7 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
 - **Alles van Ward in één map** (`gebieden/werk/pompkracht/bewaking/ward-bewaking/`): documentatie, beslissingen,
   logboek, meldingen en run-notities, zoals bij [[release-candidates-staging]]. De agentnotitie
   [[ward]] staat in `gebieden/agents/`, omdat de watcher de agents daar vindt.
+- **`resolved` blijft staan tot er een nieuw aandachtspunt is** (15-12-2026). De runner schrijft de
+  run-notitie bij elke run opnieuw, dus zonder dit kwam een afgehandelde herstart elk uur terug op het
+  dashboard. Vergeleken wordt de tekst van het aandachtspunt (subject, uitkomst, fingerprint): een
+  nieuwe herstart of een andere band is nieuw. Een hersteld punt dat terugkomt, is ook nieuw.

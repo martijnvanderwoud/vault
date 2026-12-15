@@ -79,7 +79,7 @@ LOCKS = WARD / 'locks'  # <check>.lock per check
 RUNS = VAULT / 'gebieden/werk/pompkracht/bewaking/ward-bewaking/runs'
 # Volgorde van de velden in een run-notitie; een gestopte run start je opnieuw met launchd.
 VELDEN = ('description', 'agent', 'onderwerp', 'status', 'started', 'ended', 'reason', 'step', 'aandacht',
-          'resume', 'pid', 'kosten', 'beurten', 'model', 'log', 'notitie')
+          'afgehandeld', 'resume', 'pid', 'kosten', 'beurten', 'model', 'log', 'notitie')
 # PATH zonder mijn shellprofiel, zoals onder launchd: ~/.local/bin voor claude.
 BASIS_PATH = [str(HOME / '.local/bin'), '/opt/homebrew/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin']
 DEFAULT_MODEL = 'claude-opus-5-5'
@@ -364,12 +364,34 @@ def aandacht(naam, per_subject):
     return ['%s: %s, %s' % (subject, *fingerprint(naam, *v)) for subject, v in per_subject.items() if v[0] != 'ok']
 
 
+def run_pad(naam):
+    return RUNS / ('ward-%s.md' % naam)  # uniek in de vault, voor de wikilinks op het dashboard
+
+
+def run_vorige(naam):
+    """De frontmatter van de run-notitie zoals hij nu is, of {} als die er nog niet is."""
+    path = run_pad(naam)
+    return agentruns.notitie_lezen(path)[0] if path.exists() else {}
+
+
+def afgehandelde_punten(vorige):
+    """De aandachtspunten die ik heb afgehandeld door de run op `resolved` te zetten. Tijdens een run en
+    na een mislukte run staan ze in `afgehandeld`, want dan is de status overschreven."""
+    if vorige.get('status') == 'resolved':
+        return vorige.get('aandacht') or []
+    if vorige.get('status') in ('running', 'failed'):
+        return vorige.get('afgehandeld') or []
+    return []
+
+
 def run_schrijven(naam, velden, tekst):
     """Schrijft de run-notitie van deze check opnieuw. Staat `aandacht` niet in `velden` (bij `running`),
-    dan blijft die van de vorige versie. Velden met `None` vallen weg."""
-    path = RUNS / ('ward-%s.md' % naam)  # uniek in de vault, voor de wikilinks op het dashboard
-    vorige = agentruns.notitie_lezen(path)[0] if path.exists() else {}
+    dan blijft die van de vorige versie. Bij `running` en `failed` blijven ook de afgehandelde punten
+    bewaard. Velden met `None` vallen weg."""
+    path, vorige = run_pad(naam), run_vorige(naam)
     fm = dict({'agent': 'ward', 'onderwerp': naam, 'aandacht': vorige.get('aandacht', [])}, **velden)
+    if fm['status'] in ('running', 'failed'):
+        fm['afgehandeld'] = afgehandelde_punten(vorige) or None
     fm = {k: v for k, v in fm.items() if v is not None}
     fm['description'] = agentruns.beschrijving(fm)
     agentruns.notitie_schrijven(path, fm, tekst, VELDEN)
@@ -395,11 +417,14 @@ def run_fout(naam, moment, fout):
 
 
 def run_afsluiten(naam, per_subject, veranderd, moment, gelukt, reden, sessie):
-    """`done`, of `failed` als Ward nodig was en de sessie mislukte."""
+    """`done`, of `failed` als Ward nodig was en de sessie mislukte. Heb ik alle aandachtspunten al
+    afgehandeld, dan blijft de run `resolved`; één nieuw punt maakt hem weer `done`."""
     nodig = sessie is not None
     mislukt = nodig and not gelukt
-    velden = {'status': 'failed' if mislukt else 'done', 'started': moment.isoformat(),
-              'ended': nu_lokaal().isoformat(), 'aandacht': aandacht(naam, per_subject),
+    punten = aandacht(naam, per_subject)
+    afgehandeld = bool(punten) and set(punten) <= set(afgehandelde_punten(run_vorige(naam)))
+    velden = {'status': 'failed' if mislukt else 'resolved' if afgehandeld else 'done', 'started': moment.isoformat(),
+              'ended': nu_lokaal().isoformat(), 'aandacht': punten,
               'reason': 'sessie met Ward mislukt: %s' % reden if mislukt else None,
               'step': 'ward' if mislukt else None, 'resume': resume(naam) if mislukt else None, 'pid': None}
     if nodig:
