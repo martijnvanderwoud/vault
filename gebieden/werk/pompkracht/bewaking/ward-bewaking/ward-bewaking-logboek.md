@@ -385,3 +385,6 @@ watcher of dashboard voor Ward veranderen.
 - Daarna `data/ward/bareos-volumes.csv` erbij: per echte run het aantal volumes per cluster en pool. Offline
   getest (`MetingenInDeRunner`): runs komen onder elkaar, niet bij een dry-run, test of mislukte meting, en
   andere kolommen in het bestand zijn een fout.
+- Tweede run met de hand (13:24, door mij): exit 0, eerste metingen in de CSV. De verwachting dat vooral
+  `MonthlyPool` zou groeien, klopt niet voor Pompkracht: die heeft 2 volumes, `HourlyPoolShortRetention`
+  232. Het totaal was 500, bij de runs van 13:20 en 13:21 nog 501; niet uitgezocht waarom.

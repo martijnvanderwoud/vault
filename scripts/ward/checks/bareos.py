@@ -19,7 +19,7 @@ De details beginnen bij een bevinding met de band of de reden, dan ` | ` en het 
 foutmelding; `fingerprint` geeft het deel voor ` | ` (zoals bij `pvc`).
 
 De check geeft ook het aantal volumes per pool als metingen. De runner zet die bij elke echte run in
-`data/ward/bareos-volumes.csv`, om de groei per pool (zoals `MonthlyPool`) te volgen.
+`data/ward/bareos-volumes.csv`, om de groei per pool te volgen.
 """
 import re
 

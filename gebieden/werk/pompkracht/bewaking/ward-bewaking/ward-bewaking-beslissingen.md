@@ -64,8 +64,8 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   eigen check houdt een fout van `bconsole` los van de PVC's.
 - **Drempels van `bareos`: `warn` onder 20%, `alarm` onder 10%**, voor beide clusters (PKI-1182). Bij
   ongeveer 500 volumes is dat onder de 100 en onder de 50 vrije volumes; op 15-12 had Pompkracht 38,3%
-  (192 van 501). `MonthlyPool` bewaart 185 dagen en beide installaties zijn jonger, dus het gebruik kan
-  nog oplopen.
+  (192 van 501). Bij Pompkracht zitten de meeste volumes in gebruik in `HourlyPoolShortRetention` (232, 24 uur
+  bewaard) en `DailyPoolShortRetention` (71, 7 dagen), niet in `MonthlyPool` (2).
 - **Het verloop van de Bareos-volumes in een CSV in de vault, de logs niet** (PKI-1182). De logs en de
   status in `~/.ward/` zijn machine-uitvoer en zouden elke commit laten groeien. Het aantal volumes per pool
   is wel iets om terug te lezen, en hoort dus bij de data in `data/ward/`. Per pool en niet alleen het

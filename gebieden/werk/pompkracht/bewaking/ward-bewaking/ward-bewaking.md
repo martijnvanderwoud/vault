@@ -146,7 +146,7 @@ de namespace en de drempels. Het subject is `cluster/namespace/scratch-pool`. Al
 als verandering, niet een ander percentage.
 
 Het verloop staat in `data/ward/bareos-volumes.csv`: bij elke echte run per cluster en pool het aantal
-volumes (`tijdstip,cluster,namespace,pool,volumes`), om de groei van bijvoorbeeld `MonthlyPool` te volgen.
+volumes (`tijdstip,cluster,namespace,pool,volumes`), om te zien welke pool groeit.
 Lukte een meting niet, dan staan er geen regels, ook geen nul.
 
 ### Herstarts
