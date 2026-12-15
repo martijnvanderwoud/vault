@@ -19,9 +19,11 @@ of het cluster, bij `certificaten` een TLS-endpoint, bij `bareos` de Scratch poo
 - `schijf`: het gebruik van `/` uit `df -P /`. `warn` vanaf 75%, `alarm` vanaf 90%, en `warn` bij
   een host die niet antwoordt of uitvoer die niet te lezen is. De details beginnen met de band
   (`75% of meer` of `90% of meer`), daarna het percentage en wat er vrij is. Alleen een andere band
-  telt als verandering, niet een ander percentage. Op de k3s-nodes ruimt de kubelet zelf
-  ongebruikte images op boven 70% (tot 60%) en images die een week niet gebruikt zijn (PKI-1160),
-  en zet hij pods uit bij 95%. Een node boven 75% heeft dus een probleem dat image-GC niet oplost.
+  telt als verandering, niet een ander percentage. Op de k3s-nodes van
+  `pompkracht-dev` en `pompkracht-prd` ruimt de kubelet zelf ongebruikte images op boven 70% (tot
+  60%, PKI-1160). Een node daar boven 75% heeft dus een probleem dat image-GC niet oplost. Op de
+  k3s-nodes van `shared-hosting` begint dat pas boven 85% (tot 80%): daar kunnen het bij een `warn`
+  ook gewoon ongebruikte images zijn. Op alle k3s-nodes zet de kubelet pods uit bij 95%.
 - `pvc`: het gebruik van de persistent volume claims die op een k3s-node gemount zijn (CSI-volumes,
   uit `sudo -n df -P -a`), met de naam (`namespace/naam`) uit `k3s kubectl get pv` op de
   server-node van het cluster. Per node: `warn` als een PVC op 80% of meer zit, `alarm` vanaf 90%,

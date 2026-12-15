@@ -83,7 +83,9 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
 - **Drempels van `schijf`: `warn` vanaf 75%, `alarm` vanaf 90%** (PKI-1161). De kubelet ruimt
   sinds PKI-1160 boven 70% zelf ongebruikte images op (tot 60%) en zet pods uit bij 95%
   (`evictionHard` 5% in de k3s-standaard). Boven 75% lost image-GC het dus niet op; 90% laat nog
-  ruimte om in te grijpen voor de evictie. Dezelfde drempels gelden voor de HAProxy-hosts, die geen
+  ruimte om in te grijpen voor de evictie. Nagekeken op 2026-12-15: `df` en de kubelet schelen
+  minder dan 1 procentpunt, dus de drempels blijven staan. Uitzondering is shared-hosting, dat niet
+  onder PKI-1160 valt: daar begint image-GC pas boven 85%. Dezelfde drempels gelden voor de HAProxy-hosts, die geen
   k3s hebben. Uitvoer van `df` die niet te lezen is, is `warn` met de reden, nooit `ok`.
 - **Herstarts: elke bevinding een eigen subject** (PKI-1172): de sleutel
   `namespace/workload/container/reden/exitcode`, met in de fingerprint alleen de tijd van de laatste

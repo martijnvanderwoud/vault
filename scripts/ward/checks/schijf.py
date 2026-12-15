@@ -1,8 +1,9 @@
 """Schijfcheck: het gebruik van `/` per host, uit `df -P /` (PKI-1161).
 
 `warn` vanaf de drempel `warn` in de referentie, `alarm` vanaf `alarm` (in procenten). De kubelet
-ruimt sinds PKI-1160 zelf ongebruikte images op boven 70% en zet pods uit bij 95%, dus een k3s-node
-die boven de `warn`-drempel blijft, heeft een probleem dat image-GC niet oplost. `warn` ook bij een
+ruimt op pompkracht-dev en pompkracht-prd zelf ongebruikte images op boven 70% (PKI-1160), dus een
+node daar die boven de `warn`-drempel blijft, heeft een probleem dat image-GC niet oplost. Op
+shared-hosting begint dat pas boven 85%. Pods gaan overal uit bij 95%. `warn` ook bij een
 host die niet antwoordt en bij uitvoer die niet te lezen is, nooit `ok`.
 
 Het percentage verandert elke dag. Daarom begint `details` bij `warn` en `alarm` met de band

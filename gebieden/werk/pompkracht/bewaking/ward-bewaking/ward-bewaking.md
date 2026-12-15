@@ -88,8 +88,8 @@ De drempels van `schijf` staan in de referentie (`warn` en `alarm`, in procenten
 alleen een andere band als verandering (`75% of meer`, `90% of meer`), niet een ander percentage:
 een host die boven 75% blijft, levert niet elke dag een mail op. Het aandachtspunt op het dashboard
 noemt daarom alleen de band; het percentage en wat er vrij is, staan in de run-notitie
-`runs/ward-schijf.md`. Op de k3s-nodes ruimt de kubelet zelf images op boven 70% en zet hij pods uit
-bij 95% (PKI-1160).
+`runs/ward-schijf.md`. Op de k3s-nodes van dev en prd ruimt de kubelet zelf images op boven 70%
+(PKI-1160), op die van shared-hosting pas boven 85%; pods zet hij overal uit bij 95%.
 
 De check `pvc` werkt hetzelfde: drempels `warn` en `alarm` in de referentie, en alleen een andere
 bevinding telt (welke PVC in welke band zit), niet een ander percentage. In de referentie staat ook
@@ -221,8 +221,9 @@ laptop, en `Stil` na een paar uur zou elke ochtend vals alarm zijn.
   ik `model` in de referentie aan.
 - **`alarm`, schijf 90% of meer:** vandaag ingrijpen, want bij 95% zet de kubelet pods uit. In de
   melding staat waar de ruimte zit (containerd-images of `/var/log`).
-- **`warn`, schijf 75% of meer:** binnen een paar dagen uitzoeken wat er groeit. Image-GC lost het
-  niet op, dus het zijn images in gebruik, logs of iets anders.
+- **`warn`, schijf 75% of meer:** binnen een paar dagen uitzoeken wat er groeit. Op dev en
+  prd lost image-GC het niet op, dus zijn het images in gebruik, logs of iets anders. Op
+  shared-hosting ruimt de kubelet pas boven 85% op, dus daar kunnen het ook ongebruikte images zijn.
 - **`alarm`, PVC 90% of meer:** vandaag de PVC vergroten of opruimen; een volle PVC laat de
   database of app vastlopen.
 - **`warn`, PVC 80% of meer:** binnen een paar dagen vergroten of uitzoeken wat er groeit. Rond 60%
