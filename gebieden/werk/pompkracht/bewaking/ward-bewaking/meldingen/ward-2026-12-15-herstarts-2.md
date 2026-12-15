@@ -1,9 +1,11 @@
 ---
-description: "Ward 2026-12-15 - warn, golf herstarts in pompkracht-prd om 15:38 doordat de API-server op k3s-0 kort weg was, vrijwel zeker een herstart van k3s"
+description: "Ward 2026-12-15 - warn, golf herstarts in pompkracht-prd om 15:38 doordat de API-server op k3s-0 kort weg was, vrijwel zeker een herstart van k3s; oorzaak: uitrol van PKI-1160, afgehandeld"
 tags:
   - "ward"
 ---
 # Ward 2026-12-15: golf herstarts door korte uitval API-server
+
+**Afgehandeld (2026-12-15):** de golf was het gevolg van de uitrol van PKI-1160 door Martijn. Er is geen verdere actie nodig voor de herstarts.
 
 ## Bevinding
 
