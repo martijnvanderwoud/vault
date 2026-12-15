@@ -130,6 +130,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w51-iam]] — Debbie-run iam, gestart 2026-12-15 07:44: done (PKIAM-856)
 - [[2026-w51-notifications]] — Debbie-run notifications, gestart 2026-12-15 07:50: done (PN-72)
 - [[2026-w51-portal-worker-ui]] — Debbie-run portal-worker-ui, gestart 2026-12-14 08:01: done (PKP-1017)
+- [[2026-w51-profile-presentation-design]] — Debbie-run profile-presentation-design, gestart 2026-12-15 15:34: done (PRC-74)
 - [[2026-w51-react-notifications]] — Debbie-run react-notifications, gestart 2026-12-14 08:03: done (PRC-73)
 - [[2026-w51-roep]] — Debbie-run roep, gestart 2026-12-14 19:25: done (ROEP-1098)
 - [[2026-w51-rostering-api-2]] — Debbie-run rostering-api, gestart 2026-12-14 19:33: done (RPAAS-556)
