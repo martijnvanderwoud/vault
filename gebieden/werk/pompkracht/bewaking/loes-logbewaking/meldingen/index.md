@@ -15,3 +15,4 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[loes-2026-12-12]] — Loes 2026-12-12 - 4 nieuw, FlexService (onlinevestiging) onbereikbaar voor cata en more sinds 11:48
 - [[loes-2026-12-13]] — Loes 2026-12-13 - 1 nieuw, ats logt een afgebroken download (broken pipe) als ERROR
 - [[loes-2026-12-14]] — Loes 2026-12-14 - 2 nieuw, allebei scannerverkeer van bots, niets aan de hand
+- [[loes-2026-12-15]] — Loes 2026-12-15 - 3 nieuw, notifications herstartte twee keer doordat KurrentDB even weg was; hersteld, mogelijk een gemist Kafka-bericht
