@@ -23,6 +23,10 @@ import sys
 import urllib.parse
 
 
+# Staat in de waarschuwing bovenaan de notitie; productie_youtrack.py zoekt er na de opruiming op.
+OPEN_TEKST = 'subtaak/subtaken die nog niet af zijn'
+
+
 def laad(naam):
     spec = importlib.util.spec_from_file_location(
         naam, os.path.join(os.path.dirname(os.path.abspath(__file__)), naam + '.py'))
@@ -194,8 +198,8 @@ def markdown(releases, issues, branches, statussen, rc):
         for repo, a in afwijkingen:
             regels.append('> - **%s**: %s' % (repo, a))
         for h in open_issues:
-            regels.append('> - **%s** heeft %d subtaak/subtaken die nog niet af zijn: daar blijft het hoofdissue '
-                          'op het bord staan' % (h['id'], len(h['open'])))
+            regels.append('> - **%s** heeft %d %s: daar blijft het hoofdissue op het bord staan' % (
+                h['id'], len(h['open']), OPEN_TEKST))
         regels.append('')
 
     regels += ['## Releases', '', 'Overzicht van %s.' % vandaag, '',

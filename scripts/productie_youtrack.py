@@ -8,7 +8,9 @@ Per hoofdissue met de tag `release candidate`:
 
 Zonder --uitvoeren is het een droge run: alleen de lijst, niets wordt gewijzigd.
 Gebruik: productie_youtrack.py [--uitvoeren] [--uit BESTAND]
-De sectie `youtrack` komt in de uitrolnotitie (standaard die van vandaag).
+De sectie `youtrack` komt in de uitrolnotitie (standaard die van vandaag). Met --uitvoeren worden ook
+de waarschuwing bovenaan en de kolom "Nog niet af" bijgewerkt voor hoofdissues waarvan de subtaken
+sinds het overzicht zijn afgerond. Eerdere opruimingen blijven in de sectie staan, de nieuwe komt eronder.
 """
 import datetime
 import importlib.util
@@ -35,6 +37,8 @@ so = po.so
 BORD = 'Pompkracht Kanban Board'
 SPRINT = 'Kanban workflow'
 START, EIND = '<!-- youtrack:start -->', '<!-- youtrack:eind -->'
+AF_TEKST = 'stond open bij het overzicht en is af bij de opruiming'
+BLIJVEN = 'Blijven staan, met de tag, omdat een subtaak nog niet af is:'
 UITROLLEN = os.path.expanduser('~/vault/gebieden/werk/pompkracht/releases/productie-releases/uitrollen')
 YOUTRACK = 'https://crimsoncricket.myjetbrains.com/youtrack/issue/'
 
@@ -132,7 +136,7 @@ def sectie(hoofdissues, resultaten, problemen, droog):
         regels.append('| %s %s | %s | %s → %s | %s | %s |' % (
             link(h['id']), h['summary'].replace('|', '\\|'), h['type'], h['state'], h['doel'], subs, laatste))
     if blijven:
-        regels += ['', 'Blijven staan, met de tag, omdat een subtaak nog niet af is:', '']
+        regels += ['', BLIJVEN, '']
         for h in blijven:
             regels.append('- %s %s: %s' % (link(h['id']), h['summary'], ', '.join(
                 '%s (%s)' % (link(s['id']), s['state']) for s in h['open'])))
@@ -140,15 +144,66 @@ def sectie(hoofdissues, resultaten, problemen, droog):
     return '\n'.join(regels)
 
 
+def eerdere_opruimingen(oud):
+    """Haalt de eerdere opruimingen uit de bestaande sectie.
+
+    Een droge run vervalt, net als een opruiming zonder hoofdissues. De lijst met wat bleef staan ook:
+    de nieuwe run geeft daarvan de actuele stand.
+    """
+    blokken = re.split(r'^(?=Opgeruimd op |Droge run van )', oud.replace(EIND, ''), flags=re.M)[1:]
+    return [b.split(BLIJVEN)[0].rstrip('\n') for b in blokken if b.startswith('Opgeruimd op ') and '\n| [' in b]
+
+
 def schrijf_sectie(pad, tekst):
-    """Vervangt de eigen sectie, of zet hem vóór de eerste ##."""
+    """Werkt de eigen sectie bij met behoud van eerdere opruimingen, of zet hem vóór de eerste ##."""
     inhoud = open(pad).read() if os.path.exists(pad) else ''
     if START in inhoud and EIND in inhoud:
+        eerder = eerdere_opruimingen(inhoud[inhoud.index(START):inhoud.index(EIND)])
+        kop = START + '\n## YouTrack\n\n'
+        tekst = kop + '\n\n'.join(eerder + [tekst[len(kop):]])
         inhoud = inhoud[:inhoud.index(START)] + tekst + inhoud[inhoud.index(EIND) + len(EIND):]
     else:
         m = re.search(r'^## ', inhoud, re.M)
         inhoud = (inhoud[:m.start()] + tekst + '\n\n' + inhoud[m.start():]) if m else inhoud.rstrip('\n') + '\n\n' + tekst + '\n'
     open(pad, 'w').write(inhoud)
+
+
+def werk_overzicht_bij(inhoud, ids, datum):
+    """Werkt de waarschuwing en de tabel Hoofdissues van het overzicht bij voor hoofdissues zonder open subtaak.
+
+    Geeft de nieuwe inhoud en de meldingen terug over wat niet in de notitie te vinden was.
+    """
+    regels = inhoud.split('\n')
+    if '## Hoofdissues' not in regels:
+        return inhoud, ['sectie "## Hoofdissues" niet gevonden, overzicht niet bijgewerkt']
+    tabel = regels.index('## Hoofdissues')
+    meldingen = []
+    for id_ in ids:
+        rijen = [n for n in range(tabel, len(regels)) if regels[n].startswith('| %s ' % id_)]
+        if len(rijen) != 1:
+            meldingen.append('%s staat %d keer in de tabel Hoofdissues, verwacht 1' % (id_, len(rijen)))
+            continue
+        m = re.fullmatch(r'(.* \| )(.+) \|', regels[rijen[0]])
+        if not m:
+            meldingen.append('%s: rij in de tabel Hoofdissues niet herkend' % id_)
+            continue
+        if m.group(2).startswith('-'):  # niets open bij het overzicht, of al bijgewerkt
+            continue
+        subtaken = ', '.join(s.split(' ')[0] for s in m.group(2).split('<br>'))
+        waarschuwing = [n for n in range(tabel) if regels[n].startswith('> - **%s** heeft ' % id_)
+                        and po.OPEN_TEKST in regels[n]]
+        if len(waarschuwing) != 1:
+            meldingen.append('%s: %d waarschuwingen over open subtaken, verwacht 1' % (id_, len(waarschuwing)))
+            continue
+        regels[rijen[0]] = '%s- (%s afgerond na het overzicht) |' % (m.group(1), subtaken)
+        regels[waarschuwing[0]] = '> - **%s**: %s %s (%s)' % (id_, subtaken, AF_TEKST, datum)
+    if '> [!warning] Let op' in regels:
+        kop = eind = regels.index('> [!warning] Let op')
+        while regels[eind + 1].startswith('> - '):
+            eind += 1
+        if eind > kop and all(AF_TEKST in r for r in regels[kop + 1:eind + 1]):
+            regels[kop] = '> [!success] Afgerond'
+    return '\n'.join(regels), meldingen
 
 
 def main():
@@ -172,12 +227,20 @@ def main():
         problemen = controle(hoofdissues)
     schrijf_sectie(uit, sectie(hoofdissues, resultaten, problemen, droog))
     opruimen = [h for h in hoofdissues if not h['open']]
+    meldingen = []
+    if not droog:
+        inhoud, meldingen = werk_overzicht_bij(
+            open(uit).read(), [h['id'] for h in opruimen], datetime.date.today().isoformat())
+        open(uit, 'w').write(inhoud)
     print('%s: %d hoofdissues opruimen (%d Released, %d Done), %d subtaken van het bord, %d blijven staan%s' % (
         'droog' if droog else 'uitgevoerd', len(opruimen), sum(h['doel'] == 'Released' for h in opruimen),
         sum(h['doel'] == 'Done' for h in opruimen), sum(s['op_bord'] for h in opruimen for s in h['subtaken']),
         len(hoofdissues) - len(opruimen), '' if droog else ', %d problemen bij de controle' % len(problemen)))
     for p in problemen:
         print('  ' + p)
+    for m in meldingen:
+        print('  overzicht in de notitie: ' + m)
 
 
-main()
+if __name__ == '__main__':
+    main()

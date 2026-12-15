@@ -164,10 +164,13 @@ subtaak nog open is (met die subtaak). Na mijn akkoord:
 ```
 
 Het script leest daarna terug wat er nog op het bord staat, welke issues de tag nog hebben en of
-de state klopt; problemen staan in de notitie en in de uitvoer.
+de state klopt; problemen staan in de notitie en in de uitvoer. Het werkt ook de waarschuwing
+bovenaan de notitie en de kolom "Nog niet af" bij voor subtaken die sinds het overzicht af zijn.
+Meldingen die beginnen met "overzicht in de notitie" betekenen dat dit niet lukte: leg ze aan me voor.
 
 Bleef er een hoofdissue staan met een open subtaak, dan houdt het de tag. Ruim het later op door
-het script opnieuw te draaien (eerst droog) zodra ik zeg dat de subtaak af is.
+het script opnieuw te draaien (eerst droog) zodra ik zeg dat de subtaak af is. De eerdere opruiming
+blijft in de notitie staan, de nieuwe komt eronder.
 
 ## 6. Afsluiten
 

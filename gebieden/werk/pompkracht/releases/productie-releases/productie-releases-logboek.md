@@ -130,3 +130,12 @@ Hoe [[productie-releases]] tot stand kwam. De beslissingen die eruit volgden, st
 - Skill `productie-release` gemaakt naar het model van `staging-release-candidates`: stoppunten na het
   overzicht, bij afwijkingen na het klaarzetten, na de infra-PR (uitrol en subtaken na de uitrol) en na
   de droge run van de opruiming. Hervatten via `state.json`, `infra.json` en de sectie YouTrack.
+
+## 2026-12-15, `productie_youtrack.py` werkt ook het overzicht bij
+
+- De notitie [[uitrollen/2026-12-01|2026-12-01]] meldde nog open subtaken bij PA-1078 en PKP-685, terwijl die
+  op 2026-12-01 al af waren: het script verving alleen de sectie YouTrack. De notitie is met de hand bijgewerkt.
+- Met `--uitvoeren` werkt het script nu ook de waarschuwing bovenaan en de kolom "Nog niet af" bij. Staat een
+  hoofdissue niet zoals verwacht in de notitie, dan meldt de uitvoer dat.
+- Opnieuw draaien (voor een hoofdissue dat bleef staan) verving de hele sectie YouTrack. Nu blijven eerdere
+  opruimingen staan en komt de nieuwe eronder; alleen een droge run en de oude lijst "Blijven staan" vervallen.
