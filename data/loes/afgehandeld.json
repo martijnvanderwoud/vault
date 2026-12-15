@@ -89,5 +89,26 @@
     "level": "ERROR",
     "bericht": "Unexpected REST controller error",
     "notitie": "Catch-all in RESTExceptionHandler without an own stack frame; this time a client that aborted a byte[] download (ClientAbortException: Broken pipe, once on 2026-12-13). Errors from our own code get their own fingerprint via the nl.pompkracht frame. Kept known, not ignored: a peak counts. No issue for a dedicated handler unless it comes back in a peak. (decided 2026-12-14)"
+  },
+  {
+    "fingerprint": "f857549f3cf5",
+    "app": "notifications",
+    "level": "ERROR",
+    "bericht": "Maximum discovery attempt count reached: <n>",
+    "notitie": "KurrentDB restarted on 2026-12-15 08:21 (CET) during planned maintenance; notifications lost the connection, was restarted by Kubernetes and recovered by itself. No Kafka message lost: none on the topic between 08:20 and 08:23. Kept known, not ignored: a peak means KurrentDB is down. Follow-up: PN-73 (do not commit the Kafka offset when processing fails). (decided 2026-12-15)"
+  },
+  {
+    "fingerprint": "d07672b42227",
+    "app": "notifications",
+    "level": "ERROR",
+    "bericht": "",
+    "notitie": "KurrentDB restarted on 2026-12-15 08:21 (CET) during planned maintenance; notifications lost the connection, was restarted by Kubernetes and recovered by itself. No Kafka message lost: none on the topic between 08:20 and 08:23. Kept known, not ignored: a peak means KurrentDB is down. Follow-up: PN-73 (do not commit the Kafka offset when processing fails). (decided 2026-12-15)"
+  },
+  {
+    "fingerprint": "01f47dc25447",
+    "app": "notifications",
+    "level": "WARN",
+    "bericht": "An exception happened when fetching server supported features. Retrying connection attempt.",
+    "notitie": "KurrentDB restarted on 2026-12-15 08:21 (CET) during planned maintenance; notifications lost the connection, was restarted by Kubernetes and recovered by itself. No Kafka message lost: none on the topic between 08:20 and 08:23. Kept known, not ignored: a peak means KurrentDB is down. Follow-up: PN-73 (do not commit the Kafka offset when processing fails). (decided 2026-12-15)"
   }
 ]
