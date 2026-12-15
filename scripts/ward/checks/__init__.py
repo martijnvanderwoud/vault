@@ -13,6 +13,10 @@
   met de geschiedenis van de vorige run of None bij de eerste, en geeft hij
   (uitkomsten, geschiedenis, inventaris) terug. De runner bewaart de geschiedenis; een inventaris
   (Markdown, of None) schrijft hij als melding.
+- optioneel `METINGEN = (bestand, kolommen)`, voor een check waarvan het verloop bewaard blijft (zoals
+  `bareos`): dan geeft hij (uitkomsten, metingen) terug, met per meting een tuple in de volgorde van de
+  kolommen. De runner zet ze bij elke echte run, met het tijdstip ervoor, onderaan data/ward/<bestand>.
+  Niet samen met `GESCHIEDENIS`.
 
 Een nieuwe check komt in `CHECKS` en krijgt een eigen launchd-job (scripts/ward/).
 """

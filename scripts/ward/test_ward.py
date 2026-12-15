@@ -149,7 +149,7 @@ class PerCheck(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         for naam, waarde in (('LOCKS', self.tmp / 'locks'), ('RUNS', self.tmp / 'runs'),
-                             ('MELDINGEN', self.tmp / 'meldingen'), ('LOGS', self.tmp / 'logs')):
+                             ('MELDINGEN', self.tmp / 'meldingen'), ('LOGS', self.tmp / 'logs'), ('METINGEN', self.tmp)):
             patcher = mock.patch.object(ward_runner, naam, waarde)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -869,7 +869,8 @@ class Bareos(unittest.TestCase):
         uitvoer = {'prd-srv': prd, 'shared-srv': shared or pools_uit(Scratch=400, HourlyPool=100)}
         with mock.patch.object(bareos.ssh, 'op_alle', side_effect=lambda hosts, commando: {
                 h: (0, uitvoer[h], '') if isinstance(uitvoer[h], str) else uitvoer[h] for h in hosts}):
-            return bareos.check(list(hosts_), ref or self.ref())
+            uitkomsten, self.metingen = bareos.check(list(hosts_), ref or self.ref())
+            return uitkomsten
 
     def test_gemeten_stand_van_15_december(self):
         self.assertEqual(self.check(pools_uit(Scratch=192, HourlyPool=200, MonthlyPool=109)), {
@@ -900,8 +901,14 @@ class Bareos(unittest.TestCase):
             self.assertEqual((uitkomst, bareos.fingerprint(details)), ('warn', 'uitvoer van bconsole niet te lezen'))
             self.assertIn(reden, details)
 
+    def test_metingen_per_pool(self):
+        self.check(pools_uit(Scratch=192, MonthlyPool=109))
+        self.assertEqual(self.metingen, [('prd', 'prd-1', 'MonthlyPool', 109), ('prd', 'prd-1', 'Scratch', 192),
+                                         ('shared', 'prd-1', 'HourlyPool', 100), ('shared', 'prd-1', 'Scratch', 400)])
+
     def test_fout_in_een_cluster_raakt_het_andere_niet(self):
         uitkomsten = self.check((255, '', 'Connection timed out'))
+        self.assertEqual({m[0] for m in self.metingen}, {'shared'})  # geen nul voor wat niet gemeten is
         self.assertEqual(uitkomsten[self.A], ('warn', 'onbereikbaar: Connection timed out'))
         self.assertEqual(uitkomsten[self.B][0], 'ok')
         uitkomst, details = self.check((1, '', 'deployments.apps "bareos-director" not found'))[self.A]
@@ -926,6 +933,44 @@ class Bareos(unittest.TestCase):
         servers = {d['server'] for d in referentie['bareos']['clusters'].values()}
         self.assertEqual(servers, {'pompkracht-prd-k3s-0', 'shared-hosting-k3s-0'})
         self.assertLessEqual(servers, set(referentie['hosts']))
+
+
+class MetingenInDeRunner(PerCheck):
+    """De CSV met het verloop (PKI-1182)."""
+
+    def draai(self, uitvoer=None, **args):
+        uitvoer = uitvoer or (0, pools_uit(Scratch=400, MonthlyPool=100), '')
+        with mock.patch.object(bareos.ssh, 'op_alle', side_effect=lambda hosts, _: {h: uitvoer for h in hosts}), \
+                mock.patch.object(ward_runner.ssh, 'hosts', return_value=['pompkracht-prd-k3s-0', 'shared-hosting-k3s-0']), \
+                mock.patch.object(ward_runner, 'ward_starten', return_value=(False, 'x', {'model': 'x', 'log': 'l', 'notitie': 'n'})), \
+                redirect_stdout(io.StringIO()), mock.patch('sys.stderr', io.StringIO()):
+            return ward_runner.check_verwerken('bareos', self.args(**args), None, self.tmp / 'status')
+
+    @property
+    def csv(self):
+        return self.tmp / 'bareos-volumes.csv'
+
+    def test_elke_echte_run_komt_eronder(self):
+        self.assertEqual(self.draai(), 0)
+        self.assertEqual(self.draai((0, pools_uit(Scratch=10, MonthlyPool=490), '')), 2)  # ook als Ward mislukt
+        regels = self.csv.read_text().splitlines()
+        self.assertEqual(regels[0], 'tijdstip,cluster,namespace,pool,volumes')
+        self.assertEqual([r.split(',', 1)[1] for r in regels[1:]], [
+            '%s,prd-1,%s,%d' % (cluster, pool, n) for aantallen in ((100, 400), (490, 10))
+            for cluster in ('pompkracht-prd', 'shared-hosting') for pool, n in zip(('MonthlyPool', 'Scratch'), aantallen)])
+
+    def test_niet_bij_een_dry_run_test_of_zonder_meting(self):
+        self.draai(dry_run=True)
+        andere = self.tmp / 'ref.json'
+        andere.write_text(ward_runner.REFERENTIE.read_text())
+        self.draai(referentie=andere)
+        self.draai((255, '', 'timeout'))
+        self.assertFalse(self.csv.exists())
+
+    def test_andere_kolommen_is_een_fout(self):
+        self.csv.write_text('datum,iets\n')
+        self.assertEqual(self.draai(), ward_runner.FOUT)
+        self.assertEqual(self.csv.read_text(), 'datum,iets\n')
 
 
 class Runner(unittest.TestCase):

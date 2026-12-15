@@ -17,6 +17,9 @@ onder `alarm` (in procenten). `warn` ook bij een server-node die niet antwoordt 
 
 De details beginnen bij een bevinding met de band of de reden, dan ` | ` en het percentage of de
 foutmelding; `fingerprint` geeft het deel voor ` | ` (zoals bij `pvc`).
+
+De check geeft ook het aantal volumes per pool als metingen. De runner zet die bij elke echte run in
+`data/ward/bareos-volumes.csv`, om de groei per pool (zoals `MonthlyPool`) te volgen.
 """
 import re
 
@@ -26,6 +29,7 @@ from .pvc import SCHEIDING, laatste_regel
 
 NAAM = 'bareos'
 POOL = 'Scratch'
+METINGEN = ('bareos-volumes.csv', ('cluster', 'namespace', 'pool', 'volumes'))
 NAMESPACE = re.compile(r'^[a-z0-9]([a-z0-9-]*[a-z0-9])?$')
 
 
@@ -66,22 +70,23 @@ def pools_lezen(stdout):
 
 
 def beoordeel(uitvoer, drempels):
-    """(uitkomst, details) voor één cluster: `uitvoer` is (returncode, stdout, stderr) van het commando."""
+    """(uitkomst, details, pools) voor één cluster: `uitvoer` is (returncode, stdout, stderr) van het
+    commando, `pools` de aantallen per pool, of {} als die niet te lezen zijn."""
     returncode, stdout, stderr = uitvoer
     if returncode == 255:
-        return 'warn', 'onbereikbaar: %s' % laatste_regel(stderr, standaard='onbekende ssh-fout')
+        return 'warn', 'onbereikbaar: %s' % laatste_regel(stderr, standaard='onbekende ssh-fout'), {}
     if returncode != 0:
-        return 'warn', 'pools niet op te halen%s%s (exit %d)' % (SCHEIDING, laatste_regel(stderr, stdout), returncode)
+        return 'warn', 'pools niet op te halen%s%s (exit %d)' % (SCHEIDING, laatste_regel(stderr, stdout), returncode), {}
     try:
         pools = pools_lezen(stdout)
     except ValueError as e:
-        return 'warn', 'uitvoer van bconsole niet te lezen%s%s' % (SCHEIDING, e)
+        return 'warn', 'uitvoer van bconsole niet te lezen%s%s' % (SCHEIDING, e), {}
     vrij, totaal = pools[POOL], sum(pools.values())
     tekst = '%.1f%% van de volumes in %s (%d van %d)' % (100 * vrij / totaal, POOL, vrij, totaal)
     for uitkomst in ('alarm', 'warn'):
         if 100 * vrij < drempels[uitkomst] * totaal:
-            return uitkomst, 'minder dan %d%% in %s%s%s' % (drempels[uitkomst], POOL, SCHEIDING, tekst)
-    return 'ok', tekst
+            return uitkomst, 'minder dan %d%% in %s%s%s' % (drempels[uitkomst], POOL, SCHEIDING, tekst), pools
+    return 'ok', tekst, pools
 
 
 def fingerprint(details):
@@ -90,6 +95,7 @@ def fingerprint(details):
 
 
 def check(hosts, referentie):
+    """(uitkomsten, metingen), zie METINGEN."""
     if not referentie['clusters']:
         raise ValueError('bareos: geen clusters in de referentie')
     for cluster, deel in referentie['clusters'].items():
@@ -97,11 +103,13 @@ def check(hosts, referentie):
             raise ValueError('bareos: bij %s moet gelden 0 < alarm (%s) < warn (%s) < 100' % (
                 cluster, deel['alarm'], deel['warn']))
         commando(deel['namespace'])
-    result = {}
+    result, metingen = {}, []
     for cluster, deel in referentie['clusters'].items():
         subject, server = '%s/%s/scratch-pool' % (cluster, deel['namespace']), deel['server']
         if server not in hosts:
             result[subject] = ('warn', 'server-node %s staat niet in %s' % (server, ssh.SSH_CONFIG))
             continue
-        result[subject] = beoordeel(ssh.op_alle([server], commando(deel['namespace']))[server], deel)
-    return result
+        uitkomst, details, pools = beoordeel(ssh.op_alle([server], commando(deel['namespace']))[server], deel)
+        result[subject] = (uitkomst, details)
+        metingen += [(cluster, deel['namespace'], pool, aantal) for pool, aantal in sorted(pools.items())]
+    return result, metingen

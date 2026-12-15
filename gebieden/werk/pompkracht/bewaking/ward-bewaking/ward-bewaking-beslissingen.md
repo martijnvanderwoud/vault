@@ -66,6 +66,10 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   ongeveer 500 volumes is dat onder de 100 en onder de 50 vrije volumes; op 15-12 had Pompkracht 38,3%
   (192 van 501). `MonthlyPool` bewaart 185 dagen en beide installaties zijn jonger, dus het gebruik kan
   nog oplopen.
+- **Het verloop van de Bareos-volumes in een CSV in de vault, de logs niet** (PKI-1182). De logs en de
+  status in `~/.ward/` zijn machine-uitvoer en zouden elke commit laten groeien. Het aantal volumes per pool
+  is wel iets om terug te lezen, en hoort dus bij de data in `data/ward/`. Per pool en niet alleen het
+  percentage, anders is niet te zien welke pool groeit.
 - **Namen van de PVC's via `k3s kubectl` op de server-node, niet via een tunnel** (PKI-1162). Een
   tunnel vanaf de laptop vraagt eigen lokale poorten (anders botst hij met de tunnels uit het
   infra-project) en een tunnelproces dat ook na een afgebroken run opgeruimd moet worden. Over SSH

@@ -45,9 +45,13 @@ schrijft die na elke geslaagde check, ook als de sessie met Ward daarna mislukt 
 dan nog in de geschiedenis, en de oude status laat de volgende run hem opnieuw zien); niet bij
 `--dry-run` of een test. Geeft de check bij de eerste run een inventaris, dan schrijft de runner die in
 gebieden/werk/pompkracht/bewaking/ward-bewaking/meldingen/, zonder sessie met Ward; bij `--dry-run` toont hij hem.
+Een check met metingen (`METINGEN` in de module, zoals `bareos`) krijgt per echte run regels in een CSV in
+data/ward/, ook als de sessie met Ward daarna mislukt; niet bij `--dry-run` of een test.
 """
 import argparse
+import csv
 import fcntl
+import io
 import json
 import os
 import subprocess
@@ -67,6 +71,7 @@ from checks import CHECKS, PER_NAAM, UITKOMSTEN  # noqa: E402
 
 VAULT = Path(__file__).resolve().parent.parent.parent
 REFERENTIE = VAULT / 'data/ward/baseline.json'
+METINGEN = VAULT / 'data/ward'  # CSV's met het verloop, zie `metingen_schrijven`
 HEADLESS = Path(__file__).resolve().parent / 'headless'
 MAIL_HOOK = VAULT / 'scripts/agent_mail_hook.py'
 MELDINGEN = VAULT / 'gebieden/werk/pompkracht/bewaking/ward-bewaking/meldingen'  # bevindingen en herstel, de geschiedenis van Ward
@@ -110,14 +115,33 @@ def geschiedenis_lezen(path):
         raise ValueError('geschiedenis %s niet te lezen: %s' % (path, e)) from e
 
 
+def metingen_schrijven(naam, metingen, moment):
+    """Zet de metingen van een check onderaan zijn CSV in METINGEN, met het tijdstip ervoor. Een bestand
+    met andere kolommen is een fout: anders staan de waarden stil onder de verkeerde kop."""
+    bestand, kolommen = PER_NAAM[naam].METINGEN
+    path, kop = METINGEN / bestand, ('tijdstip',) + tuple(kolommen)
+    tekst = path.read_text() if path.exists() else ','.join(kop) + '\n'
+    if tekst.split('\n', 1)[0] != ','.join(kop) or not tekst.endswith('\n'):
+        raise ValueError('%s: andere kolommen dan %s, of een afgebroken laatste regel' % (path, ','.join(kop)))
+    uit = io.StringIO()
+    for meting in metingen:
+        if len(meting) != len(kolommen):
+            raise ValueError('%s: meting %r past niet bij de kolommen' % (naam, meting))
+        csv.writer(uit, lineterminator='\n').writerow((moment.isoformat(),) + tuple(meting))
+    agentruns.atomair_schrijven(path, tekst + uit.getvalue())
+
+
 def draaien(naam, referentie, geschiedenis=None):
-    """(uitkomsten, geschiedenis, inventaris) voor één check: uitkomsten als {subject: (uitkomst,
-    details)}. Een check zonder geschiedenis geeft (uitkomsten, None, None); `geschiedenis` is dan
-    niet nodig."""
+    """(uitkomsten, geschiedenis, inventaris, metingen) voor één check: uitkomsten als {subject:
+    (uitkomst, details)}. Wat een check niet heeft, is None; `geschiedenis` is alleen nodig voor een
+    check met een geschiedenis."""
     check = PER_NAAM[naam]
     if getattr(check, 'GESCHIEDENIS', False):
-        return check.check(ssh.hosts(), referentie[naam], geschiedenis_lezen(geschiedenis))
-    return check.check(ssh.hosts(), referentie[naam]), None, None
+        return (*check.check(ssh.hosts(), referentie[naam], geschiedenis_lezen(geschiedenis)), None)
+    if hasattr(check, 'METINGEN'):
+        uitkomsten, metingen = check.check(ssh.hosts(), referentie[naam])
+        return uitkomsten, None, None, metingen
+    return check.check(ssh.hosts(), referentie[naam]), None, None, None
 
 
 def ergste(per_subject):
@@ -460,13 +484,13 @@ def check_verwerken(naam, args, nagemaakt, status_map):
         if dashboard:
             run_starten(naam, moment)
         try:
-            geschiedenis = inventaris = None
+            geschiedenis = inventaris = metingen = None
             if nagemaakt is not None:
                 uitkomsten = {s: tuple(v) for s, v in nagemaakt[naam].items()}
             else:
                 # De geschiedenis komt ook bij een test met een andere referentie uit de echte statusmap.
-                uitkomsten, geschiedenis, inventaris = draaien(naam, json.loads(args.referentie.read_text()),
-                                                               geschiedenis_pad(naam, status_map or STATUS))
+                uitkomsten, geschiedenis, inventaris, metingen = draaien(
+                    naam, json.loads(args.referentie.read_text()), geschiedenis_pad(naam, status_map or STATUS))
             tonen(naam, uitkomsten)
             # Zonder status (een test) telt alles wat niet ok is als verandering.
             veranderd = veranderingen(naam, status_lezen(status) if status else {}, uitkomsten)
@@ -474,6 +498,8 @@ def check_verwerken(naam, args, nagemaakt, status_map):
                 status.parent.mkdir(parents=True, exist_ok=True)
                 agentruns.atomair_schrijven(geschiedenis_pad(naam, status_map),
                                             json.dumps(geschiedenis, indent=1, ensure_ascii=False) + '\n')
+            if metingen and status and not args.dry_run and args.referentie == REFERENTIE:
+                metingen_schrijven(naam, metingen, moment)
             if inventaris is not None:
                 if status and not args.dry_run:
                     notitie = inventaris_noteren(naam, inventaris, moment)

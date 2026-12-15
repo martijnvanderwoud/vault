@@ -145,6 +145,10 @@ zonder tunnel of kubectl-context. In de referentie (`bareos.clusters`) staan per
 de namespace en de drempels. Het subject is `cluster/namespace/scratch-pool`. Alleen een andere band telt
 als verandering, niet een ander percentage.
 
+Het verloop staat in `data/ward/bareos-volumes.csv`: bij elke echte run per cluster en pool het aantal
+volumes (`tijdstip,cluster,namespace,pool,volumes`), om de groei van bijvoorbeeld `MonthlyPool` te volgen.
+Lukte een meting niet, dan staan er geen regels, ook geen nul.
+
 ### Herstarts
 
 `restartCount` telt over het hele leven van een pod, dus de check kijkt naar de toename sinds de
@@ -286,6 +290,7 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
   dag verschilt, geef de module dan ook `fingerprint(details)`, met alleen wat als verandering telt
   (zoals `schijf`). Moet de check weten wat hij vorige keer zag, geef hem dan `GESCHIEDENIS = True`
   (zoals `herstarts`): dan krijgt hij de geschiedenis van de vorige run en geeft hij een nieuwe terug.
+  Moet het verloop bewaard blijven, geef hem dan `METINGEN` (zoals `bareos`).
 - Een plist gewijzigd of erbij: `launchctl bootout gui/$(id -u)/nl.crimsoncricket.ward-<check>`
   (niet nodig bij een nieuwe), opnieuw kopiëren naar `~/Library/LaunchAgents/` en
   `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/nl.crimsoncricket.ward-<check>.plist`.
@@ -296,6 +301,7 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 | --- | --- |
 | Runner en checks | `scripts/ward/ward_runner.py`, `ssh.py`, `checks/`, offline tests in `test_ward.py` |
 | Referentie | `data/ward/baseline.json` |
+| Verloop van de Bareos-volumes | `data/ward/bareos-volumes.csv` |
 | Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node; `certificaten`: de `Certificate`s van cert-manager, en met namen `geserveerd` (het certificaat dat elke pod serveert); `pools` met een namespace: de pools van Bareos; voor `herstarts` op de server-node `herstarts`, `nodes`, `events`, en met namen `vorige` (logs met `--previous`), `pod`, `podevents` en `node`), `scripts/agent_mail_hook.py Ward` (alleen mail aan mij, gedeeld met Loes) |
 | Schedule | per check `scripts/ward/nl.crimsoncricket.ward-<check>.plist`, geladen in `~/Library/LaunchAgents/` |
 | Meldingen (bevindingen en herstel) | `meldingen/ward-<datum>-<check>.md` in deze map (eerder `ward-<datum>.md`) |

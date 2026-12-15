@@ -381,3 +381,7 @@ watcher of dashboard voor Ward veranderen.
 - Echte dry-run (13:20, door mij): beide `ok`, Pompkracht 37,9% (190 van 501) en shared hosting 86,8%
   (434 van 500). De drempels blijven 20% en 10%.
 - Job `nl.crimsoncricket.ward-bareos` geladen, eerste geplande run 16-12 om 9:00.
+- Job met de hand gestart (13:21, door mij): exit 0, beide `ok`, status en run-notitie geschreven.
+- Daarna `data/ward/bareos-volumes.csv` erbij: per echte run het aantal volumes per cluster en pool. Offline
+  getest (`MetingenInDeRunner`): runs komen onder elkaar, niet bij een dry-run, test of mislukte meting, en
+  andere kolommen in het bestand zijn een fout.
