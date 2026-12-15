@@ -32,8 +32,16 @@ Waarom [[dependabot-routine]] werkt zoals het werkt. Hoe het zo gekomen is, staa
   reduceert `25.0.5.1+2` voor een versiebestand tot `25.0.5` en gebruikt de Temurin-build van de
   runner. Exact vastzetten kost een JDK-download per run, dus dat doen we niet.
 - **Een rode PR: de oorzaak uit de CI-log, niet alleen melden.** Wordt de nieuwe versie nog niet
-  ondersteund (zoals graphql 17 door `@apollo/server` in `rostering-api`), dan de PR sluiten en de
-  major uitsluiten in `dependabot.yml`, zodat minor- en patch-updates blijven komen.
+  ondersteund (zoals eerder graphql 17 door `@apollo/server` 5 in `rostering-api`), dan de PR
+  sluiten en de major uitsluiten in `dependabot.yml`, zodat minor- en patch-updates blijven komen.
+- **Majors die alleen samen kunnen, groeperen in `dependabot.yml`** (15-12). `@apollo/server` 6,
+  `@as-integrations/express5` 2 en graphql 17 hebben elkaar nodig, maar kwamen in losse, rode PR's,
+  en graphql 17 stond nog op `ignore`. Met een groep voor deze majors en zonder die `ignore`
+  (`rostering-api` #115) maakte Dependabot er één groene PR van (#116). De routine maakt of
+  verbetert zo'n groep zelf, net als een `ignore`: de groep verandert geen dependencies, dat doet
+  pas de groeps-PR, en die moet zelf groen zijn. Een `ignore` gaat alleen weg als de nieuwste versies aantoonbaar
+  samen passen; bij twijfel wordt het een aandachtspunt. Gevolg: zo'n major kan zonder dat ik
+  meekijk op `develop` komen, ook waar de CI weinig test. Dat volgt uit "Groen is groen".
 - **Eén eigen PR voor alles wat de routine wijzigt** (`.sdkmanrc`, audit-fixes, patches), om het
   aantal builds te beperken. Issuenummer van de subtask in branchnaam en commitbericht. PR's,
   commits en verslagen in het Engels.

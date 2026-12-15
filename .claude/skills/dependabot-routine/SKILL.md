@@ -321,8 +321,58 @@ Voeg dan in stap 6 aan de juiste `updates`-regel in `.github/dependabot.yml` dez
           - "version-update:semver-major"
 ```
 
-De PR sluit je in stap 6. Elke andere oorzaak, ook een minor- of patch-update met een
-peer-conflict, leg je in het verslag aan mij voor met een voorstel. Autonoom: verslag.
+De PR sluit je in stap 6.
+
+#### Majors die alleen samen kunnen
+
+Ook alleen bij npm-projecten. Toont de log een peer-conflict (`ERESOLVE`), maar passen de
+nieuwste versies van alle betrokken packages wel bij elkaar, dan is een `ignore` niet de
+oplossing. Groepeer de majors dan zelf in `.github/dependabot.yml`, zodat Dependabot ze in één
+PR zet. Controleer eerst met `npm view <package> peerDependencies`, in beide richtingen:
+
+- wat de major-update zelf als peer vereist;
+- welke andere packages in het project een peer hebben op een package dat een nieuwe major
+  krijgt, en of hun nieuwste versie die major toestaat.
+
+Neem elk package dat daardoor ook een nieuwe major nodig heeft mee in de groep, en controleer
+dat package op dezelfde manier. Past alles samen, voer dan in stap 6 door:
+
+- **Nog geen groep voor deze packages:** voeg hem toe aan de juiste `updates`-regel. Heeft die
+  al een `groups`-blok, vul dat dan aan:
+
+  ```yaml
+      groups:
+        <naam>-major:
+          patterns:
+            - "<package>"
+          update-types:
+            - "major"
+  ```
+
+- **Wel een groep, maar hij dekt ze niet goed:** voeg ontbrekende packages toe aan `patterns`,
+  en beperk de groep tot `major` als hij overlapt met een groep zoals `minor-and-patch`. Een
+  dependency hoort bij de eerste groep die past, dus overlappende groepen kunnen een update
+  versnipperen.
+- **Een `ignore` voor een major van een van deze packages:** haal die weg, anders komt die major
+  niet mee in de groep. Noemt het projectbestand een controle voor die `ignore`, meld dan dat die
+  sectie weg kan. Autonoom: verslag.
+
+Laat de rode PR's open: na de merge van stap 6 sluit Dependabot ze zelf en opent het de
+groeps-PR. Wacht daar niet op, die is voor een volgende run.
+
+Pas de groepen niet aan en leg het mij voor, met een voorstel, als:
+
+- een van de packages nog geen versie heeft die past en de `ignore`-regel hierboven niet geldt,
+  of je niet zeker weet of alles past;
+- een minor- of patch-update van een ander package het conflict al oplost;
+- de groep al goed staat, of de rode PR zelf de groeps-PR is.
+
+Autonoom: verslag, met één aandachtspunt per groep, ook als het om meerdere rode PR's gaat.
+
+#### Andere oorzaken
+
+Elke andere oorzaak, ook een minor- of patch-update met een peer-conflict, leg je in het
+verslag aan mij voor met een voorstel. Autonoom: verslag.
 
 ## 2. Lokale working copy bijwerken
 
@@ -564,7 +614,8 @@ git status --short
 ## 6. Openstaande wijzigingen via één PR
 
 Alleen als er wijzigingen zijn: de `.sdkmanrc` uit stap 3, npm-overrides uit stap 4,
-patches, audit-fixes of verwijderde overrides uit stap 5 of een `ignore`-regel uit stap 1.
+patches, audit-fixes of verwijderde overrides uit stap 5, of een `ignore`-regel of groep in
+`.github/dependabot.yml` uit stap 1.
 Breng ze samen in één PR, om het aantal builds te beperken.
 
 Maak vanaf de base branch een branch, commit alleen de gewijzigde bestanden, push en
@@ -608,6 +659,9 @@ Engelse opmerking die de oorzaak noemt en naar de PR met de `ignore`-regel verwi
 ```bash
 gh pr close <rode-pr> --comment "<oorzaak en verwijzing>"
 ```
+
+Rode PR's die door een nieuwe of aangepaste groep worden vervangen, sluit je niet: dat doet
+Dependabot.
 
 Ruim daarna op:
 
@@ -661,6 +715,9 @@ is klaar. Plaats zonder te vragen een verslag als comment in de subtask uit stap
 - per storing in CI: welke run, wat je zag, hoe vaak je herstartte en het resultaat
 - elke nieuwe `ignore`-regel, wanneer die weg kan, en een voorstel om dat bij elke routine
   te controleren via `projecten/<repo>.md`
+- elke nieuwe of aangepaste groep in `dependabot.yml`, met de packages, waarom ze samen moeten,
+  de rode PR's die erdoor vervangen worden en een verwijderde `ignore`. Dit is geen
+  aandachtspunt
 - de commit waarop de base branch nu staat
 - resultaat van de install en de audit, met de kwetsbaarheden die blijven staan
 - verwijderde overrides, en overrides die terug moesten omdat de build of scan faalde
