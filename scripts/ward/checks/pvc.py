@@ -15,6 +15,11 @@ over SSH: geen tunnel en geen lokale poorten. Welke node dat is, staat per clust
 niet antwoordt, uitvoer die niet te lezen is, een PVC waarvan de naam niet te vinden is (de uuid
 blijft dan in de details staan) en een k3s-node van een cluster dat niet in de referentie staat.
 
+Een PVC kan eigen drempels hebben (PKI-1173), in `per_pvc` in de referentie, met als sleutel
+`cluster/namespace/naam`: dezelfde `namespace/naam` komt in meer clusters voor. Een override die niet
+klopt, is een fout; een override voor een PVC die niet in `kubectl get pv` staat, is `warn`, met de
+sleutel als subject.
+
 Per node kunnen meerdere PVC's een bevinding hebben. De details beginnen daarom met de fingerprint: per
 bevinding de band of de reden, zonder percentage, gescheiden door `; `. Daarna `` | `` en het
 percentage en wat er vrij is. `fingerprint` geeft alleen het deel voor `` | ``, en alleen dat telt als
@@ -92,9 +97,34 @@ def samenvatten(bevindingen, ok_tekst):
                                  '; '.join(b[2] for b in niet_ok))
 
 
-def beoordeel(uitvoer, namen, namen_fout, referentie):
+def drempels_controleren(wat, drempels):
+    if not drempels['warn'] < drempels['alarm']:
+        raise ValueError('%s: drempel warn (%s) moet onder alarm (%s) liggen' % (
+            wat, drempels['warn'], drempels['alarm']))
+
+
+def per_pvc_lezen(referentie):
+    """{cluster: {'namespace/naam': drempels}} uit `per_pvc`. Een override die niet klopt, is een fout."""
+    result = {cluster: {} for cluster in referentie['clusters']}
+    for sleutel, drempels in referentie.get('per_pvc', {}).items():
+        wat = 'pvc.per_pvc %s' % sleutel
+        delen = sleutel.split('/')
+        if len(delen) != 3 or not all(delen):
+            raise ValueError('%s: de sleutel moet cluster/namespace/naam zijn' % wat)
+        cluster, naam = delen[0], '/'.join(delen[1:])
+        if cluster not in result:
+            raise ValueError('%s: cluster %s staat niet in pvc.clusters' % (wat, cluster))
+        if set(drempels) != {'warn', 'alarm'}:
+            raise ValueError('%s: precies warn en alarm verwacht, niet %s' % (wat, ', '.join(sorted(drempels)) or 'niets'))
+        drempels_controleren(wat, drempels)
+        result[cluster][naam] = drempels
+    return result
+
+
+def beoordeel(uitvoer, namen, namen_fout, referentie, per_pvc):
     """(uitkomst, details) voor één node: `uitvoer` is (returncode, stdout, stderr) van DF, `namen`
-    de namen van zijn cluster of None, met de reden in `namen_fout`."""
+    de namen van zijn cluster of None, met de reden in `namen_fout`, en `per_pvc` de eigen drempels
+    van PVC's in zijn cluster."""
     returncode, stdout, stderr = uitvoer
     if returncode == 255:
         return 'warn', 'onbereikbaar: %s' % laatste_regel(stderr, standaard='onbekende ssh-fout')
@@ -112,10 +142,11 @@ def beoordeel(uitvoer, namen, namen_fout, referentie):
         wie = naam or pv
         tekst = '%s %d%% (%.1f GB vrij)' % (wie, procent, vrij / 1e9)
         gebruik.append(tekst)
-        if procent >= referentie['alarm']:
-            bevindingen.append(('alarm', '%s: %s' % (band(referentie['alarm']), wie), tekst))
-        elif procent >= referentie['warn']:
-            bevindingen.append(('warn', '%s: %s' % (band(referentie['warn']), wie), tekst))
+        drempels = per_pvc.get(naam, referentie)
+        if procent >= drempels['alarm']:
+            bevindingen.append(('alarm', '%s: %s' % (band(drempels['alarm']), wie), tekst))
+        elif procent >= drempels['warn']:
+            bevindingen.append(('warn', '%s: %s' % (band(drempels['warn']), wie), tekst))
     return samenvatten(bevindingen, ', '.join(gebruik) or 'geen PVC\'s gemount')
 
 
@@ -137,11 +168,10 @@ def clusters_van(hosts, clusters):
 
 
 def check(hosts, referentie):
-    if not referentie['warn'] < referentie['alarm']:
-        raise ValueError('pvc: drempel warn (%s) moet onder alarm (%s) liggen' % (
-            referentie['warn'], referentie['alarm']))
+    drempels_controleren('pvc', referentie)
     if not referentie['clusters']:
         raise ValueError('pvc: geen clusters in de referentie')
+    per_pvc = per_pvc_lezen(referentie)
     nodes, onbekend = clusters_van(hosts, referentie['clusters'])
 
     namen = {}  # cluster: (namen of None, reden)
@@ -157,8 +187,18 @@ def check(hosts, referentie):
             gelezen, reden = namen_lezen(*uitvoer_servers[server])
             namen[cluster] = (gelezen, reden and 'kubectl op %s: %s' % (server, reden))
 
-    result = {host: beoordeel(uitvoer, *namen[nodes[host]], referentie)
+    result = {host: beoordeel(uitvoer, *namen[nodes[host]], referentie, per_pvc[nodes[host]])
               for host, uitvoer in ssh.op_alle(list(nodes), DF).items()}
     for host in onbekend:
         result[host] = ('warn', 'k3s-node van een cluster dat niet in de referentie staat (pvc.clusters)')
+    for cluster, overrides in per_pvc.items():
+        gelezen, reden = namen[cluster]
+        for naam in overrides:
+            if gelezen is None:
+                details = 'eigen drempels niet te controleren%s%s' % (SCHEIDING, reden)
+            elif naam not in gelezen.values():
+                details = 'eigen drempels voor een PVC die niet in kubectl get pv staat (pvc.per_pvc)'
+            else:
+                continue
+            result['%s/%s' % (cluster, naam)] = ('warn', details)
     return result

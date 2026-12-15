@@ -68,7 +68,7 @@ flowchart TD
 | `hosts` | de hostlijst in `~/.ssh/config` tegenover de referentie | een host erbij of verdwenen | - |
 | `cpu` | CPU-model en flags uit `/proc/cpuinfo` | ander model dan Cascadelake, of host onbereikbaar | `avx512vbmi` aanwezig |
 | `schijf` | gebruik van `/` uit `df -P /` | 75% of meer, host onbereikbaar, of uitvoer van `df` niet te lezen | 90% of meer |
-| `pvc` | gebruik van de gemounte PVC's per k3s-node (`sudo -n df -P -a`), met namen uit `k3s kubectl get pv` op de server-node | een PVC op 80% of meer, node onbereikbaar, uitvoer niet te lezen, naam van een PVC niet te vinden, of k3s-node van een onbekend cluster | een PVC op 90% of meer |
+| `pvc` | gebruik van de gemounte PVC's per k3s-node (`sudo -n df -P -a`), met namen uit `k3s kubectl get pv` op de server-node | een PVC op 80% of meer, node onbereikbaar, uitvoer niet te lezen, naam van een PVC niet te vinden, eigen drempels voor een PVC die niet bestaat, of k3s-node van een onbekend cluster | een PVC op 90% of meer |
 | `certificaten` | vervaldatum van het certificaat dat elke pod achter een intern TLS-endpoint serveert (`openssl s_client` vanaf de server-node naar het pod-IP) | minder dan 25 dagen, pods, een regel van kubectl of certificaat niet te lezen, geen pod klaar, server-node onbereikbaar | minder dan 7 dagen, of verlopen |
 | `herstarts` | elk uur de herstarts van containers in `pompkracht-prd`, alle namespaces (`k3s kubectl get pods -A -o json` op de server-node) | `OOMKilled`, een onbekende herstart, een bekende boven zijn maximum, een golf, een verloren reden, een herstart zonder workload, server-node onbereikbaar of uitvoer niet te lezen | - |
 
@@ -95,6 +95,13 @@ per cluster de server-node (`clusters`), waar de runner over SSH `sudo -n k3s ku
 voor de namen (`namespace/naam`) bij de uuid's: geen tunnel, dus geen conflict met mijn eigen
 tunnels. De nodes van een cluster zijn de hosts die met `<cluster>-k3s-` beginnen. Alleen PVC's die
 op een pod gemount zijn, tellen mee; local-path-volumes staan op `/` en vallen onder `schijf`.
+
+Een PVC kan eigen drempels hebben, in `pvc.per_pvc` met als sleutel `cluster/namespace/naam`
+(PKI-1173). Dat geldt nu alleen voor de opslag van Bareos in productie,
+`pompkracht-prd/prd-1/backups-bareos-storage-0`: `warn` vanaf 90%, `alarm` vanaf 95%, omdat het gebruik
+van nature schommelt. Een override die niet klopt (`warn` niet onder `alarm`, een onbekend cluster, een
+andere sleutel) laat de check mislukken. Staat de PVC niet in `kubectl get pv`, of zijn de namen van het
+cluster niet op te halen, dan is dat `warn`, met de sleutel als subject.
 
 ### Certificaten
 
@@ -205,6 +212,8 @@ laptop, en `Stil` na een paar uur zou elke ochtend vals alarm zijn.
   database of app vastlopen.
 - **`warn`, PVC 80% of meer:** binnen een paar dagen vergroten of uitzoeken wat er groeit. Rond 60%
   is een goede benutting.
+- **`warn`, eigen drempels voor een PVC die niet in `kubectl get pv` staat:** is de PVC hernoemd of
+  verwijderd, dan pas ik `pvc.per_pvc` in de referentie aan.
 - **`warn`, naam van een PVC niet te vinden, of namen niet op te halen:** met `nagaan.py SERVER pv`
   kijken of de PV bestaat en een claim heeft, of waarom `kubectl` op de server-node faalt.
 - **`herstarts`, `OOMKilled`:** de geheugenlimiet verhogen of het lek zoeken; de melding noemt de
@@ -277,7 +286,7 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 | Run-notities voor het dashboard | `runs/ward-<check>.md` in deze map, niet in git |
 | Status, locks en logs | `~/.ward/`, per check: `status/<check>.json`, `locks/<check>.lock`, `logs/<check>.log`; `status/herstarts-geschiedenis.json` (tellers en herstarts); gedeeld: `locks/ssh.lock`; per sessie `logs/<melding>.jsonl` |
 | Agentnotitie voor het dashboard | [[ward]] |
-| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check), PKI-1171 (job per check, subjects), PKI-1170 en PKI-1172 (herstarts), PKI-1156 (certificaten) |
+| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check), PKI-1173 (drempels per PVC), PKI-1171 (job per check, subjects), PKI-1170 en PKI-1172 (herstarts), PKI-1156 (certificaten) |
 
 ## Openstaand
 

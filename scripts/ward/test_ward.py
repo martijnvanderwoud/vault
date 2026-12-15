@@ -2,7 +2,7 @@
 """Offline tests voor de runner van Ward (PKI-1171): fingerprints en veranderingen per check, de check
 `hosts`, lock en status per check, en de runner met nagemaakte uitkomsten. En de check `herstarts`
 (PKI-1172) met nagemaakte uitvoer van kubectl, en de check `certificaten` (PKI-1156) met nagemaakte
-uitvoer van kubectl en openssl. Zonder SSH en zonder model.
+uitvoer van kubectl en openssl, en de drempels per PVC (PKI-1173). Zonder SSH en zonder model.
 
     /usr/bin/python3 -I ~/vault/scripts/ward/test_ward.py
 """
@@ -765,6 +765,85 @@ class Certificaten(unittest.TestCase):
                          datetime(2027, 1, 3, 8, 26, 43, tzinfo=timezone.utc))
         self.assertIsNone(certificaten.datum_lezen('notAfter=Foo  3 08:26:43 2027 GMT'))
         self.assertIsNone(certificaten.datum_lezen('Unable to load certificate'))
+
+
+class PvcEigenDrempels(unittest.TestCase):
+    """Drempels per PVC (PKI-1173), met nagemaakte uitvoer van df en kubectl."""
+    BAREOS = 'prd-1/backups-bareos-storage-0'
+    SLEUTEL = 'prd/' + BAREOS
+    HOSTS = ['prd-k3s-0', 'shared-k3s-0']
+    PV = {'prd-k3s-0': {'pvc-a1': BAREOS, 'pvc-a2': 'prd-1/db'}, 'shared-k3s-0': {'pvc-b1': BAREOS}}
+
+    def check(self, gebruik, per_pvc=None, kubectl=None):
+        """`gebruik` is {pv: procent}, `kubectl` vervangt de uitvoer per server."""
+        def op_alle(hosts_, commando):
+            if commando == pvc.KUBECTL:
+                return {h: (kubectl or {}).get(h) or (0, ''.join(
+                    '%s %s\n' % (pv, naam.replace('/', ' ')) for pv, naam in self.PV[h].items()), '') for h in hosts_}
+            self.assertEqual(commando, pvc.DF)
+            return {h: (0, 'Filesystem 1024-blocks Used Available Capacity Mounted on\n' + ''.join(
+                '/dev/sdb 100 0 1000000 %d%% /var/lib/kubelet/pods/x/volumes/kubernetes.io~csi/%s/mount\n' % (
+                    gebruik[pv], pv) for pv in self.PV[h] if pv in gebruik), '') for h in hosts_}
+        referentie = {'warn': 80, 'alarm': 90, 'clusters': {'prd': 'prd-k3s-0', 'shared': 'shared-k3s-0'}}
+        if per_pvc is not None:
+            referentie['per_pvc'] = per_pvc
+        with mock.patch.object(pvc.ssh, 'op_alle', side_effect=op_alle):
+            return pvc.check(self.HOSTS, referentie)
+
+    def eigen(self, gebruik, **kwargs):
+        return self.check(gebruik, {self.SLEUTEL: {'warn': 90, 'alarm': 95}}, **kwargs)
+
+    def test_zonder_per_pvc_gelden_de_standaarddrempels(self):
+        self.assertEqual(self.check({'pvc-a1': 85})['prd-k3s-0'][0], 'warn')
+
+    def test_banden_van_de_eigen_drempels(self):
+        for procent, verwacht, band in ((89, 'ok', None), (90, 'warn', 90), (94, 'warn', 90), (95, 'alarm', 95)):
+            uitkomst, details = self.eigen({'pvc-a1': procent})['prd-k3s-0']
+            self.assertEqual(uitkomst, verwacht, procent)
+            if band:
+                self.assertEqual(pvc.fingerprint(details), '%d%% of meer: %s' % (band, self.BAREOS))
+
+    def test_andere_pvc_op_dezelfde_node_houdt_de_standaard(self):
+        uitkomst, details = self.eigen({'pvc-a1': 85, 'pvc-a2': 85})['prd-k3s-0']
+        self.assertEqual((uitkomst, pvc.fingerprint(details)), ('warn', '80% of meer: prd-1/db'))
+
+    def test_zelfde_naam_in_een_ander_cluster_houdt_de_standaard(self):
+        uitkomsten = self.eigen({'pvc-a1': 85, 'pvc-b1': 85})
+        self.assertEqual(uitkomsten['prd-k3s-0'][0], 'ok')
+        self.assertEqual(uitkomsten['shared-k3s-0'][0], 'warn')
+
+    def test_schommelen_binnen_de_band_is_geen_verandering(self):
+        for was, nu, veranderd in ((73, 83, False), (83, 73, False), (91, 94, False), (89, 90, True), (94, 95, True)):
+            vorige, uitkomsten = self.eigen({'pvc-a1': was}), self.eigen({'pvc-a1': nu})
+            self.assertEqual(bool(ward_runner.veranderingen('pvc', vorige, uitkomsten)), veranderd, (was, nu))
+
+    def test_ongeldige_override_is_een_fout(self):
+        goed = {'warn': 90, 'alarm': 95}
+        for sleutel, drempels, fout in (
+                (self.SLEUTEL, {'warn': 95, 'alarm': 95}, 'moet onder alarm'),
+                (self.SLEUTEL, {'warn': 96, 'alarm': 95}, 'moet onder alarm'),
+                (self.SLEUTEL, {'warn': 90}, 'precies warn en alarm'),
+                (self.SLEUTEL, dict(goed, alram=95), 'precies warn en alarm'),
+                (self.BAREOS, goed, 'cluster/namespace/naam'),
+                ('dev/' + self.BAREOS, goed, 'niet in pvc.clusters')):
+            with self.assertRaisesRegex(ValueError, fout):
+                self.check({}, {sleutel: drempels})
+
+    def test_override_voor_een_onbekende_pvc_is_warn(self):
+        uitkomsten = self.check({'pvc-a1': 10}, {'prd/prd-1/weg': {'warn': 90, 'alarm': 95}})
+        self.assertEqual(uitkomsten['prd/prd-1/weg'][0], 'warn')
+        self.assertIn('niet in kubectl get pv', uitkomsten['prd/prd-1/weg'][1])
+        self.assertEqual(uitkomsten['prd-k3s-0'][0], 'ok')
+        self.assertNotIn(self.SLEUTEL, self.eigen({}))  # wel in kubectl get pv, niet gemount
+
+    def test_override_niet_te_controleren_is_warn(self):
+        uitkomst, details = self.eigen({}, kubectl={'prd-k3s-0': (1, '', 'geen API')})[self.SLEUTEL]
+        self.assertEqual((uitkomst, pvc.fingerprint(details)), ('warn', 'eigen drempels niet te controleren'))
+        self.assertIn('geen API', details)
+
+    def test_echte_referentie(self):
+        referentie = json.loads(ward_runner.REFERENTIE.read_text())['pvc']
+        self.assertEqual(pvc.per_pvc_lezen(referentie)['pompkracht-prd'], {self.BAREOS: {'warn': 90, 'alarm': 95}})
 
 
 class Runner(unittest.TestCase):

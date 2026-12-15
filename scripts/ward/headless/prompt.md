@@ -4,7 +4,7 @@ verandering sinds de vorige run: iets dat niet `ok` is. Ga de bevinding na, schr
 mail Martijn.
 
 Elke check draait apart, met een eigen schedule. Een check geeft per subject een uitkomst: bij
-`hosts`, `cpu`, `schijf` en `pvc` is een subject een host, bij `herstarts` een sleutel van een herstart
+`hosts`, `cpu`, `schijf` en `pvc` is een subject een host (bij `pvc` soms een PVC, zie daar), bij `herstarts` een sleutel van een herstart
 of het cluster, bij `certificaten` een TLS-endpoint.
 
 ## De checks
@@ -30,6 +30,12 @@ of het cluster, bij `certificaten` een TLS-endpoint.
   `80% of meer: namespace/naam`), na ` | ` volgen het percentage en wat er vrij is. Alleen een andere
   bevinding telt als verandering, niet een ander percentage. Een volle PVC laat meestal meteen een
   database of app vastlopen; er is geen garbage collection die ruimte vrijmaakt.
+  Een PVC kan eigen drempels hebben (`pvc.per_pvc` in de referentie, sleutel `cluster/namespace/naam`);
+  de band in de details is altijd de drempel die voor die PVC geldt. Nu alleen
+  `prd-1/backups-bareos-storage-0` in `pompkracht-prd`: `warn` vanaf 90%, `alarm` vanaf 95%. Dat gebruik
+  schommelt van nature: het groeit terwijl back-ups draaien, en Bareos geeft daarna volumes weer vrij.
+  Is een subject zo'n sleutel, dan staat die PVC niet in `kubectl get pv`, of waren de namen van dat
+  cluster niet op te halen.
 - `herstarts` (elk uur): herstarts van containers in het productiecluster (`pompkracht-prd`, alle
   namespaces), uit `k3s kubectl get pods -A -o json` op `pompkracht-prd-k3s-0`, met de toename sinds
   de vorige run. Een subject is de sleutel van een herstart: `namespace/workload/container/reden/exitcode`
@@ -151,9 +157,14 @@ commando voluit, zonder shellvariabelen (zoals `N=...; $$N`): de allowlist weige
    Bij een bevinding van `pvc`: kijk met `nagaan.py HOST pvc` naar de PVC's op die node en met
    `nagaan.py SERVER pv` (de server-node van het cluster: `shared-hosting-k3s-0`,
    `pompkracht-dev-k3s-0` of `pompkracht-prd-k3s-0`) naar grootte, storage class en claim. Noem per
-   PVC het gebruik, de grootte en wat er vrij is. Bij `alarm` (90% of meer) moet Martijn vandaag
-   de PVC vergroten of opruimen; bij `warn` (80% of meer) heeft hij een paar dagen. Is een naam niet
-   te vinden, zeg dan of de PV in `pv` ontbreekt of geen claim heeft.
+   PVC het gebruik, de grootte en wat er vrij is. Bij `alarm` (standaard 90% of meer) moet Martijn
+   vandaag de PVC vergroten of opruimen; bij `warn` (standaard 80% of meer) heeft hij een paar dagen.
+   Is een naam niet te vinden, zeg dan of de PV in `pv` ontbreekt of geen claim heeft. Bij de
+   Bareos-opslag van `pompkracht-prd`: noem dat het gebruik schommelt en lees een stijging niet als
+   onverwachte groei, maar meld wel dat het boven de eigen, hogere drempel zit; dan geeft Bareos
+   mogelijk te weinig volumes vrij. Bij een subject `cluster/namespace/naam`: kijk met `pv` op de
+   server-node van dat cluster of de PVC hernoemd of verwijderd is; dan moet Martijn `pvc.per_pvc` in
+   de referentie aanpassen.
 
    Bij een bevinding van `herstarts`: zoek de pod met `nagaan.py pompkracht-prd-k3s-0 herstarts` (de
    podnaam staat ook in de details), en haal meteen de logs van de vorige instantie op met `vorige`:

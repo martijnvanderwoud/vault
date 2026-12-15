@@ -350,3 +350,17 @@ watcher of dashboard voor Ward veranderen.
   geen mail gestuurd.
 - Een run op `resolved` blijft dat zolang er geen nieuw aandachtspunt is (veld `afgehandeld` tijdens
   een run en na een mislukte run). Getest in `test_ward.py`, klasse `PerCheck`.
+
+## 2026-12-15: drempels per PVC (PKI-1173)
+
+- `pvc.per_pvc` in de referentie, met eigen `warn` en `alarm` per `cluster/namespace/naam`. Eerste
+  gebruik: de opslag van Bareos in productie, 90% en 95%. Metingen tot nu toe: 73% en 83% op 7-12, daarna
+  bij de runs van 9:00 67 tot 71%.
+- De sleutel kreeg het cluster erbij: in de log van `pvc` staat `prd-1/backups-bareos-storage-0` ook op
+  `shared-hosting-k3s-2`.
+- Prompt van Ward: het gebruik van Bareos schommelt, en wat een subject `cluster/namespace/naam` is.
+- Getest zonder SSH (`test_ward.py`, klasse `PvcEigenDrempels`): banden, andere PVC's en dezelfde naam in
+  een ander cluster houden de standaard, schommelen binnen de band is geen verandering, ongeldige
+  overrides zijn een fout, een onbekende PVC en niet op te halen namen zijn `warn`.
+- Echte dry-run (13:08, door mij): `pvc` 17 keer `ok`, `veranderd: niets`. De override komt overeen met
+  `kubectl get pv`; Bareos in productie zat op 75% (60,2 GB vrij).

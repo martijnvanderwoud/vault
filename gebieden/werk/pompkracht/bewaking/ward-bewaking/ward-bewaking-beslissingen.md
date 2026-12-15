@@ -51,6 +51,14 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
 - **Drempels van `pvc`: `warn` vanaf 80%, `alarm` vanaf 90%** (PKI-1162). Rond 60% is een goede
   benutting; boven 80% wordt het krap. De PVC's zijn klein (1 tot 6 GB), dus 90% laat soms maar
   100 MB over: hoger dan 90 gaat `alarm` niet.
+- **Eigen drempels voor de opslag van Bareos: `warn` vanaf 90%, `alarm` vanaf 95%** (PKI-1173). Het
+  gebruik schommelt van nature: het groeit terwijl back-ups draaien, en Bareos geeft daarna volumes
+  vrij (op 7-12 van 73% naar 83% zonder dat er iets mis was). Rond 80% gaf dat steeds een sessie of een
+  herstelmelding. De PVC is ongeveer 250 GB, dus bij 95% is er nog ongeveer 12 GB vrij; de grens van 90%
+  voor `alarm` hierboven gaat over kleine PVC's.
+- **Sleutel van `per_pvc` is `cluster/namespace/naam`, niet `namespace/naam`** (PKI-1173, anders dan in
+  het issue stond). `prd-1/backups-bareos-storage-0` bestaat ook in shared-hosting, op een PVC van
+  ongeveer 10 GB; die zou anders stil dezelfde hogere drempels krijgen.
 - **Namen van de PVC's via `k3s kubectl` op de server-node, niet via een tunnel** (PKI-1162). Een
   tunnel vanaf de laptop vraagt eigen lokale poorten (anders botst hij met de tunnels uit het
   infra-project) en een tunnelproces dat ook na een afgebroken run opgeruimd moet worden. Over SSH

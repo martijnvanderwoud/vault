@@ -36,6 +36,12 @@
       "shared-hosting": "shared-hosting-k3s-0",
       "pompkracht-dev": "pompkracht-dev-k3s-0",
       "pompkracht-prd": "pompkracht-prd-k3s-0"
+    },
+    "per_pvc": {
+      "pompkracht-prd/prd-1/backups-bareos-storage-0": {
+        "warn": 90,
+        "alarm": 95
+      }
     }
   },
   "herstarts": {
