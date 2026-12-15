@@ -2,7 +2,8 @@
 """Offline tests voor de runner van Ward (PKI-1171): fingerprints en veranderingen per check, de check
 `hosts`, lock en status per check, en de runner met nagemaakte uitkomsten. En de check `herstarts`
 (PKI-1172) met nagemaakte uitvoer van kubectl, en de check `certificaten` (PKI-1156) met nagemaakte
-uitvoer van kubectl en openssl, en de drempels per PVC (PKI-1173). Zonder SSH en zonder model.
+uitvoer van kubectl en openssl, en de drempels per PVC (PKI-1173), en de check `bareos`
+(PKI-1182) met nagemaakte uitvoer van bconsole. Zonder SSH en zonder model.
 
     /usr/bin/python3 -I ~/vault/scripts/ward/test_ward.py
 """
@@ -22,7 +23,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ward_runner  # noqa: E402
-from checks import certificaten, herstarts, hosts, pvc, schijf  # noqa: E402
+from checks import bareos, certificaten, herstarts, hosts, pvc, schijf  # noqa: E402
 
 os.environ['TZ'] = 'Europe/Amsterdam'  # de fingerprints van herstarts hebben de lokale tijd
 time.tzset()
@@ -844,6 +845,87 @@ class PvcEigenDrempels(unittest.TestCase):
     def test_echte_referentie(self):
         referentie = json.loads(ward_runner.REFERENTIE.read_text())['pvc']
         self.assertEqual(pvc.per_pvc_lezen(referentie)['pompkracht-prd'], {self.BAREOS: {'warn': 90, 'alarm': 95}})
+
+
+def pools_uit(**pools):
+    """Uitvoer van `list pools` in bconsole, met de aantallen per pool."""
+    lijn = '+--------+---------+---------+------------+\n'
+    return ('Connecting to Director localhost:9101\nEnter a period to cancel a command.\nlist pools\n' + lijn
+            + '| poolid | name    | numvols | maxvols    |\n' + lijn
+            + ''.join('| %6d | %s | %s | 0 |\n' % (i, naam, format(n, ',')) for i, (naam, n) in enumerate(pools.items(), 1))
+            + lijn)
+
+
+class Bareos(unittest.TestCase):
+    """De check `bareos` (PKI-1182) zonder SSH."""
+    A, B = 'prd/prd-1/scratch-pool', 'shared/prd-1/scratch-pool'
+
+    def ref(self, **anders):
+        deel = dict({'namespace': 'prd-1', 'warn': 20, 'alarm': 10}, **anders)
+        return {'clusters': {'prd': dict(deel, server='prd-srv'), 'shared': dict(deel, server='shared-srv')}}
+
+    def check(self, prd, shared=None, hosts_=('prd-srv', 'shared-srv'), ref=None):
+        """`prd` en `shared` zijn (returncode, stdout, stderr), of alleen stdout."""
+        uitvoer = {'prd-srv': prd, 'shared-srv': shared or pools_uit(Scratch=400, HourlyPool=100)}
+        with mock.patch.object(bareos.ssh, 'op_alle', side_effect=lambda hosts, commando: {
+                h: (0, uitvoer[h], '') if isinstance(uitvoer[h], str) else uitvoer[h] for h in hosts}):
+            return bareos.check(list(hosts_), ref or self.ref())
+
+    def test_gemeten_stand_van_15_december(self):
+        self.assertEqual(self.check(pools_uit(Scratch=192, HourlyPool=200, MonthlyPool=109)), {
+            self.A: ('ok', '38.3% van de volumes in Scratch (192 van 501)'),
+            self.B: ('ok', '80.0% van de volumes in Scratch (400 van 500)')})
+
+    def test_banden(self):
+        for vrij, verwacht, fp in ((100, 'ok', None), (99, 'warn', 20), (50, 'warn', 20), (49, 'alarm', 10), (0, 'alarm', 10)):
+            uitkomst, details = self.check(pools_uit(Scratch=vrij, HourlyPool=500 - vrij))[self.A]
+            self.assertEqual(uitkomst, verwacht, vrij)
+            if fp:
+                self.assertEqual(bareos.fingerprint(details), 'minder dan %d%% in Scratch' % fp)
+
+    def test_schommelen_binnen_de_band_is_geen_verandering(self):
+        for was, nu, veranderd in ((192, 300, False), (90, 60, False), (101, 99, True), (51, 49, True)):
+            vorige, uitkomsten = (self.check(pools_uit(Scratch=n, HourlyPool=500 - n)) for n in (was, nu))
+            self.assertEqual(bool(ward_runner.veranderingen('bareos', vorige, uitkomsten)), veranderd, (was, nu))
+
+    def test_duizendtallen(self):
+        self.assertEqual(bareos.pools_lezen(pools_uit(Scratch=1200, HourlyPool=3)), {'Scratch': 1200, 'HourlyPool': 3})
+
+    def test_nooit_ok_zonder_meting(self):
+        for stdout, reden in (('', 'geen tabel'), ('Connection refused', 'Connection refused'),
+                              (pools_uit(HourlyPool=5), 'geen pool Scratch'), (pools_uit(Scratch=0), 'nul volumes'),
+                              (pools_uit(Scratch=5).replace('numvols', 'volumes'), 'geen kolommen'),
+                              (pools_uit(Scratch=5).replace('| 5 |', '| x |'), 'niet te lezen')):
+            uitkomst, details = self.check(stdout or (0, '', ''))[self.A]
+            self.assertEqual((uitkomst, bareos.fingerprint(details)), ('warn', 'uitvoer van bconsole niet te lezen'))
+            self.assertIn(reden, details)
+
+    def test_fout_in_een_cluster_raakt_het_andere_niet(self):
+        uitkomsten = self.check((255, '', 'Connection timed out'))
+        self.assertEqual(uitkomsten[self.A], ('warn', 'onbereikbaar: Connection timed out'))
+        self.assertEqual(uitkomsten[self.B][0], 'ok')
+        uitkomst, details = self.check((1, '', 'deployments.apps "bareos-director" not found'))[self.A]
+        self.assertEqual((uitkomst, bareos.fingerprint(details)), ('warn', 'pools niet op te halen'))
+        self.assertIn('not found', details)
+        self.assertIn('staat niet in', self.check('', hosts_=['shared-srv'])[self.A][1])
+
+    def test_ongeldige_referentie_is_een_fout(self):
+        for anders in ({'warn': 10}, {'alarm': 25}, {'alarm': 0}, {'warn': 100}, {'namespace': 'prd-1; id'}):
+            with self.assertRaises(ValueError):
+                self.check('', ref=self.ref(**anders))
+        with self.assertRaises(ValueError):
+            bareos.check([], {'clusters': {}})
+
+    def test_commando_komt_heel_aan_in_de_shell(self):
+        script = 'sudo() { for a; do echo "$a"; done; }; ' + bareos.commando('prd-1')
+        uit = subprocess.run(['/bin/sh', '-c', script], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(uit.splitlines()[-3:], ['sh', '-c', "echo 'list pools' | bconsole"])
+
+    def test_echte_referentie(self):
+        referentie = json.loads(ward_runner.REFERENTIE.read_text())
+        servers = {d['server'] for d in referentie['bareos']['clusters'].values()}
+        self.assertEqual(servers, {'pompkracht-prd-k3s-0', 'shared-hosting-k3s-0'})
+        self.assertLessEqual(servers, set(referentie['hosts']))
 
 
 class Runner(unittest.TestCase):

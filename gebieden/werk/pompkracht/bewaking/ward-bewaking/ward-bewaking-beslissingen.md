@@ -1,5 +1,5 @@
 ---
-description: Beslissingen achter Ward, de dagelijkse bewaking van de hosts van Pompkracht, met de reden erachter
+description: Beslissingen achter Ward, de dagelijkse bewaking van de hosts van Pompkracht en shared hosting, met de reden erachter
 tags: [pompkracht, ward, monitoring]
 cssclasses: [wide-page]
 ---
@@ -59,6 +59,13 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
 - **Sleutel van `per_pvc` is `cluster/namespace/naam`, niet `namespace/naam`** (PKI-1173, anders dan in
   het issue stond). `prd-1/backups-bareos-storage-0` bestaat ook in shared-hosting, op een PVC van
   ongeveer 10 GB; die zou anders stil dezelfde hogere drempels krijgen.
+- **Bareos: het aandeel in `Scratch`, als eigen check naast `pvc`** (PKI-1182). De schijf zegt te weinig:
+  vrijgegeven volumes houden ruimte bezet tot de truncate van 03:50, terwijl ze al herbruikbaar zijn. Een
+  eigen check houdt een fout van `bconsole` los van de PVC's.
+- **Drempels van `bareos`: `warn` onder 20%, `alarm` onder 10%**, voor beide clusters (PKI-1182). Bij
+  ongeveer 500 volumes is dat onder de 100 en onder de 50 vrije volumes; op 15-12 had Pompkracht 38,3%
+  (192 van 501). `MonthlyPool` bewaart 185 dagen en beide installaties zijn jonger, dus het gebruik kan
+  nog oplopen.
 - **Namen van de PVC's via `k3s kubectl` op de server-node, niet via een tunnel** (PKI-1162). Een
   tunnel vanaf de laptop vraagt eigen lokale poorten (anders botst hij met de tunnels uit het
   infra-project) en een tunnelproces dat ook na een afgebroken run opgeruimd moet worden. Over SSH

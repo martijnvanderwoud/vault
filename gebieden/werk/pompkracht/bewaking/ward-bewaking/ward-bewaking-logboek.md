@@ -1,5 +1,5 @@
 ---
-description: Logboek van het opzetten van Ward, de dagelijkse bewaking van de hosts van Pompkracht, stap voor stap
+description: Logboek van het opzetten van Ward, de dagelijkse bewaking van de hosts van Pompkracht en shared hosting, stap voor stap
 tags: [pompkracht, ward, monitoring]
 cssclasses: [wide-page]
 ---
@@ -364,3 +364,20 @@ watcher of dashboard voor Ward veranderen.
   overrides zijn een fout, een onbekende PVC en niet op te halen namen zijn `warn`.
 - Echte dry-run (13:08, door mij): `pvc` 17 keer `ok`, `veranderd: niets`. De override komt overeen met
   `kubectl get pv`; Bareos in productie zat op 75% (60,2 GB vrij).
+
+## 2026-12-15: de Scratch pool van Bareos (PKI-1182)
+
+- Aanleiding: bij PKI-1173 bleek dat de schijfruimte van Bareos weinig zegt over de vrije volumes. Het
+  recipe `bareos::scratch-pool-usage` gaf voor Pompkracht 38,3% (192 van 501).
+- Check `bareos` (`scripts/ward/checks/bareos.py`) voor `pompkracht-prd` en `shared-hosting`, met dezelfde
+  berekening. Ward voert hiervoor voor het eerst een commando in een pod uit: een vast `list pools`.
+- `nagaan.py SERVER pools NAMESPACE`, plist `nl.crimsoncricket.ward-bareos` (dagelijks 9:00), interval
+  `bareos 2d` in [[ward]], en de prompt van Ward bijgewerkt.
+- In de prompt en documentatie stond dat Ward alleen hosts van Pompkracht bewaakt; `hosts`, `cpu`, `schijf`
+  en `pvc` deden shared hosting al mee. Herstarts op shared hosting: SH-11.
+- Getest zonder SSH (`test_ward.py`, klasse `Bareos`): banden, schommelen binnen de band, duizendtallen,
+  nooit `ok` zonder meting, een fout in het ene cluster raakt het andere niet, ongeldige referentie, en het
+  commando door een shell.
+- Echte dry-run (13:20, door mij): beide `ok`, Pompkracht 37,9% (190 van 501) en shared hosting 86,8%
+  (434 van 500). De drempels blijven 20% en 10%.
+- Job `nl.crimsoncricket.ward-bareos` geladen, eerste geplande run 16-12 om 9:00.

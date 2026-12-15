@@ -119,5 +119,21 @@
         ]
       }
     }
+  },
+  "bareos": {
+    "clusters": {
+      "pompkracht-prd": {
+        "server": "pompkracht-prd-k3s-0",
+        "namespace": "prd-1",
+        "warn": 20,
+        "alarm": 10
+      },
+      "shared-hosting": {
+        "server": "shared-hosting-k3s-0",
+        "namespace": "prd-1",
+        "warn": 20,
+        "alarm": 10
+      }
+    }
   }
 }

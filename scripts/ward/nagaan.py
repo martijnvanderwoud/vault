@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'loes'))
 import ssh  # noqa: E402
 import logs  # noqa: E402  (scripts/loes/logs.py: veilige namen en het commando voor --previous)
-from checks import certificaten  # noqa: E402
+from checks import bareos, certificaten  # noqa: E402
 
 COMMANDO_S = {
     'cpu': "grep -E '^(model name|flags)' /proc/cpuinfo | sort | uniq -c",
@@ -60,6 +60,8 @@ MET_ARGUMENTEN = {
         'sudo -n k3s kubectl get events -n %s --field-selector involvedObject.name=%s --sort-by=.lastTimestamp'
         % (ns, pod))),
     'node': (('NODE',), lambda node: 'sudo -n k3s kubectl describe node %s' % node),
+    # PKI-1182, op een server-node: de pools van Bareos met het aantal volumes, zoals de check `bareos`.
+    'pools': (('NAMESPACE',), bareos.commando),
     # PKI-1156, op een server-node: het certificaat dat elke pod achter de service serveert, zoals de
     # check `certificaten` het leest, met meer velden.
     'geserveerd': (('NAMESPACE', 'SERVICE', 'POORT'), lambda ns, svc, poort: (

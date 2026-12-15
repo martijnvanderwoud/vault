@@ -1,12 +1,12 @@
 ---
-description: Hoe Ward de hosts en het productiecluster van Pompkracht controleert en alleen bij een verandering meldt, met wat er bij een alarm gebeurt en waar alles staat
+description: Hoe Ward de hosts en clusters van Pompkracht en shared hosting controleert en alleen bij een verandering meldt, met wat er bij een alarm gebeurt en waar alles staat
 tags: [pompkracht, ward, monitoring, routine]
 cssclasses: [wide-page]
 ---
 
 # Ward: bewaking van de hosts
 
-Ward controleert elke ochtend om 9:00 de 20 hosts van Pompkracht (`pompkracht-prd`,
+Ward controleert elke ochtend om 9:00 de 20 hosts van Pompkracht en shared hosting (`pompkracht-prd`,
 `pompkracht-dev` en `shared-hosting`, de HAProxy-hosts en de k3s-nodes) en waarschuwt mij als er
 iets verandert. Het draait op mijn laptop, onder launchd, met een eigen job per check (PKI-1171),
 zodat elke check een eigen schedule kan hebben en een mislukte of trage check de andere niet
@@ -19,7 +19,8 @@ systeemcheck met de hand werd bekeken, en sinds PKI-1162 het gebruik van de pers
 claims in de k3s-clusters. Sinds PKI-1172 kijkt Ward elk uur naar herstarts van containers in het
 productiecluster, wat eerder met de hand gebeurde in de maandelijkse systeemcheck. Sinds PKI-1156
 controleert Ward elke dag de vervaldatum van de TLS-certificaten die interne endpoints (KurrentDB)
-echt serveren. Later komen er meer checks bij, zoals kernelversies en back-ups.
+echt serveren. Sinds PKI-1182 kijkt Ward elke dag of Bareos genoeg vrije volumes heeft, bij Pompkracht en
+bij shared hosting.
 
 ## Hoe een run verloopt
 
@@ -40,7 +41,7 @@ flowchart TD
 ```
 
 1. **Check.** Elke check heeft een eigen launchd-job (`nl.crimsoncricket.ward-<check>`), die de
-   runner met `--alleen <check>` start. `herstarts` draait elk uur, de andere vijf elke dag om 9:00, tegelijk: elke check
+   runner met `--alleen <check>` start. `herstarts` draait elk uur, de andere zes elke dag om 9:00, tegelijk: elke check
    heeft een eigen lock en status. Alleen over SSH gaan ze om de beurt (een gedeelde lock), want
    tegelijk zijn het te veel verbindingen voor de HAProxy-hosts. Een script maakt per host één SSH-verbinding en vergelijkt het
    resultaat met de referentie in `data/ward/baseline.json`. Er is geen model bij betrokken. Een
@@ -70,6 +71,7 @@ flowchart TD
 | `schijf` | gebruik van `/` uit `df -P /` | 75% of meer, host onbereikbaar, of uitvoer van `df` niet te lezen | 90% of meer |
 | `pvc` | gebruik van de gemounte PVC's per k3s-node (`sudo -n df -P -a`), met namen uit `k3s kubectl get pv` op de server-node | een PVC op 80% of meer, node onbereikbaar, uitvoer niet te lezen, naam van een PVC niet te vinden, eigen drempels voor een PVC die niet bestaat, of k3s-node van een onbekend cluster | een PVC op 90% of meer |
 | `certificaten` | vervaldatum van het certificaat dat elke pod achter een intern TLS-endpoint serveert (`openssl s_client` vanaf de server-node naar het pod-IP) | minder dan 25 dagen, pods, een regel van kubectl of certificaat niet te lezen, geen pod klaar, server-node onbereikbaar | minder dan 7 dagen, of verlopen |
+| `bareos` | aandeel van de volumes in de pool `Scratch` (`list pools` in `bconsole`, via `k3s kubectl exec` op de server-node), voor `pompkracht-prd` en `shared-hosting` | minder dan 20%, server-node onbereikbaar, pools niet op te halen of niet te lezen | minder dan 10% |
 | `herstarts` | elk uur de herstarts van containers in `pompkracht-prd`, alle namespaces (`k3s kubectl get pods -A -o json` op de server-node) | `OOMKilled`, een onbekende herstart, een bekende boven zijn maximum, een golf, een verloren reden, een herstart zonder workload, server-node onbereikbaar of uitvoer niet te lezen | - |
 
 Een ander CPU-model zonder VBMI is nog niet gevaarlijk, maar wel een vroeg teken dat TransIP iets
@@ -133,6 +135,15 @@ dagen, en telt alleen dat deel als verandering.
 KurrentDB is in beide clusters het enige endpoint met een certificaat van de interne issuer
 (`pk-infra-internal`, alleen in de chart `kurrentdb` van infra). Komt er een bij, dan zet ik hem in
 de referentie.
+
+### Bareos
+
+Is de pool `Scratch` leeg en is er geen ander volume te hergebruiken, dan wachten de back-upjobs en
+komen er geen back-ups meer. De check rekent zoals het Just recipe `bareos::scratch-pool-usage`:
+`NumVols` van `Scratch` gedeeld door de som over alle pools. Hij draait over SSH op de server-node, dus
+zonder tunnel of kubectl-context. In de referentie (`bareos.clusters`) staan per cluster de server-node,
+de namespace en de drempels. Het subject is `cluster/namespace/scratch-pool`. Alleen een andere band telt
+als verandering, niet een ander percentage.
 
 ### Herstarts
 
@@ -232,6 +243,11 @@ laptop, en `Stil` na een paar uur zou elke ochtend vals alarm zijn.
   repareren): met een verlopen certificaat verbinden clients zoals `notifications` niet meer.
 - **`certificaten`, niet te lezen of geen pod klaar:** met `nagaan.py SERVER geserveerd ...` en
   `pod`/`podevents` kijken of de pod draait en TLS serveert.
+- **`bareos`, minder dan 20% of 10% in `Scratch`:** bij `warn` binnen een paar dagen, bij `alarm` vandaag
+  de schijf vergroten en volumes labelen (`docs/bareos-operations.md` in infra of shared-hosting), of
+  bewaartermijnen inkorten. `nagaan.py SERVER pools prd-1` laat zien in welke pools de volumes zitten.
+- **`bareos`, pools niet op te halen of niet te lezen:** nagaan of de Director-pod draait en of `bconsole`
+  antwoordt.
 - **`warn`, k3s-node van een onbekend cluster:** het cluster met zijn server-node toevoegen aan
   `pvc.clusters` in de referentie.
 - **`warn`, uitvoer van `df` niet te lezen:** met de hand `df -P /` op de host draaien en de check
@@ -280,17 +296,17 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 | --- | --- |
 | Runner en checks | `scripts/ward/ward_runner.py`, `ssh.py`, `checks/`, offline tests in `test_ward.py` |
 | Referentie | `data/ward/baseline.json` |
-| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node; `certificaten`: de `Certificate`s van cert-manager, en met namen `geserveerd` (het certificaat dat elke pod serveert); voor `herstarts` op de server-node `herstarts`, `nodes`, `events`, en met namen `vorige` (logs met `--previous`), `pod`, `podevents` en `node`), `scripts/agent_mail_hook.py Ward` (alleen mail aan mij, gedeeld met Loes) |
+| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node; `certificaten`: de `Certificate`s van cert-manager, en met namen `geserveerd` (het certificaat dat elke pod serveert); `pools` met een namespace: de pools van Bareos; voor `herstarts` op de server-node `herstarts`, `nodes`, `events`, en met namen `vorige` (logs met `--previous`), `pod`, `podevents` en `node`), `scripts/agent_mail_hook.py Ward` (alleen mail aan mij, gedeeld met Loes) |
 | Schedule | per check `scripts/ward/nl.crimsoncricket.ward-<check>.plist`, geladen in `~/Library/LaunchAgents/` |
 | Meldingen (bevindingen en herstel) | `meldingen/ward-<datum>-<check>.md` in deze map (eerder `ward-<datum>.md`) |
 | Run-notities voor het dashboard | `runs/ward-<check>.md` in deze map, niet in git |
 | Status, locks en logs | `~/.ward/`, per check: `status/<check>.json`, `locks/<check>.lock`, `logs/<check>.log`; `status/herstarts-geschiedenis.json` (tellers en herstarts); gedeeld: `locks/ssh.lock`; per sessie `logs/<melding>.jsonl` |
 | Agentnotitie voor het dashboard | [[ward]] |
-| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check), PKI-1173 (drempels per PVC), PKI-1171 (job per check, subjects), PKI-1170 en PKI-1172 (herstarts), PKI-1156 (certificaten) |
+| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check), PKI-1173 (drempels per PVC), PKI-1171 (job per check, subjects), PKI-1170 en PKI-1172 (herstarts), PKI-1156 (certificaten), PKI-1182 (Bareos), SH-11 (herstarts op shared hosting) |
 
 ## Openstaand
 
-- Meer checks: kernelversies, back-ups, en de publieke Let's Encrypt-certificaten van de ingresses (PKI-1181).
+- Meer checks: kernelversies, of de back-ups zelf slagen, en de publieke Let's Encrypt-certificaten van de ingresses (PKI-1181).
 - Het log toont per check elke run de hele tabel (tot 20 regels per check). Korter maken als het te groot wordt.
 
 ## Meer
