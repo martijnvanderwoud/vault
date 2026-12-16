@@ -153,3 +153,6 @@ Alle acceptatiecriteria van PKI-1166 zijn gehaald.
   gaf elke nieuwe pod een nieuwe fingerprint. De fingerprints met de nieuwe regel (`7b83a9d3d8c0` en
   `594b089d1027`) staan ook in `afgehandeld.json`. De eerste keer dat ze voorkomen, start er nog wel
   een sessie: de runner kent ze dan nog niet. 30 tests.
+- De herstart gaf twee nieuwe opstartwaarschuwingen van insights. Loes stelde voor ze te negeren; ze
+  staan in `afgehandeld.json`, elk met een issue: `9c843588f5b2` (Kafka Streams, PI-218) en
+  `d5bce37dcf31` (Kotlin-module voor Jackson 3, PI-217).

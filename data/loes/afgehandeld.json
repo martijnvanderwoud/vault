@@ -621,5 +621,19 @@
     "level": "ERROR",
     "bericht": "Error when signalling that BackgroundJobServer (<pod> - <uuid>) stopped",
     "notitie": "JobRunr stopped its background job server because MongoDB was unreachable (TransIP outage, 2026-12-16 07:00) and does not restart by itself; Insights restarted by hand. Follow-up: PI-216 (JobRunr in the liveness check). (decided 2026-12-16) Same message as 080ad0c96559, with the pod name normalised."
+  },
+  {
+    "fingerprint": "9c843588f5b2",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "Processing exception handler is not enabled for the GlobalThread. It's recommended to set `processing.exception.handler.global.enabled` to true to enable it. Enabling the processing exception handler for global state/KTable processing now, ensures future backward compatibility. The processing except",
+    "notitie": "Startup warning of Kafka Streams, also in StreamsConfig without global state; Insights has no global state. Follow-up: PI-218 (enable the setting, so the warning disappears). (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "d5bce37dcf31",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "Kotlin is present on the classpath, but the Jackson Kotlin module is not available. Consider adding 'jackson-module-kotlin' to your dependencies to avoid serialization issues with Kotlin classes.",
+    "notitie": "Startup warning of Spring Cloud Function: only the Kotlin module for Jackson 2 is present. Follow-up: PI-217 (find out whether the module for Jackson 3 is needed). (decided 2026-12-16)"
   }
 ]
