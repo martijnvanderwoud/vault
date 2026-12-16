@@ -17,4 +17,5 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[loes-2026-12-14]] — Loes 2026-12-14 - 2 nieuw, allebei scannerverkeer van bots, niets aan de hand
 - [[loes-2026-12-15]] — Loes 2026-12-15 - 3 nieuw, notifications herstartte twee keer doordat KurrentDB even weg was; hersteld, mogelijk een gemist Kafka-bericht
 - [[loes-2026-12-16-2]] — Loes 2026-12-16 - 2 nieuw, alleen opstartwaarschuwingen van insights na een uitrol
+- [[loes-2026-12-16-3]] — Loes 2026-12-16 - 1 nieuw, geweigerde Server Action-requests op profile-presentation-ui, waarschijnlijk een bot
 - [[loes-2026-12-16]] — Loes 2026-12-16 - 74 nieuw, JobRunr in insights is na de storing van vanochtend gestopt en waarschijnlijk niet hervat
