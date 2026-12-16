@@ -635,5 +635,12 @@
     "level": "WARN",
     "bericht": "Kotlin is present on the classpath, but the Jackson Kotlin module is not available. Consider adding 'jackson-module-kotlin' to your dependencies to avoid serialization issues with Kotlin classes.",
     "notitie": "Startup warning of Spring Cloud Function: only the Kotlin module for Jackson 2 is present. Follow-up: PI-217 (find out whether the module for Jackson 3 is needed). (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "756b35b0b4a0",
+    "app": "profile-presentation-ui",
+    "level": "ERROR",
+    "bericht": "Error: Invalid Server Actions request.",
+    "notitie": "Scanner sending POST / without a valid Server Action id (confirmed in the pod log of 2026-12-16 13:26:28: three POSTs to / within half a second, no origin mismatch line). Next.js rejects it. Not ignored: an origin/host mismatch gives the same error and could affect real visitors, so a spike must still count. (decided 2026-12-16)"
   }
 ]

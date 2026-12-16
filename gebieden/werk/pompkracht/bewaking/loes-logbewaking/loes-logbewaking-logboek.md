@@ -156,3 +156,13 @@ Alle acceptatiecriteria van PKI-1166 zijn gehaald.
 - De herstart gaf twee nieuwe opstartwaarschuwingen van insights. Loes stelde voor ze te negeren; ze
   staan in `afgehandeld.json`, elk met een issue: `9c843588f5b2` (Kafka Streams, PI-218) en
   `d5bce37dcf31` (Kotlin-module voor Jackson 3, PI-217).
+
+## Geweigerde Server Actions: scanner, en een blinde vlek in de parser (16-12)
+
+- `756b35b0b4a0` (profile-presentation-ui, `Invalid Server Actions request.`) was een scanner: in de
+  podlog staan om 13:26:28 drie keer `POST /` binnen een halve seconde, de derde met een verzonnen
+  Server Action-ID (`166f608a59de`, al genegeerd). Hij staat in `afgehandeld.json` en niet in
+  `negeren.json`: een `origin` die niet bij de host past, geeft dezelfde fout en kan echte bezoekers
+  raken, dus een piek blijft tellen.
+- De regel waarin Next.js die tweede oorzaak logt, heeft geen level en werd door de parser niet
+  herkend. Nu telt hij als ERROR met een eigen fingerprint. 31 tests.

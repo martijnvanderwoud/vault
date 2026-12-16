@@ -18,7 +18,8 @@ Elke applicatie heeft een `formaat` in data/loes/config.json:
   logger van kafkajs (`{"level":"ERROR","logger":"kafkajs","message":...}`).
 - `nextjs`: profile-presentation-ui. Een entry begint met `ERROR:`, `WARN:` of `INFO:` (eigen
   berichten via `console.log`), of met `⨯` of een kale `Error: ...`/`TypeError: ...` (fouten van
-  Next.js zelf, level ERROR); alleen regels die met `    at ` of `Read more: ` beginnen, horen erbij.
+  Next.js zelf, level ERROR), of met de regel over een `origin` die niet bij de host past (ook
+  ERROR); alleen regels die met `    at ` of `Read more: ` beginnen, horen erbij.
   De requestlog (`proxy.ts`) en de geheugenregels (`actions.ts`) beginnen met `[ISO-tijd]`: die tellen
   als herkend, maar zijn geen entry.
 
@@ -58,6 +59,11 @@ TSLOG = re.compile(
 NEXTJS = re.compile(r'^(?P<level>ERROR|WARN|INFO):\s?(?P<bericht>.*)$')
 NEXTJS_EIGEN = re.compile(r'^\s*⨯\s?(?P<bericht>.*)$')
 NEXTJS_FOUT = re.compile(r'^(?P<bericht>(?:[A-Z]\w*)?Error(?: \[[^\]]+\])?: .*)$')
+# De controle op de herkomst van een Server Action (action-handler.js): Next.js logt deze regel zonder
+# level, vlak voor `Error: Invalid Server Actions request.`, en alleen hier staat de oorzaak in.
+NEXTJS_ORIGIN = re.compile(
+    r'^(?P<bericht>`(?:x-forwarded-host|host)` header with value `.*` does not match `origin` header .*'
+    r'|`x-forwarded-host` or `host` headers are not provided\..*)$')
 NEXTJS_TIJDREGEL = re.compile(r'^\[\d{4}-\d{2}-\d{2}T[\d:.]+Z\] ')
 NEXTJS_VERVOLG = re.compile(r'^(    at |Read more: )')
 CHUNK_HASH = re.compile(r'__[0-9a-z]{6,}(?=\._?\.js)')
@@ -143,7 +149,7 @@ def _start(formaat, regel, jul_logger):
     elif formaat == 'nextjs':
         m = NEXTJS.match(regel)
         if not m:
-            eigen = NEXTJS_EIGEN.match(regel) or NEXTJS_FOUT.match(regel)
+            eigen = NEXTJS_EIGEN.match(regel) or NEXTJS_FOUT.match(regel) or NEXTJS_ORIGIN.match(regel)
             return ('ERROR', 'next.js', eigen.group('bericht')) if eigen else None
         return m.group('level'), '', m.group('bericht')
     else:

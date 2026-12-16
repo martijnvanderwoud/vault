@@ -260,6 +260,30 @@ class Echt(unittest.TestCase):
 
         self.assertEqual({fp(i) for i in ('x', 'z34fdde3ab', 'abc', '')}, {'166f608a59de'})  # genegeerd
 
+    def test_server_action_met_verkeerde_origin(self):
+        # Next.js logt de oorzaak zonder level, vlak voor de algemene fout, die ook van scanners komt.
+        oorzaken = ['`x-forwarded-host` header with value `a.example` does not match `origin` header with value '
+                    '`b.example` from a forwarded Server Actions request. Aborting the action.',
+                    '`host` header with value `a.example` does not match `origin` header with value '
+                    '`b.example` from a forwarded Server Actions request. Aborting the action.',
+                    '`x-forwarded-host` or `host` headers are not provided. One of these is needed to compare the '
+                    '`origin` header from a forwarded Server Actions request. Aborting the action.']
+        fps = set()
+        for oorzaak in oorzaken:
+            entries, herkend = ontleed('nextjs', [
+                k('12:00:00.000000000', oorzaak),
+                k('12:00:00.100000000', 'Error: Invalid Server Actions request.'),
+                k('12:00:00.100000100', '    at ignore-listed frames')])
+            self.assertEqual(herkend, 2)
+            self.assertEqual([(e.level, e.logger, len(e.regels)) for e in entries],
+                             [('ERROR', 'next.js', 1), ('ERROR', 'next.js', 2)])
+            self.assertEqual(entries[0].bericht, oorzaak)
+            oorzaak_fp, fout_fp = [parsers.fingerprint('profile-presentation-ui', e, EIGEN)[0] for e in entries]
+            self.assertEqual(fout_fp, '756b35b0b4a0')  # afgehandeld, dus de oorzaak moet een eigen melding geven
+            fps.add(oorzaak_fp)
+        self.assertEqual(len(fps), 3)
+        self.assertNotIn('756b35b0b4a0', fps)
+
     def test_podnaam_van_jobrunr(self):
         # Zoals in data/loes/config.json: JobRunr noemt de pod, en die heeft na elke herstart een andere naam.
         config = loes_runner.config_lezen(loes_runner.CONFIG)

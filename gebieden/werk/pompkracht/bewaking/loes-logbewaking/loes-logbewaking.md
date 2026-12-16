@@ -65,7 +65,7 @@ productie (`prd-1`): staging gebruiken alleen Hendrik en ik, en Hendrik meldt wa
 | `logfmt` | notifications | `timestamp=... level=... message="..." location=...` (de logger van ZIO) |
 | `jul` | notifications | kopregel `Dec 04, 2026 12:32:19 AM klasse methode`, dan `WARNING: ...` (java.util.logging, via OpenTelemetry) |
 | `tslog` | rostering-api (Node) | `yyyy-MM-dd HH:mm:ss.SSS<TAB>LEVEL<TAB>bestand:regel<TAB>`, en de JSON-regels van kafkajs |
-| `nextjs` | profile-presentation-ui | `ERROR:`, `WARN:`, `INFO:`, `⨯` of een kale `Error: ...` van Next.js zelf; alleen regels met `    at ` of `Read more: ` horen erbij |
+| `nextjs` | profile-presentation-ui | `ERROR:`, `WARN:`, `INFO:`, `⨯`, een kale `Error: ...` van Next.js zelf of de regel over een verkeerde `origin`; alleen regels met `    at ` of `Read more: ` horen erbij |
 
 Notifications logt in drie formaten door elkaar; het formaat in de configuratie is dan een lijst
 (`["logback", "logfmt", "jul"]`). Behalve bij `nextjs` hoort elke regel tot de volgende start bij
@@ -83,6 +83,13 @@ genegeerd), zodat een piek van echte bezoekers zonder code, zoals door een kapot
 Alleen een kale uuid telt: `<uuid>.html` is ook een scanner. Een tweede regel maakt van het
 verzonnen Server Action-ID in `Server Reference ID did not match ... Received "..."` altijd `<id>`:
 scanners sturen steeds andere waarden, en anders gaf elke waarde een nieuwe melding.
+
+`Error: Invalid Server Actions request.` (`756b35b0b4a0`, afgehandeld) heeft twee oorzaken: een scanner
+die een POST zonder geldige action-id stuurt, of een `origin` die niet bij de host past. Alleen het
+tweede kan echte bezoekers raken. Next.js logt dan vlak ervoor een regel zonder level (`... does not
+match ...` of `... headers are not provided`); die telt als ERROR met een eigen
+fingerprint. De hostnamen blijven erin staan: een eigen domein als origin is een echt probleem, een
+vreemd domein niet.
 
 ## Wat ik doe bij een melding
 
