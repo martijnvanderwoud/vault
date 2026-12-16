@@ -25,6 +25,12 @@ Een losse issue zonder subtaken krijgt het type `Task`, ook als het inhoudelijk 
 swimlane zonder subtaken werkt niet prettig op het bord. Vastgelegd op 20-11-2026, na PKI-1142
 (eerst als `Maintenance` aangemaakt).
 
+Uitzondering: een issue voor een codewijziging in een applicatie komt in een swimlane, ook als het er
+maar één is. Het krijgt dan een hoofdissue (bij onderhoud van het type `Maintenance`), met de `Task`
+als subtaak eronder. Een issue dat eerst alleen uitzoekwerk is, blijft een losse `Task` tot blijkt dat
+er een codewijziging nodig is. Vastgelegd op 16-12-2026, bij PI-218 en PI-216 (wel een swimlane) en
+PI-217 (nog niet).
+
 ## Op het bord zetten
 
 `create_issue` van de YouTrack-MCP zet een issue niet op het bord. Hoe het wel gaat, met het command
