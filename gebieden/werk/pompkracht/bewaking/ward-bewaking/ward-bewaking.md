@@ -19,7 +19,7 @@ systeemcheck met de hand werd bekeken, en sinds PKI-1162 het gebruik van de pers
 claims in de k3s-clusters. Sinds PKI-1172 kijkt Ward elk uur naar herstarts van containers in het
 productiecluster, wat eerder met de hand gebeurde in de maandelijkse systeemcheck. Sinds PKI-1156
 controleert Ward elke dag de vervaldatum van de TLS-certificaten die interne endpoints (KurrentDB)
-echt serveren. Sinds PKI-1182 kijkt Ward elke dag of Bareos genoeg vrije volumes heeft, bij Pompkracht en
+echt serveren, en sinds PKI-1181 de publieke certificaten van Let's Encrypt. Sinds PKI-1182 kijkt Ward elke dag of Bareos genoeg vrije volumes heeft, bij Pompkracht en
 bij shared hosting.
 
 ## Hoe een run verloopt
@@ -41,7 +41,7 @@ flowchart TD
 ```
 
 1. **Check.** Elke check heeft een eigen launchd-job (`nl.crimsoncricket.ward-<check>`), die de
-   runner met `--alleen <check>` start. `herstarts` draait elk uur, de andere zes elke dag om 9:00, tegelijk: elke check
+   runner met `--alleen <check>` start. `herstarts` draait elk uur, de andere zeven elke dag om 9:00, tegelijk: elke check
    heeft een eigen lock en status. Alleen over SSH gaan ze om de beurt (een gedeelde lock), want
    tegelijk zijn het te veel verbindingen voor de HAProxy-hosts. Een script maakt per host één SSH-verbinding en vergelijkt het
    resultaat met de referentie in `data/ward/baseline.json`. Er is geen model bij betrokken. Een
@@ -71,6 +71,7 @@ flowchart TD
 | `schijf` | gebruik van `/` uit `df -P /` | 75% of meer, host onbereikbaar, of uitvoer van `df` niet te lezen | 90% of meer |
 | `pvc` | gebruik van de gemounte PVC's per k3s-node (`sudo -n df -P -a`), met namen uit `k3s kubectl get pv` op de server-node | een PVC op 80% of meer, node onbereikbaar, uitvoer niet te lezen, naam van een PVC niet te vinden, eigen drempels voor een PVC die niet bestaat, of k3s-node van een onbekend cluster | een PVC op 90% of meer |
 | `certificaten` | vervaldatum van het certificaat dat elke pod achter een intern TLS-endpoint serveert (`openssl s_client` vanaf de server-node naar het pod-IP) | minder dan 25 dagen, pods, een regel van kubectl of certificaat niet te lezen, geen pod klaar, server-node onbereikbaar | minder dan 7 dagen, of verlopen |
+| `certificaten-publiek` | het certificaat dat elke publieke hostnaam serveert, vanaf de laptop (keten, hostnaam en vervaldatum), en de hostnamen van de ingresses tegenover de referentie | minder dan 25 dagen, onbereikbaar, TLS-verbinding mislukt, hostnaam erbij of weg, ingresses niet op te halen of niet te lezen | minder dan 7 dagen, verlopen, verkeerde hostnaam of niet vertrouwd |
 | `bareos` | aandeel van de volumes in de pool `Scratch` (`list pools` in `bconsole`, via `k3s kubectl exec` op de server-node), voor `pompkracht-prd` en `shared-hosting` | minder dan 20%, server-node onbereikbaar, pools niet op te halen of niet te lezen | minder dan 10% |
 | `herstarts` | elk uur de herstarts van containers in `pompkracht-prd`, alle namespaces (`k3s kubectl get pods -A -o json` op de server-node) | `OOMKilled`, een onbekende herstart, een bekende boven zijn maximum, een golf, een verloren reden, een herstart zonder workload, server-node onbereikbaar of uitvoer niet te lezen | - |
 
@@ -135,6 +136,26 @@ dagen, en telt alleen dat deel als verandering.
 KurrentDB is in beide clusters het enige endpoint met een certificaat van de interne issuer
 (`pk-infra-internal`, alleen in de chart `kurrentdb` van infra). Komt er een bij, dan zet ik hem in
 de referentie.
+
+### Publieke certificaten
+
+De check `certificaten-publiek` (PKI-1181) bewaakt de certificaten die cert-manager bij Let's Encrypt haalt
+en Traefik serveert. Hij merkt een mislukte vernieuwing op (ACME-challenge, rate limit, DNS), en een
+certificaat dat Traefik niet oppakte.
+
+In de referentie (`certificaten-publiek`) staan de drempels en per cluster de server-node, de ClusterIssuer
+en de verwachte hostnamen. De issuer heet `pk-infra` bij Pompkracht en `infra` bij shared-hosting.
+
+1. Over SSH haalt de check op elke server-node de ingresses op en neemt daaruit de hostnamen met die issuer.
+   Een hostnaam die niet in de referentie staat, of er wel in staat maar geen ingress meer heeft, is `warn`.
+   Het subject `cluster/ingresses` zegt of het ophalen lukte; lukt het niet, dan gaat de meting wel door.
+2. Vanaf de laptop maakt hij met elke hostnaam een TLS-verbinding (subject `cluster/hostnaam`), met `ssl` van
+   Python. Dat controleert ook de keten en de hostnaam: zonder bruikbaar certificaat serveert Traefik
+   `TRAEFIK DEFAULT CERT`, en dat is een jaar geldig. Mislukt de verbinding, dan volgt na vijf seconden één
+   nieuwe poging.
+
+Een nieuwe publieke hostnaam geeft dus één melding, en blijft als aandachtspunt staan tot ik hem in de
+referentie zet.
 
 ### Bareos
 
@@ -248,6 +269,15 @@ laptop, en `Stil` na een paar uur zou elke ochtend vals alarm zijn.
   repareren): met een verlopen certificaat verbinden clients zoals `notifications` niet meer.
 - **`certificaten`, niet te lezen of geen pod klaar:** met `nagaan.py SERVER geserveerd ...` en
   `pod`/`podevents` kijken of de pod draait en TLS serveert.
+- **`certificaten-publiek`, minder dan 25 dagen:** de vernieuwing is mislukt, of Traefik serveert nog het oude
+  certificaat. `nagaan.py laptop publiek HOSTNAAM` toont wat er geserveerd wordt, `nagaan.py SERVER
+  certificaten` wat cert-manager heeft, en `nagaan.py SERVER acme` waarom een order of challenge mislukt.
+- **`certificaten-publiek`, `alarm`:** hetzelfde, maar vandaag: bezoekers krijgen een certificaatfout, of
+  krijgen die binnen een week.
+- **`certificaten-publiek`, hostnaam erbij of weg:** klopt de wijziging (`nagaan.py SERVER ingresses`), dan pas
+  ik `hostnamen` in de referentie aan.
+- **`certificaten-publiek`, onbereikbaar:** DNS en HAProxy nagaan. Alles tegelijk onbereikbaar wijst op het
+  netwerk van de laptop.
 - **`bareos`, minder dan 20% of 10% in `Scratch`:** bij `warn` binnen een paar dagen, bij `alarm` vandaag
   de schijf vergroten en volumes labelen (`docs/bareos-operations.md` in infra of shared-hosting), of
   bewaartermijnen inkorten. `nagaan.py SERVER pools prd-1` laat zien in welke pools de volumes zitten.
@@ -303,17 +333,17 @@ De referentie pas ik altijd met de hand aan, nooit automatisch.
 | Runner en checks | `scripts/ward/ward_runner.py`, `ssh.py`, `checks/`, offline tests in `test_ward.py` |
 | Referentie | `data/ward/baseline.json` |
 | Verloop van de Bareos-volumes | `data/ward/bareos-volumes.csv` |
-| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node; `certificaten`: de `Certificate`s van cert-manager, en met namen `geserveerd` (het certificaat dat elke pod serveert); `pools` met een namespace: de pools van Bareos; voor `herstarts` op de server-node `herstarts`, `nodes`, `events`, en met namen `vorige` (logs met `--previous`), `pod`, `podevents` en `node`), `scripts/agent_mail_hook.py Ward` (alleen mail aan mij, gedeeld met Loes) |
+| Sessie met Ward | prompt en allowlist in `scripts/ward/headless/`, `nagaan.py` (read-only commando's, ook `schijf`: `df -h /` en `du` van containerd en `/var/log`; `pvc`: de gemounte PVC's op een node; `pv`: `kubectl get pv,pvc -A` op een server-node; `certificaten`: de `Certificate`s van cert-manager, en met namen `geserveerd` (het certificaat dat elke pod serveert); `ingresses` en `acme`: de ingresses met issuer en hostnamen, en de orders en challenges; `laptop publiek HOSTNAAM`: het certificaat dat een publieke hostnaam uit de referentie serveert, zonder SSH; `pools` met een namespace: de pools van Bareos; voor `herstarts` op de server-node `herstarts`, `nodes`, `events`, en met namen `vorige` (logs met `--previous`), `pod`, `podevents` en `node`), `scripts/agent_mail_hook.py Ward` (alleen mail aan mij, gedeeld met Loes) |
 | Schedule | per check `scripts/ward/nl.crimsoncricket.ward-<check>.plist`, geladen in `~/Library/LaunchAgents/` |
 | Meldingen (bevindingen en herstel) | `meldingen/ward-<datum>-<check>.md` in deze map (eerder `ward-<datum>.md`) |
 | Run-notities voor het dashboard | `runs/ward-<check>.md` in deze map, niet in git |
 | Status, locks en logs | `~/.ward/`, per check: `status/<check>.json`, `locks/<check>.lock`, `logs/<check>.log`; `status/herstarts-geschiedenis.json` (tellers en herstarts); gedeeld: `locks/ssh.lock`; per sessie `logs/<melding>.jsonl` |
 | Agentnotitie voor het dashboard | [[ward]] |
-| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check), PKI-1173 (drempels per PVC), PKI-1171 (job per check, subjects), PKI-1170 en PKI-1172 (herstarts), PKI-1156 (certificaten), PKI-1182 (Bareos), SH-11 (herstarts op shared hosting) |
+| YouTrack | PKI-1133 (opzet), PKI-1132 (Java4Shell en de hotfix), PKI-1161 (schijfcheck), PKI-1162 (PVC-check), PKI-1173 (drempels per PVC), PKI-1171 (job per check, subjects), PKI-1170 en PKI-1172 (herstarts), PKI-1156 (certificaten), PKI-1181 (publieke certificaten), PKI-1182 (Bareos), SH-11 (herstarts op shared hosting) |
 
 ## Openstaand
 
-- Meer checks: kernelversies, of de back-ups zelf slagen, en de publieke Let's Encrypt-certificaten van de ingresses (PKI-1181).
+- Meer checks: kernelversies, en of de back-ups zelf slagen.
 - Het log toont per check elke run de hele tabel (tot 20 regels per check). Korter maken als het te groot wordt.
 
 ## Meer

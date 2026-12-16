@@ -135,5 +135,75 @@
         "alarm": 10
       }
     }
+  },
+  "certificaten-publiek": {
+    "warn": 25,
+    "alarm": 7,
+    "clusters": {
+      "pompkracht-dev": {
+        "server": "pompkracht-dev-k3s-0",
+        "issuer": "pk-infra",
+        "hostnamen": [
+          "api-staging.plankabouters.nl",
+          "ats-staging.pompkracht.nl",
+          "cata-staging.pompkracht.nl",
+          "iam-staging.pompkracht.nl",
+          "insights-staging.pompkracht.nl",
+          "more-staging.pompkracht.nl",
+          "notifications-staging.pompkracht.nl",
+          "pat.diis.eu",
+          "pat.klikmetjewerk.nl",
+          "portal-staging.pompkracht.nl",
+          "presentation-staging.pompkracht.nl",
+          "roep-staging.pompkracht.nl",
+          "staging.plankabouters.nl",
+          "www-staging.pompkracht.nl"
+        ]
+      },
+      "pompkracht-prd": {
+        "server": "pompkracht-prd-k3s-0",
+        "issuer": "pk-infra",
+        "hostnamen": [
+          "api.plankabouters.nl",
+          "app.klikmetjewerk.nl",
+          "app.plankabouters.nl",
+          "ats.pompkracht.nl",
+          "cata.pompkracht.nl",
+          "diis.eu",
+          "docker-registry.pompkracht.nl",
+          "featbit-api.pompkracht.nl",
+          "featbit-els.pompkracht.nl",
+          "featbit.pompkracht.nl",
+          "iam.pompkracht.nl",
+          "insights.pompkracht.nl",
+          "more.pompkracht.nl",
+          "notifications.pompkracht.nl",
+          "plankabouters.nl",
+          "pompkracht.nl",
+          "portal.pompkracht.nl",
+          "presentation.pompkracht.nl",
+          "roep.pompkracht.nl",
+          "sonatype.pompkracht.nl",
+          "www.diis.eu",
+          "www.plankabouters.nl",
+          "www.pompkracht.nl"
+        ]
+      },
+      "shared-hosting": {
+        "server": "shared-hosting-k3s-0",
+        "issuer": "infra",
+        "hostnamen": [
+          "afkehennus.nl",
+          "beroepenzoeker.cbpsy.com",
+          "career-test.psychometrical.com",
+          "docker.crimsoncricket.com",
+          "qi-lessen.nl",
+          "whitesunqigong.nl",
+          "www.afkehennus.nl",
+          "www.qi-lessen.nl",
+          "www.whitesunqigong.nl"
+        ]
+      }
+    }
   }
 }

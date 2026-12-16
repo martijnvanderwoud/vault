@@ -154,6 +154,22 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   geen pods heeft, geeft `warn` in plaats van dat het stil uit de check valt.
 - **Certificaten: geen secrets lezen in `nagaan.py`.** Wat cert-manager in het secret zette, staat al
   in de status van de `Certificate` (`notAfter`); het secret zelf hoeft Ward niet te zien.
+- **Publieke certificaten: een eigen check naast `certificaten`** (PKI-1181). De meting is anders (vanaf de
+  laptop, per hostnaam), en een fout in de ene houdt de andere niet op.
+- **Publieke certificaten: hostnamen in de referentie, vergeleken met de ingresses** (PKI-1181). Alleen
+  afleiden uit de ingresses kost minder onderhoud, maar dan valt een verdwenen hostnaam na één melding weg.
+  Alleen een lijst mist een nieuwe hostnaam. Nu geeft elk verschil `warn`, zoals bij `hosts`.
+- **Publieke certificaten: de issuer per cluster in de referentie** (PKI-1181). Het issue noemde `pk-infra` voor
+  alle clusters, maar in shared-hosting heet hij `infra`; met één vaste naam was dat cluster niet bewaakt.
+- **Publieke certificaten: meten vanaf de laptop** (PKI-1181), zoals een client. Zo tellen DNS, HAProxy en
+  Traefik mee. Nadeel: zonder internet op de laptop is alles `onbereikbaar`.
+- **Publieke certificaten: ook keten en hostnaam, met `ssl` van Python** (PKI-1181). De vervaldatum alleen zou
+  `TRAEFIK DEFAULT CERT` goedkeuren, want dat is een jaar geldig. Een fout in de controle is `alarm`: clients
+  weigeren de verbinding dan nu al.
+- **Publieke certificaten: is de ingress weg, dan is dat de enige bevinding** (PKI-1181), als `warn`. Wat er dan
+  nog geserveerd wordt, is een gevolg en staat alleen in de details.
+- **Publieke certificaten: `nagaan.py laptop publiek` alleen voor hostnamen uit de referentie** (PKI-1181).
+  Ward leest uitvoer van hosts en mag niet met een zelfgekozen naam verbinden.
 - **Een `alarm` komt van de host, niet van de referentie.** Testen kan daarom alleen met nagemaakte
   uitkomsten (`--uitkomsten`), niet met een aangepaste referentie.
 

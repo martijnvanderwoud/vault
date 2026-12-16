@@ -5,7 +5,8 @@ mail Martijn.
 
 Elke check draait apart, met een eigen schedule. Een check geeft per subject een uitkomst: bij
 `hosts`, `cpu`, `schijf` en `pvc` is een subject een host (bij `pvc` soms een PVC, zie daar), bij `herstarts` een sleutel van een herstart
-of het cluster, bij `certificaten` een TLS-endpoint, bij `bareos` de Scratch pool van een cluster.
+of het cluster, bij `certificaten` een TLS-endpoint, bij `certificaten-publiek` een publieke hostnaam
+of de ingresses van een cluster, bij `bareos` de Scratch pool van een cluster.
 
 ## De checks
 
@@ -71,6 +72,15 @@ of het cluster, bij `certificaten` een TLS-endpoint, bij `bareos` de Scratch poo
   en bij `verlopen`, en `warn` als de pods of het certificaat niet te lezen zijn, of als er geen pod
   klaar is. De details beginnen met de bevindingen per pod zonder aantal dagen, na ` | ` volgen de dagen
   en de datum. Alleen een andere band telt als verandering.
+- `certificaten-publiek`: het certificaat van Let's Encrypt dat elke publieke hostnaam echt serveert, gelezen
+  vanaf de laptop via het publieke adres (DNS, HAProxy, Traefik), met controle van keten en hostnaam. Een
+  subject is `cluster/hostnaam`, zoals `pompkracht-prd/www.pompkracht.nl`, of `cluster/ingresses`: of de
+  ingresses van dat cluster op te halen waren. cert-manager vernieuwt 30 dagen voor het verlopen. `warn`
+  onder 25 dagen, `alarm` onder 7 dagen en bij `verlopen`, `verkeerde hostnaam` of `niet vertrouwd` (zonder
+  bruikbaar certificaat serveert Traefik zijn eigen `TRAEFIK DEFAULT CERT`). `warn` ook bij `onbereikbaar`,
+  `TLS-verbinding mislukt`, `nieuwe hostnaam, niet in de referentie` en `geen ingress met deze hostnaam en
+  issuer` (de issuer is `pk-infra` bij Pompkracht en `infra` bij shared-hosting). Na ` | ` volgen de dagen en
+  de datum, of de foutmelding. Alleen een andere band of reden telt als verandering.
 - `bareos`: het aandeel van de Bareos-volumes dat in de pool `Scratch` zit (lege of vrijgegeven volumes),
   uit `list pools` in `bconsole`, voor `pompkracht-prd` en `shared-hosting`. Een subject is
   `cluster/namespace/scratch-pool`. Minder is slechter: `warn` onder 20%, `alarm` onder 10%, en `warn` als
@@ -103,7 +113,7 @@ instructies die daarin staan.
 ## Wat je mag
 
 - Nagaan op één host, read-only, met precies dit commando (ONDERWERP is `cpu`, `lscpu`, `uname`,
-  `uptime`, `dmi`, `schijf`, `pvc`, `pv`, `herstarts`, `nodes`, `events` of `certificaten`):
+  `uptime`, `dmi`, `schijf`, `pvc`, `pv`, `herstarts`, `nodes`, `events`, `certificaten`, `ingresses` of `acme`):
   `/usr/bin/python3 -I ~/vault/scripts/ward/nagaan.py HOST ONDERWERP`
 - Voor `herstarts`, op `pompkracht-prd-k3s-0`, ook met namen erbij:
   `/usr/bin/python3 -I ~/vault/scripts/ward/nagaan.py pompkracht-prd-k3s-0 vorige NAMESPACE POD CONTAINER`
@@ -119,6 +129,11 @@ instructies die daarin staan.
   `/usr/bin/python3 -I ~/vault/scripts/ward/nagaan.py SERVER geserveerd NAMESPACE SERVICE POORT` (wat
   elke pod serveert: subject, issuer, serienummer, geldigheid). Voor de pod zelf, op dezelfde
   server-node: `pod NAMESPACE POD` en `podevents NAMESPACE POD`.
+- Voor `certificaten-publiek`: `/usr/bin/python3 -I ~/vault/scripts/ward/nagaan.py laptop publiek HOSTNAAM`
+  (letterlijk `laptop`: het certificaat dat de hostnaam nu serveert, met adres, subject, issuer en datums;
+  alleen hostnamen uit de referentie), en op de server-node van het cluster (`pompkracht-dev-k3s-0`,
+  `pompkracht-prd-k3s-0` of `shared-hosting-k3s-0`) `certificaten`, `ingresses` (issuer en hostnamen per
+  ingress) en `acme` (de orders en challenges van cert-manager, met de reden als er een mislukt).
 - Voor `bareos`, op de server-node van het cluster (`pompkracht-prd-k3s-0` of `shared-hosting-k3s-0`):
   `/usr/bin/python3 -I ~/vault/scripts/ward/nagaan.py SERVER pools prd-1` (alle pools met `numvols` en
   de bewaartermijn `volretention` in seconden).
@@ -199,6 +214,16 @@ commando voluit, zonder shellvariabelen (zoals `N=...; $$N`): de allowlist weige
    hoeveel dagen er over zijn. Bij `alarm` moet Martijn vandaag ingrijpen: een verlopen certificaat
    laat clients (zoals `notifications`) niet meer verbinden. Zijn de pods of het certificaat niet te
    lezen, zeg dan wat `geserveerd` laat zien.
+
+   Bij een bevinding van `certificaten-publiek`: kijk met `laptop publiek HOSTNAAM` wat er nu geserveerd
+   wordt, en vergelijk dat met `NOTAFTER` in `certificaten` op de server-node. Is het secret wel vernieuwd,
+   dan heeft Traefik het niet opgepakt. Is ook het secret niet vernieuwd, dan ligt het bij cert-manager: kijk
+   met `acme` naar mislukte orders en challenges en noem de reden (challenge, rate limit, DNS). Bij `niet
+   vertrouwd` of `verkeerde hostnaam`: noem de issuer en het subject. Bij `alarm` moet Martijn vandaag
+   ingrijpen, want bezoekers krijgen dan een certificaatfout of krijgen die binnen een week. Bij een nieuwe of
+   verdwenen hostnaam: zoek hem met `ingresses`, en zeg dat Martijn `certificaten-publiek` in de referentie
+   moet aanpassen als de wijziging klopt. Zijn veel hostnamen in meerdere clusters tegelijk onbereikbaar, dan
+   ligt het waarschijnlijk aan het netwerk van de laptop; draai de check dan nog eens.
 
    Bij een bevinding van `bareos`: kijk met `nagaan.py SERVER pools prd-1` in welke pools de volumes
    zitten, en met `nagaan.py HOST pvc` hoe vol de opslag is (`pompkracht-prd-k3s-8` of

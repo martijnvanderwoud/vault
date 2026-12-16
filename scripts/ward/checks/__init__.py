@@ -20,8 +20,8 @@
 
 Een nieuwe check komt in `CHECKS` en krijgt een eigen launchd-job (scripts/ward/).
 """
-from . import bareos, certificaten, cpu, herstarts, hosts, pvc, schijf
+from . import bareos, certificaten, certificaten_publiek, cpu, herstarts, hosts, pvc, schijf
 
-CHECKS = [hosts, cpu, schijf, pvc, herstarts, certificaten, bareos]
+CHECKS = [hosts, cpu, schijf, pvc, herstarts, certificaten, certificaten_publiek, bareos]
 PER_NAAM = {check.NAAM: check for check in CHECKS}
 UITKOMSTEN = ['ok', 'warn', 'alarm']  # van goed naar slecht

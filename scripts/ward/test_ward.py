@@ -3,13 +3,16 @@
 `hosts`, lock en status per check, en de runner met nagemaakte uitkomsten. En de check `herstarts`
 (PKI-1172) met nagemaakte uitvoer van kubectl, en de check `certificaten` (PKI-1156) met nagemaakte
 uitvoer van kubectl en openssl, en de drempels per PVC (PKI-1173), en de check `bareos`
-(PKI-1182) met nagemaakte uitvoer van bconsole. Zonder SSH en zonder model.
+(PKI-1182) met nagemaakte uitvoer van bconsole, en de check `certificaten-publiek` (PKI-1181) met
+nagemaakte ingresses en verbindingen. Zonder SSH en zonder model.
 
     /usr/bin/python3 -I ~/vault/scripts/ward/test_ward.py
 """
 import io
 import json
 import os
+import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -22,8 +25,10 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nagaan  # noqa: E402
 import ward_runner  # noqa: E402
 from checks import bareos, certificaten, herstarts, hosts, pvc, schijf  # noqa: E402
+from checks import certificaten_publiek as publiek  # noqa: E402
 
 os.environ['TZ'] = 'Europe/Amsterdam'  # de fingerprints van herstarts hebben de lokale tijd
 time.tzset()
@@ -766,6 +771,155 @@ class Certificaten(unittest.TestCase):
                          datetime(2027, 1, 3, 8, 26, 43, tzinfo=timezone.utc))
         self.assertIsNone(certificaten.datum_lezen('notAfter=Foo  3 08:26:43 2027 GMT'))
         self.assertIsNone(certificaten.datum_lezen('Unable to load certificate'))
+
+
+class CertificatenPubliek(unittest.TestCase):
+    """De check `certificaten-publiek` (PKI-1181) zonder SSH en zonder netwerk."""
+    HOSTS = ['prd-srv', 'shared-srv']
+    A, B, C = 'prd/a.example.nl', 'prd/b.example.nl', 'shared/c.example.nl'
+
+    def ref(self, **anders):
+        return dict({'warn': 25, 'alarm': 7, 'clusters': {
+            'prd': {'server': 'prd-srv', 'issuer': 'pk-infra', 'hostnamen': ['a.example.nl', 'b.example.nl']},
+            'shared': {'server': 'shared-srv', 'issuer': 'infra', 'hostnamen': ['c.example.nl']}}}, **anders)
+
+    @staticmethod
+    def ingress(issuer, *namen, **spec):
+        return {'metadata': {'namespace': 'prd-1', 'name': 'x', 'annotations': {publiek.ANNOTATIE: issuer} if issuer else None},
+                'spec': spec or {'rules': [{'host': n} for n in namen], 'tls': [{'hosts': list(namen)}]}}
+
+    def check(self, dagen=None, prd=None, shared=None, hosts_=None, ref=None):
+        """`dagen` is {hostnaam: dagen, exception of lijst daarvan per poging}, standaard 60."""
+        uitvoer = {'prd-srv': prd or [self.ingress('pk-infra', 'a.example.nl', 'b.example.nl')],
+                   'shared-srv': shared or [self.ingress('infra', 'c.example.nl')]}
+        self.pogingen = []
+
+        def verbinden(hostnaam):
+            self.pogingen.append(hostnaam)
+            waarde = (dagen or {}).get(hostnaam, 60)
+            if isinstance(waarde, list):
+                waarde = waarde.pop(0)
+            if isinstance(waarde, Exception):
+                raise waarde
+            return CERT_NU + timedelta(days=waarde, hours=1)
+
+        def op_alle(servers, commando):
+            self.assertEqual(commando, publiek.COMMANDO)
+            return {s: uitvoer[s] if isinstance(uitvoer[s], tuple) else (0, json.dumps({'items': uitvoer[s]}), '')
+                    for s in servers}
+
+        with mock.patch.object(publiek.ssh, 'op_alle', side_effect=op_alle), \
+                mock.patch.object(publiek, 'verbinden', side_effect=verbinden), \
+                mock.patch.object(publiek.time, 'sleep'):
+            return publiek.check(self.HOSTS if hosts_ is None else hosts_, ref or self.ref(), nu=CERT_NU)
+
+    @staticmethod
+    def verificatie(code, tekst):
+        fout = ssl.SSLCertVerificationError(1, tekst)
+        fout.verify_code, fout.verify_message = code, tekst
+        return fout
+
+    def test_alles_ok(self):
+        uitkomsten = self.check()
+        self.assertEqual({u for u, _ in uitkomsten.values()}, {'ok'})
+        self.assertEqual(set(uitkomsten), {'prd/ingresses', 'shared/ingresses', self.A, self.B, self.C})
+        self.assertEqual(uitkomsten[self.A][1], 'nog 60 dagen, tot 2027-02-12 10:00 UTC')
+
+    def test_banden(self):
+        for dagen, verwacht, fp in ((25, 'ok', None), (24, 'warn', 'minder dan 25 dagen'), (7, 'warn', 'minder dan 25 dagen'),
+                                    (6, 'alarm', 'minder dan 7 dagen'), (-2, 'alarm', 'verlopen')):
+            uitkomst, details = self.check({'a.example.nl': dagen})[self.A]
+            self.assertEqual(uitkomst, verwacht, dagen)
+            if fp:
+                self.assertEqual(publiek.fingerprint(details), fp)
+
+    def test_zelfde_band_is_geen_verandering(self):
+        for was, nu, veranderd in ((60, 40, False), (24, 20, False), (25, 24, True), (7, 6, True)):
+            vorige, uitkomsten = self.check({'a.example.nl': was}), self.check({'a.example.nl': nu})
+            self.assertEqual(bool(ward_runner.veranderingen(publiek.NAAM, vorige, uitkomsten)), veranderd, (was, nu))
+
+    def test_fout_in_de_controle_is_alarm_zonder_tweede_poging(self):
+        for code, fp in ((10, 'verlopen'), (62, 'verkeerde hostnaam'), (20, 'niet vertrouwd')):
+            uitkomst, details = self.check({'a.example.nl': self.verificatie(code, 'reden')})[self.A]
+            self.assertEqual((uitkomst, publiek.fingerprint(details)), ('alarm', fp))
+            self.assertEqual(self.pogingen.count('a.example.nl'), 1)
+
+    def test_geen_verbinding(self):
+        for fout, fp in ((socket.gaierror(8, 'not known'), 'onbereikbaar'), (socket.timeout('timed out'), 'onbereikbaar'),
+                         (ssl.SSLError(1, 'handshake failure'), 'TLS-verbinding mislukt')):
+            uitkomst, details = self.check({'a.example.nl': fout})[self.A]
+            self.assertEqual((uitkomst, publiek.fingerprint(details)), ('warn', fp))
+        self.assertEqual(self.check({'a.example.nl': [socket.timeout('timed out'), 60]})[self.A][0], 'ok')
+        self.assertEqual(self.pogingen.count('a.example.nl'), 2)
+
+    def test_nieuwe_hostnaam(self):
+        prd = [self.ingress('pk-infra', 'a.example.nl', 'b.example.nl', 'nieuw.example.nl', '*.example.nl')]
+        uitkomsten = self.check(prd=prd)
+        self.assertEqual(uitkomsten['prd/nieuw.example.nl'],
+                         ('warn', 'nieuwe hostnaam, niet in de referentie | nog 60 dagen, tot 2027-02-12 10:00 UTC'))
+        self.assertEqual(uitkomsten['prd/*.example.nl'][0], 'warn')
+        self.assertNotIn('*.example.nl', self.pogingen)
+        uitkomst, details = self.check({'nieuw.example.nl': 3}, prd=prd)['prd/nieuw.example.nl']
+        self.assertEqual((uitkomst, publiek.fingerprint(details)),
+                         ('alarm', 'minder dan 7 dagen; nieuwe hostnaam, niet in de referentie'))
+
+    def test_verdwenen_hostnaam(self):
+        for prd in ([self.ingress('pk-infra', 'a.example.nl')],
+                    [self.ingress('pk-infra', 'a.example.nl'), self.ingress('infra', 'b.example.nl'),
+                     self.ingress(None, 'b.example.nl')]):  # andere of geen issuer
+            for dagen in (60, self.verificatie(20, 'reden')):
+                uitkomst, details = self.check({'b.example.nl': dagen}, prd=prd)[self.B]
+                self.assertEqual((uitkomst, publiek.fingerprint(details)),
+                                 ('warn', 'geen ingress met deze hostnaam en issuer'))
+
+    def test_hostnaam_zonder_tls_telt_mee(self):
+        prd = [self.ingress('pk-infra', rules=[{'host': 'a.example.nl'}, {'host': 'b.example.nl'}, {}])]
+        self.assertEqual(self.check(prd=prd)[self.B][0], 'ok')
+
+    def test_ingresses_niet_te_lezen(self):
+        geen_naam = json.dumps({'items': [self.ingress('pk-infra', rules=[{}])]})
+        for prd, fp in (((255, '', 'timeout'), 'onbereikbaar: timeout'), ((1, '', 'geen API'), 'ingresses niet op te halen'),
+                        ((0, '', ''), 'ingresses niet te lezen'), ((0, '{}', ''), 'ingresses niet te lezen'),
+                        ((0, geen_naam, ''), 'ingresses niet te lezen')):
+            uitkomsten = self.check({'a.example.nl': 3}, prd=prd)
+            self.assertEqual((uitkomsten['prd/ingresses'][0], publiek.fingerprint(uitkomsten['prd/ingresses'][1])), ('warn', fp))
+            self.assertEqual(uitkomsten[self.A][0], 'alarm')  # de meting gaat door
+            self.assertEqual(uitkomsten[self.B][0], 'ok')  # en geldt niet als verdwenen
+            self.assertEqual(uitkomsten['shared/ingresses'][0], 'ok')
+
+    def test_geen_ingresses_is_geen_ok(self):
+        uitkomsten = self.check(prd=(0, '{"items": []}', ''))
+        self.assertEqual({uitkomsten[s][0] for s in (self.A, self.B)}, {'warn'})
+
+    def test_onbekende_server(self):
+        uitkomsten = self.check(hosts_=['shared-srv'])
+        self.assertIn('prd-srv staat niet in', uitkomsten['prd/ingresses'][1])
+        self.assertEqual(uitkomsten[self.A][0], 'ok')
+
+    def test_ongeldige_referentie_is_een_fout(self):
+        def cluster(**anders):
+            return {'clusters': {'prd': dict(self.ref()['clusters']['prd'], **anders)}}
+        for aanpassing in ({'warn': 7, 'alarm': 25}, {'alarm': 0}, {'clusters': {}}, cluster(hostnamen=[]), cluster(issuer=''),
+                           cluster(hostnamen=['a.nl', 'a.nl']), cluster(hostnamen=['a.nl; x']), cluster(hostnamen=['*.a.nl'])):
+            with self.assertRaises(ValueError, msg=aanpassing):
+                self.check(ref=self.ref(**aanpassing))
+
+    def test_echte_referentie(self):
+        referentie = json.loads(ward_runner.REFERENTIE.read_text())
+        deel = referentie[publiek.NAAM]
+        publiek.referentie_controleren(deel)
+        self.assertEqual({c: d['issuer'] for c, d in deel['clusters'].items()},
+                         {'pompkracht-dev': 'pk-infra', 'pompkracht-prd': 'pk-infra', 'shared-hosting': 'infra'})
+        self.assertLessEqual({d['server'] for d in deel['clusters'].values()}, set(referentie['hosts']))
+
+    def test_nagaan_alleen_hostnamen_uit_de_referentie(self):
+        with mock.patch.object(nagaan.certificaten_publiek, 'geserveerd', return_value='subject=x\n') as geserveerd, \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(nagaan.publiek(['pompkracht.nl']), 0)
+            for argumenten in (['example.com'], [], ['pompkracht.nl', 'x']):
+                with self.assertRaises(SystemExit):
+                    nagaan.publiek(argumenten)
+        geserveerd.assert_called_once_with('pompkracht.nl')
 
 
 class PvcEigenDrempels(unittest.TestCase):

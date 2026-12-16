@@ -388,3 +388,22 @@ watcher of dashboard voor Ward veranderen.
 - Tweede run met de hand (13:24, door mij): exit 0, eerste metingen in de CSV. De verwachting dat vooral
   `MonthlyPool` zou groeien, klopt niet voor Pompkracht: die heeft 2 volumes, `HourlyPoolShortRetention`
   232. Het totaal was 500, bij de runs van 13:20 en 13:21 nog 501; niet uitgezocht waarom.
+
+## 2026-12-16: publieke certificaten (PKI-1181)
+
+- Hostnamen uit de charts en values van infra en shared-hosting: 14 voor dev, 23 voor prd en 9 voor
+  shared-hosting. De issuer heet in shared-hosting `infra`, niet `pk-infra` zoals in het issue stond.
+- `argocd.pompkracht.nl` heeft nog DNS en serveert `TRAEFIK DEFAULT CERT`, een jaar geldig. De ingress van ArgoCD
+  staat bewust uit, dus die hostnaam hoort niet in de check, maar hij liet zien dat de vervaldatum alleen
+  niet genoeg is.
+- Check `certificaten-publiek` (`scripts/ward/checks/certificaten_publiek.py`), `nagaan.py` met `ingresses`,
+  `acme` en `laptop publiek HOSTNAAM`, plist `nl.crimsoncricket.ward-certificaten-publiek` (dagelijks 9:00),
+  interval `certificaten-publiek 2d` in [[ward]], en de prompt van Ward bijgewerkt.
+- Getest zonder SSH en netwerk (`test_ward.py`, klasse `CertificatenPubliek`): banden, zelfde band is geen
+  verandering, fouten in de controle, tweede poging, hostnaam erbij of weg, andere issuer, ingresses niet te
+  lezen, ongeldige referentie, en `nagaan.py` alleen voor hostnamen uit de referentie.
+- Meting vanaf de laptop, zonder het deel over SSH: alle 46 hostnamen `ok`, de kortste nog 33 dagen.
+- Echte dry-run (15:03, door mij): 49 keer `ok`, `veranderd: niets`. De hostnamen van de ingresses komen in
+  alle drie de clusters overeen met de referentie (14, 23 en 9).
+- Job `nl.crimsoncricket.ward-certificaten-publiek` geladen, eerste geplande run 17-12 om 9:00.
+- Job met de hand gestart (15:04, door mij): exit 0, 49 keer `ok`, status en run-notitie geschreven.
