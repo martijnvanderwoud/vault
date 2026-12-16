@@ -14,6 +14,9 @@ logregel bij. Er zijn geen I/O-fouten gelogd, alle schijven zijn schrijfbaar en 
 en PKI-1176). Dat de check tussen 07:00 en 10:00 niets meldde, klopt: na 15 december 16:44 was de
 eerstvolgende run die van 10:03.
 
+Verbeterpunten: dat `rostering-api` niet vanzelf stopt, is RPAAS-560 (onder RPAAS-559). `notifications`
+blijft zoals het is: hij herstelt vanzelf zodra IAM er weer is (besluit van Martijn).
+
 ## Bevinding
 
 Tussen ongeveer 06:02 en 07:02 was er een storing in `pompkracht-prd`. De API-server op `k3s-0` was
