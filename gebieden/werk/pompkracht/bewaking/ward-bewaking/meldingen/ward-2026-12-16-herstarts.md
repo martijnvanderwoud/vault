@@ -1,9 +1,18 @@
 ---
-description: "Ward 2026-12-16 - warn, storing rond k3s-0 in pompkracht-prd van 06:02 tot 07:02, met herstarts van onder meer rostering-api en notifications"
+description: "Ward 2026-12-16 - warn, storing rond k3s-0 in pompkracht-prd van 06:02 tot 07:02, met herstarts van onder meer rostering-api en notifications; oorzaak: storing op het OpenStack-platform van TransIP, afgehandeld"
 tags:
   - "ward"
 ---
 # Ward 2026-12-16: storing rond k3s-0 in pompkracht-prd
+
+**Afgehandeld (2026-12-16):** de oorzaak was een storing op het OpenStack-platform van TransIP, volgens
+Martijn en bevestigd in de kernellogs. Op 17 van de 20 hosts, in alle drie de clusters, meldde de kernel
+tussen 06:05 en 07:00 taken die vaststonden (`blocked for more than ... seconds`). Op `k3s-0` ging het om
+het journal van de schijf (`jbd2/sda1`), en kwam er van 06:02 tot 06:25 en van 06:37 tot 07:00 geen
+logregel bij. Er zijn geen I/O-fouten gelogd, alle schijven zijn schrijfbaar en geen host is herstart. Om
+11:57 waren er geen nieuwe herstarts. De punten van 15 december in dezelfde run waren al verklaard (PKI-1160
+en PKI-1176). Dat de check tussen 07:00 en 10:00 niets meldde, klopt: na 15 december 16:44 was de
+eerstvolgende run die van 10:03.
 
 ## Bevinding
 
