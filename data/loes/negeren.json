@@ -103,5 +103,26 @@
     "level": "WARN",
     "bericht": "Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]",
     "reden": "Bots POSTing to non-existent paths (19x in 4 seconds on 2026-12-14 after a wordpress_test_cookie: WordPress login brute force); Spring answers 405. Portal's only POST endpoint, /uitloggen/, works. Same as bee1ea4219ce for iam (decided 2026-12-14)."
+  },
+  {
+    "fingerprint": "818b91335141",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "[Consumer] Restarting the consumer in <n>ms",
+    "reden": "Follow-up line that kafkajs logs after a consumer crash; the crash itself has its own fingerprints (decided 2026-12-16)."
+  },
+  {
+    "fingerprint": "7362b83421a7",
+    "app": "rostering-api",
+    "level": "WARN",
+    "bericht": "[RequestQueue] Response without match",
+    "reden": "Late response from Kafka to a request that kafkajs had already given up on (decided 2026-12-16)."
+  },
+  {
+    "fingerprint": "0a627406c1d2",
+    "app": "more",
+    "level": "WARN",
+    "bericht": "HHH<n>: ErrorCode: <n>, SQLState: <n>",
+    "reden": "Hibernate line with only error codes; the actual error message is logged separately with its own fingerprint (decided 2026-12-16)."
   }
 ]

@@ -110,5 +110,516 @@
     "level": "WARN",
     "bericht": "An exception happened when fetching server supported features. Retrying connection attempt.",
     "notitie": "KurrentDB restarted on 2026-12-15 08:21 (CET) during planned maintenance; notifications lost the connection, was restarted by Kubernetes and recovered by itself. No Kafka message lost: none on the topic between 08:20 and 08:23. Kept known, not ignored: a peak means KurrentDB is down. Follow-up: PN-73 (do not commit the Kafka offset when processing fails). (decided 2026-12-15)"
+  },
+  {
+    "fingerprint": "6a25af5791da",
+    "app": "insights",
+    "level": "ERROR",
+    "bericht": "An unrecoverable error occurred. Shutting down BackgroundJobServer (web-app-insights-<hex>-x<n>zzv - <uuid>)...",
+    "notitie": "JobRunr stopped its background job server because MongoDB was unreachable (TransIP outage, 2026-12-16 07:00) and does not restart by itself; Insights restarted by hand. Follow-up: PI-216 (JobRunr in the liveness check). (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "080ad0c96559",
+    "app": "insights",
+    "level": "ERROR",
+    "bericht": "Error when signalling that BackgroundJobServer (web-app-insights-<hex>-x<n>zzv - <uuid>) stopped",
+    "notitie": "JobRunr stopped its background job server because MongoDB was unreachable (TransIP outage, 2026-12-16 07:00) and does not restart by itself; Insights restarted by hand. Follow-up: PI-216 (JobRunr in the liveness check). (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "643d26180efd",
+    "app": "ats",
+    "level": "ERROR",
+    "bericht": "Unexpected error occurred in scheduled task",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "7d1fa5f74ae5",
+    "app": "insights",
+    "level": "ERROR",
+    "bericht": "Unexpected error occurred in scheduled task",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "1107cec3d867",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "Replies consumer has timed out. This API instance should be killed",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "0acb5754df87",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "[Connection] Connection error: connect ECONNREFUSED <n>.<n>.<n>.<n>:<n>",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "6d8e87457fc4",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "[BrokerPool] Failed to connect to seed broker, trying another broker from the list: Connection error: connect ECONNREFUSED <n>.<n>.<n>.<n>:<n>",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "4543b1fea98e",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "[Connection] Connection timeout",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "ca6f5eb7e0f2",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "[BrokerPool] Failed to connect to seed broker, trying another broker from the list: Connection timeout",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "9041fb0002ab",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "[Consumer] Crash: KafkaJSNumberOfRetriesExceeded: Connection error: connect ECONNREFUSED <n>.<n>.<n>.<n>:<n>",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "5f3432dfcc4a",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "[Consumer] Crash: KafkaJSNumberOfRetriesExceeded: Connection timeout",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "35afdb06d990",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "[Consumer] Crash: KafkaJSNoBrokerAvailableError: No broker available",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "fb847ed29688",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "[Runner] The coordinator is not aware of this member, re-joining the group",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "a1f188aaacf2",
+    "app": "notifications",
+    "level": "WARN",
+    "bericht": "OIDC discovery failed, retrying in <n>s: Failed to parse OIDC discovery document: (expected 'null')",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "2ec20e4b20a2",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "JobRunr encountered a problematic exception. Please create a bug report (if possible, provide the code to reproduce this and the stacktrace) - Processing will continue.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "2c7ed338354e",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "JobRunr encountered a problematic exception. Please create a bug report (if possible, provide the code to reproduce this and the stacktrace) - Processing will continue.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "147ffebf6482",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "Error occurred. Starting retry mode.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "ebc4130e3094",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "Releasing claim on token and preparing for retry in <n>s, error message: Command execution failed on MongoDB server with error <n> (InterruptedAtShutdown): 'interrupted at shutdown' on server <id>.<id>.prd-<n>.svc.cluster.local:<n>. The full response is {\"errorLabels\": [\"TransientTransactionError\"],",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "d683df90cef6",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "Releasing claim on token and preparing for retry in <n>s, error message: Timed out while waiting for a server that matches WritableServerSelector. Client view of cluster state is {type=REPLICA_SET, servers=[{address=<id>.<id>.prd-<n>.svc.cluster.local:<n>, type=UNKNOWN, state=CONNECTING, exception={",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "adabe5dc83a0",
+    "app": "more",
+    "level": "WARN",
+    "bericht": "HikariPool-<n> - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@<hex> (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "a6f39d620519",
+    "app": "more",
+    "level": "WARN",
+    "bericht": "HikariPool-<n> - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@fdeac<n> (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "80f0461932bd",
+    "app": "more",
+    "level": "WARN",
+    "bericht": "HikariPool-<n> - Connection is not available, request timed out after <n>ms (total=<n>, active=<n>, idle=<n>, waiting=<n>)",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "362ad7c0f51c",
+    "app": "more",
+    "level": "WARN",
+    "bericht": "Error occurred. Starting retry mode.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "34210f3fbc2d",
+    "app": "more",
+    "level": "WARN",
+    "bericht": "Releasing claim on token and preparing for retry in <n>s, error message: Could not open JPA EntityManager for transaction",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "6e0da767bc68",
+    "app": "rostering-application",
+    "level": "WARN",
+    "bericht": "Error occurred. Starting retry mode.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "3a7d80dc6f24",
+    "app": "rostering-application",
+    "level": "WARN",
+    "bericht": "Releasing claim on token and preparing for retry in <n>s, error message: The Event Stream has been closed, so no further events can be retrieved",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "2705f46b9df1",
+    "app": "rostering-application",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=<id>, groupId=rostering_application] Error connecting to node <id>.kafka-kafka-brokers.prd-<n>.svc:<n> (id: <n> rack: null isFenced: false)",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "dee191ac8e2e",
+    "app": "rostering-application",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=<id>, groupId=rostering_application] Error connecting to node <id>.kafka-kafka-brokers.prd-<n>.svc:<n> (id: +<n> rack: null isFenced: false)",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "ff1df8aa5f0b",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=ats-salary-tables-<uuid>-<id>, groupId=ats-salary-tables] Connection to node <n> (<id>.kafka-kafka-brokers.prd-<n>.svc/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "b1ef75ac346c",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=ats-salary-arrangements-<uuid>-<id>, groupId=ats-salary-arrangements] Connection to node <n> (<id>.kafka-kafka-brokers.prd-<n>.svc/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "87d4291a317e",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Producer clientId=ats-salary-arrangements-<uuid>-<id>] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "84fe25f71ad7",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Producer clientId=ats-salary-arrangements-<uuid>-<id>] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "71bbdff116b7",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=ats-salary-tables-<uuid>-<id>, groupId=ats-salary-tables] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "07da8e527e1f",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=ats-salary-tables-<uuid>-<id>, groupId=ats-salary-tables] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "8428e03b3b16",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Producer clientId=ats-salary-tables-<uuid>-<id>] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "c341a8186f97",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Producer clientId=<id>] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "050a003c1b34",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Producer clientId=ats-salary-tables-<uuid>-<id>] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "662fa5158569",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Producer clientId=<id>] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "dc26ac40c3cd",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[AdminClient clientId=ats-salary-arrangements-<uuid>-admin] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "98841dae3cf1",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[AdminClient clientId=adminclient-<n>] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "d95082e3460d",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=ats-salary-arrangements-<uuid>-<id>, groupId=ats-salary-arrangements] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "95d7c8ca1ad9",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[AdminClient clientId=ats-salary-tables-<uuid>-admin] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "56e9c900e51b",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=ats-salary-arrangements-<uuid>-<id>, groupId=ats-salary-arrangements] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "e7065a3f706a",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "[AdminClient clientId=ats-salary-tables-<uuid>-admin] Connection to node <n> (<id>.kafka-kafka-brokers.prd-<n>.svc/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "8e9fb6839bb3",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=insights-worker_last_shift-<uuid>-<id>, groupId=insights-worker_last_shift] Connection to node <n> (<id>.kafka-kafka-brokers.prd-<n>.svc/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "f4c9ffc71e90",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=insights-shifts-<uuid>-<id>, groupId=insights-shifts] Connection to node <n> (<id>.kafka-kafka-brokers.prd-<n>.svc/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "329c677ebd5a",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=insights-location_schedule-<uuid>-<id>, groupId=insights-location_schedule] Connection to node <n> (<id>.kafka-kafka-brokers.prd-<n>.svc/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "508ba3e12bf6",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=insights-location_schedule-<uuid>-<id>, groupId=insights-location_schedule] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "5ef1a5d6e150",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Producer clientId=insights-worker_last_shift-<uuid>-<id>] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "83bcbb0b310d",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=insights-location_schedule-<uuid>-<id>, groupId=insights-location_schedule] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "126853536421",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Producer clientId=insights-worker_last_shift-<uuid>-<id>] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "cc148d259ca9",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[AdminClient clientId=insights-location_schedule-<uuid>-admin] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "1d41efa988dc",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=insights-worker_last_shift-<uuid>-<id>, groupId=insights-worker_last_shift] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "d8450783f47e",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=insights-shifts-<uuid>-<id>, groupId=insights-shifts] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "3f02578376d1",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Producer clientId=insights-shifts-<uuid>-<id>] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "ebc4558a6677",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[AdminClient clientId=insights-worker_last_shift-<uuid>-admin] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "abec18dfc757",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[AdminClient clientId=adminclient-<n>] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "42129da0aabc",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Producer clientId=insights-location_schedule-<uuid>-<id>] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "9a3512154647",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Producer clientId=insights-shifts-<uuid>-<id>] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "4e69c6ad9a26",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[AdminClient clientId=insights-shifts-<uuid>-admin] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "80a8a53646d3",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=insights-worker_last_shift-<uuid>-<id>, groupId=insights-worker_last_shift] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "dee3962ca614",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=insights-shifts-<uuid>-<id>, groupId=insights-shifts] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "870ffa04c573",
+    "app": "insights",
+    "level": "WARN",
+    "bericht": "[Producer clientId=insights-location_schedule-<uuid>-<id>] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "0d24bb2c4a1a",
+    "app": "roep",
+    "level": "WARN",
+    "bericht": "[Producer clientId=producer-<n>] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "9872d288b257",
+    "app": "roep",
+    "level": "WARN",
+    "bericht": "[Producer clientId=producer-<n>] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "b2e7da48e98d",
+    "app": "rostering-application",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=<id>, groupId=rostering_application] Connection to node <n> (<id>.kafka-kafka-brokers.prd-<n>.svc/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "58a7067777ab",
+    "app": "rostering-application",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=<id>, groupId=rostering_application] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "f26a349c05e1",
+    "app": "rostering-application",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=<id>, groupId=rostering_application] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "9bbff633dd62",
+    "app": "rostering-engine",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=<id>, groupId=rostering_engine] Bootstrap broker kafka-kafka-bootstrap:<n> (id: -<n> rack: null isFenced: false) disconnected",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "9e7d65945b48",
+    "app": "rostering-engine",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=<id>, groupId=rostering_engine] Connection to node -<n> (kafka-kafka-bootstrap/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "27974d310232",
+    "app": "rostering-engine",
+    "level": "WARN",
+    "bericht": "[Consumer clientId=<id>, groupId=rostering_engine] Connection to node <n> (<id>.kafka-kafka-brokers.prd-<n>.svc/<n>.<n>.<n>.<n>:<n>) could not be established. Node may not be available.",
+    "notitie": "Outage of the TransIP OpenStack platform, 2026-12-16 06:02-07:02, recovered. Kept known, not ignored: a peak matters. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "7b83a9d3d8c0",
+    "app": "insights",
+    "level": "ERROR",
+    "bericht": "An unrecoverable error occurred. Shutting down BackgroundJobServer (<pod> - <uuid>)...",
+    "notitie": "JobRunr stopped its background job server because MongoDB was unreachable (TransIP outage, 2026-12-16 07:00) and does not restart by itself; Insights restarted by hand. Follow-up: PI-216 (JobRunr in the liveness check). (decided 2026-12-16) Same message as 6a25af5791da, with the pod name normalised."
+  },
+  {
+    "fingerprint": "594b089d1027",
+    "app": "insights",
+    "level": "ERROR",
+    "bericht": "Error when signalling that BackgroundJobServer (<pod> - <uuid>) stopped",
+    "notitie": "JobRunr stopped its background job server because MongoDB was unreachable (TransIP outage, 2026-12-16 07:00) and does not restart by itself; Insights restarted by hand. Follow-up: PI-216 (JobRunr in the liveness check). (decided 2026-12-16) Same message as 080ad0c96559, with the pod name normalised."
   }
 ]

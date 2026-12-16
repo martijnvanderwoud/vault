@@ -260,6 +260,21 @@ class Echt(unittest.TestCase):
 
         self.assertEqual({fp(i) for i in ('x', 'z34fdde3ab', 'abc', '')}, {'166f608a59de'})  # genegeerd
 
+    def test_podnaam_van_jobrunr(self):
+        # Zoals in data/loes/config.json: JobRunr noemt de pod, en die heeft na elke herstart een andere naam.
+        config = loes_runner.config_lezen(loes_runner.CONFIG)
+        extra = config['apps']['insights']['normalisaties']
+
+        def fps(pod, server):
+            berichten = ['An unrecoverable error occurred. Shutting down BackgroundJobServer (%s - %s)...',
+                         'Error when signalling that BackgroundJobServer (%s - %s) stopped']
+            return sorted(parsers.fingerprint('insights', parsers.Entry(
+                'ERROR', 'org.jobrunr.server.ServerZooKeeper', b % (pod, server)), EIGEN, extra)[0] for b in berichten)
+
+        oud = fps('web-app-insights-fbd54c44-x8zzv', 'c4491f27-7469-4cdf-9d6e-f23ccf5a5b1c')
+        self.assertEqual(oud, fps('web-app-insights-85d9b46b66-vcsvk', '638e20c8-d30d-48ad-b289-16f4d836c386'))
+        self.assertEqual(oud, ['594b089d1027', '7b83a9d3d8c0'])  # afgehandeld
+
 
 CONFIG = {'server': 'x', 'namespace': 'prd-1', 'overlap_minuten': 5, 'eigen_pakketten': EIGEN,
           'apps': {'cata': {'release': 'web-app-cata', 'formaat': 'spring', 'repo': 'cata', 'normalisaties': []},

@@ -140,3 +140,16 @@ Alle acceptatiecriteria van PKI-1166 zijn gehaald.
 - Nieuwe normalisatieregel voor profile-presentation-ui: `Received "<id>"`. Scanners sturen steeds
   andere Server Action-ID's (`x`, `z34fdde3ab…`), en elke waarde gaf een nieuwe fingerprint en een
   sessie. `ada732a1edae` is opgegaan in `166f608a59de`. 29 tests.
+
+## Storing bij TransIP: 74 fingerprints afgehandeld (16-12)
+
+- Storing op het OpenStack-platform van TransIP, 06:02 tot 07:02: 74 nieuwe fingerprints in één melding.
+  71 staan in `afgehandeld.json` (een piek blijft tellen), 3 in `negeren.json` (vervolgregels van
+  kafkajs en Hibernate zonder eigen informatie).
+- Loes had gelijk over insights: JobRunr was om 07:00 gestopt en bleef stilstaan. De health van de pod
+  was `DOWN`, maar liveness en readiness waren `UP`. Insights is rond 11:43 met de hand herstart. De
+  structurele oplossing, JobRunr in de liveness-check, is PI-216.
+- Nieuwe normalisatieregel voor insights: de podnaam in `BackgroundJobServer (<pod> - <uuid>)`. Anders
+  gaf elke nieuwe pod een nieuwe fingerprint. De fingerprints met de nieuwe regel (`7b83a9d3d8c0` en
+  `594b089d1027`) staan ook in `afgehandeld.json`. De eerste keer dat ze voorkomen, start er nog wel
+  een sessie: de runner kent ze dan nog niet. 30 tests.
