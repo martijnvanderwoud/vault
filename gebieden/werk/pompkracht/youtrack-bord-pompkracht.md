@@ -28,8 +28,9 @@ swimlane zonder subtaken werkt niet prettig op het bord. Vastgelegd op 20-11-202
 Uitzondering: een issue voor een codewijziging in een applicatie komt in een swimlane, ook als het er
 maar één is. Het krijgt dan een hoofdissue (bij onderhoud van het type `Maintenance`), met de `Task`
 als subtaak eronder. Een issue dat eerst alleen uitzoekwerk is, blijft een losse `Task` tot blijkt dat
-er een codewijziging nodig is. Vastgelegd op 16-12-2026, bij PI-218 en PI-216 (wel een swimlane) en
-PI-217 (nog niet).
+er een codewijziging nodig is. Dan krijgt het alsnog een hoofdissue en wordt het daar de subtaak van.
+Vastgelegd op 16-12-2026, bij PI-218 en PI-216 (meteen een swimlane) en PI-217 (eerst een losse
+`Task`, dezelfde dag onder PI-221 gezet toen de codewijziging nodig bleek).
 
 ## Op het bord zetten
 
