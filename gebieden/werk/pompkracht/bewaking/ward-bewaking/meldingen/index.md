@@ -22,4 +22,5 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[ward-2026-12-15-herstarts-2]] — Ward 2026-12-15 - warn, golf herstarts in pompkracht-prd om 15:38 doordat de API-server op k3s-0 kort weg was, vrijwel zeker een herstart van k3s; oorzaak: uitrol van PKI-1160, afgehandeld
 - [[ward-2026-12-15-herstarts-3]] — Ward 2026-12-15 - warn, csi-attacher en csi-provisioner herstartten eenmalig bij de start van een nieuwe controllerplugin-pod, geen leader election; oorzaak: uitrol van PKI-1176, afgehandeld
 - [[ward-2026-12-15-herstarts]] — Ward 2026-12-15 - warn, notifications herstartte twee keer rond 08:21 doordat KurrentDB net vervangen werd; draait weer
+- [[ward-2026-12-16-herstarts-3]] — Ward 2026-12-16 - herstel bij herstarts: 3 weer ok
 - [[ward-2026-12-16-herstarts]] — Ward 2026-12-16 - warn, storing rond k3s-0 in pompkracht-prd van 06:02 tot 07:02, met herstarts van onder meer rostering-api en notifications; oorzaak: storing op het OpenStack-platform van TransIP, afgehandeld
