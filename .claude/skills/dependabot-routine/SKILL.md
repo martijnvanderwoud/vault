@@ -572,6 +572,10 @@ verwijderingen gaan mee in de PR van stap 6.
 Laat overrides met `nog nodig`, `blijft staan` of `handmatig controleren` staan en noem
 ze niet.
 
+Begint een regel met `WAARSCHUWING`, dan herkent het script de schrijfwijze van een override of van
+de CVE-comment niet, en is die override dus niet beoordeeld. Noem de regel altijd in het verslag,
+ook al staat er `handmatig controleren` achter. Autonoom: verslag.
+
 Laat ook overrides met `twijfel` staan, maar noem ze in het verslag, met de override waar het pad
 onder hangt. Die dependency vraagt zonder die andere override misschien een lagere versie, en
 dat is niet te zien in de boom. Bij twijfel laat je een override dus staan. Ook autonoom is dit

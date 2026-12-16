@@ -3,8 +3,11 @@
 
 Maven: properties na een XML-comment met "Override" of een CVE/GHSA, en elke
 dependencyManagement-entry met een eigen versie.
-Gradle: versies in gradle/libs.versions.toml met "override" of een CVE in de comment, plus
-`extra["<property>"]` en constraints met `because("CVE...")` in *.gradle.kts.
+Gradle: versies in gradle/libs.versions.toml met "override" of een CVE/GHSA/WS in de comment, op
+dezelfde regel of in het commentaarblok er direct boven, plus `extra["<property>"]`,
+`"<groupId>:<artifactId>:${libs.versions.<key>.get()}"` en constraints met `because("CVE...")` in
+*.gradle.kts. Een override die het script niet kan plaatsen, geeft een regel met WAARSCHUWING: een
+CVE-comment die bij geen herkende versie hoort, of een versie waarvan het gebruik niet herkend is.
 sbt: `dependencyOverrides` in build.sbt, met de versies uit project/Versions.scala. Bij sbt is
 --tree de uitvoer van `dependencyTree list` zonder overrides.
 
@@ -28,10 +31,14 @@ DROP = ('final', 'ga', 'release')
 M2 = os.path.expanduser('~/.m2/repository')
 GRADLE_CACHE = os.path.expanduser('~/.gradle/caches/modules-2/files-2.1')
 MANUAL = 'handmatig controleren'
-MARKER = re.compile(r'override|CVE-|GHSA-', re.I)
-SECURITY = re.compile(r'CVE-|GHSA-|security|vulnerab', re.I)
+ADVISORY = r'(?:CVE-|GHSA-|\bWS-\d)'
+ADVISORY_ID = re.compile(ADVISORY, re.I)
+MARKER = re.compile(r'override|' + ADVISORY, re.I)
+SECURITY = re.compile(ADVISORY + r'|security|vulnerab', re.I)
 MAVEN_LINE = re.compile(r'([\w.\-]+):([\w.\-]+):[\w\-]+(?::[\w.\-]+)?:([\w.\-+]+):(?:compile|runtime|test|provided|system)')
 GRADLE_LINE = re.compile(r'^([| ]*)[+\\]--- ([\w.\-]+):([\w.\-]+)(?::(\{[^}]*\}|[^\s]+))?(?: -> [\w.\-+]+)?(.*)$')
+GRADLE_COORD = re.compile(
+    r'(\w+)\(\s*"([\w.\-]+:[\w.\-]+):\$\{\s*libs\.versions\.([\w.]+?)(?:\.asProvider\(\))?\.get\(\)\s*\}"')
 SBT_LINE = re.compile(r'([\w.\-]+):([\w.\-]+):([\w.\-+]+)\s*$')
 SBT_OVERRIDE = re.compile(r'"([\w.\-]+)"\s*(%%?)\s*"([\w.\-]+)"\s*%\s*(?:Versions\.(\w+)|"([^"]+)")')
 SBT_COMMENT = re.compile(r'//\s*([\w.\-]+)\s+\d.*')
@@ -203,7 +210,7 @@ def chain(root):
     return props, managed
 
 
-def collect(pom, props, managed, seen):
+def collect(pom, props, managed, seen, lookup=m2_pom):
     block = pom.find(NS + 'dependencyManagement/' + NS + 'dependencies')
     for dep in ([] if block is None else block):
         if is_comment(dep):
@@ -212,10 +219,10 @@ def collect(pom, props, managed, seen):
         version = resolve(text(dep, 'version'), props)
         if text(dep, 'scope') == 'import':
             key = (group, artifact, version)
-            imported = None if key in seen else m2_pom(*key)
+            imported = None if key in seen else lookup(*key)
             seen.add(key)
             if imported is not None:
-                collect(imported, own_props(imported, props), managed, seen)
+                collect(imported, own_props(imported, props), managed, seen, lookup)
         elif version:
             managed.setdefault(group + ':' + artifact, version)
 
@@ -264,29 +271,69 @@ def norm(name):
     return re.sub(r'[-_.]', '.', name)
 
 
+def mentions(comment, key):
+    """Noemt de comment deze versie-key? Een major achter de naam telt niet mee: jackson3 -> jackson."""
+    stem = re.sub(r'\d+$', '', key) or key
+    return re.search(r'(?<![\w.\-])' + re.escape(stem), comment, re.I) is not None
+
+
 def read_catalog(root):
-    """Versies met override-comment, per versie-key de libraries, en alle versies met comments."""
-    versions, libraries, section = {}, {}, None
+    """Versies met override-comment, per versie-key de libraries, alle versies, de comments en de
+    regels met een CVE-comment die bij geen herkende versie hoort.
+
+    Een commentaarblok hoort bij de versie er direct onder. Versies die daar zonder witregel op
+    volgen, horen er alleen bij als het blok ze noemt: anders telt een gewone pin als CVE-override.
+    """
+    versions, libraries, plain, comments, orphans = {}, {}, {}, {}, []
     path = os.path.join(root, 'gradle', 'libs.versions.toml')
     if not os.path.exists(path):
-        return {}, {}, {}, {}
-    plain, comments = {}, {}
-    for line in open(path):
+        return versions, libraries, plain, comments, orphans
+    section, block, start, used = None, [], 0, False
+    refs = []  # (regelnummer, versie-key of None) van entries buiten [versions] met een CVE-comment
+
+    def close():
+        """Einde van een commentaarblok; zonder entry eronder is een CVE daarin niet gekoppeld."""
+        if block and not used and ADVISORY_ID.search(' '.join(block)):
+            orphans.append(start)
+
+    for number, line in enumerate(open(path), 1):
+        line = line.strip()
+        if line.startswith('#'):
+            if used or not block:
+                close()
+                block, start, used = [], number, False
+            block.append(line)
+            continue
         head = re.match(r'\[(\w+)\]', line)
-        if head:
-            section = head[1]
-        elif section == 'versions':
+        if head or not line:
+            close()
+            block, used = [], False
+            section = head[1] if head else section
+            continue
+        above = ' '.join(block)
+        if section == 'versions':
             m = re.match(r'([\w.\-]+)\s*=\s*"([^"]+)"\s*(#.*)?', line)
             if m:
                 plain[m[1]] = m[2]
-                if m[3] and MARKER.search(m[3]):
+                own = m[3] if m[3] and MARKER.search(m[3]) else None
+                if not own and MARKER.search(above) and (not used or mentions(above, m[1])):
+                    own = above
+                if own:
                     versions[m[1]] = m[2]
-                    comments[m[1]] = m[3]
-        elif section == 'libraries':
+                    comments[m[1]] = own
+            elif ADVISORY_ID.search(line) or (not used and ADVISORY_ID.search(above)):
+                orphans.append(number)
+        else:
             m = re.search(r'module\s*=\s*"([^"]+)".*version\.ref\s*=\s*"([^"]+)"', line)
-            if m:
+            if m and section == 'libraries':
                 libraries.setdefault(m[2], []).append(m[1])
-    return versions, libraries, plain, comments
+            if ADVISORY_ID.search(line) or (not used and ADVISORY_ID.search(above)):
+                ref = re.search(r'version\.ref\s*=\s*"([^"]+)"', line)
+                refs.append((number, ref[1] if ref else None))
+        used = True
+    close()
+    orphans += [number for number, key in refs if key not in versions]
+    return versions, libraries, plain, comments, sorted(orphans)
 
 
 def build_files(root):
@@ -297,7 +344,13 @@ def build_files(root):
     return sorted(found)
 
 
-def gradle_bom_props(plain, sources):
+def gradle_pom(group, artifact, version):
+    poms = glob.glob(os.path.join(GRADLE_CACHE, group, artifact, version, '*', '*.pom'))
+    return load(poms[0]) if poms else None
+
+
+def gradle_bom(plain, sources):
+    """Properties en managed versions van de Spring Boot BOM."""
     version = plain.get('spring-boot')
     if not version:
         for src in sources:
@@ -305,18 +358,19 @@ def gradle_bom_props(plain, sources):
             if m:
                 version = m[1]
                 break
-    if not version:
-        return {}
-    pattern = os.path.join(GRADLE_CACHE, 'org.springframework.boot', 'spring-boot-dependencies', version, '*', '*.pom')
-    poms = glob.glob(pattern)
-    return own_props(load(poms[0]), {}) if poms else {}
+    pom = gradle_pom('org.springframework.boot', 'spring-boot-dependencies', version) if version else None
+    if pom is None:
+        return {}, {}
+    props, managed = own_props(pom, {}), {}
+    collect(pom, props, managed, set(), gradle_pom)
+    return props, managed
 
 
 def check_gradle(root, trees):
-    versions, libraries, plain, comments = read_catalog(root)
+    versions, libraries, plain, comments, orphans = read_catalog(root)
     files = build_files(root)
     sources = [open(f).read() for f in files]
-    bom = gradle_bom_props(plain, sources)
+    bom, managed = gradle_bom(plain, sources)
     paths = gradle_paths(trees)
     count = 0
 
@@ -331,12 +385,27 @@ def check_gradle(root, trees):
                 value = re.match(r'"([^"]+)"', m[2])
                 if ref:
                     extras.setdefault(norm(ref[1]), []).append(m[1])
-                elif value and re.search(r'CVE-|override', previous, re.I):
+                elif value and MARKER.search(previous):
                     literal.append((m[1], value[1], previous))
             previous = line
 
+    # "groep:naam:${libs.versions.key.get()}"; `dependency(...)` staat in een dependencyManagement-blok
+    coords, in_management = {}, set()
+    for src in sources:
+        code = re.sub(r'(?m)^\s*//.*$', '', src)
+        for m in GRADLE_COORD.finditer(code):
+            coords.setdefault(norm(m[3]), set()).add(m[2])
+            if m[1] == 'dependency':
+                in_management.add(m[2])
+
+    def judge(lib, value):
+        if lib in in_management and lib in managed:
+            return '%s (BOM %s)' % (verdict(value, managed[lib]), managed[lib])
+        return paths.judge(lib, value)
+
     for key, value in sorted(versions.items()):
         count += 1
+        libs = sorted(set(libraries.get(key, [])) | coords.get(norm(key), set()))
         props = extras.get(norm(key), [])
         known = [p for p in props if p in bom]
         if known:
@@ -345,14 +414,14 @@ def check_gradle(root, trees):
                                                  by_comment(verdict(value, resolve(bom[prop], bom)), comments.get(key))))
         elif props:
             print('%s=%s -> property %s niet in de BOM, %s' % (key, value, props[0], MANUAL))
-        elif key in libraries:
-            results = [(lib, by_comment(paths.judge(lib, value), comments.get(key))) for lib in libraries[key]]
+        elif libs:
+            results = [(lib, by_comment(judge(lib, value), comments.get(key))) for lib in libs]
             removable = [r.startswith(('VEROUDERD', 'OVERBODIG')) for _, r in results]
             mixed = any(removable) and not all(removable)
             for lib, result in results:
                 print('%s=%s %s -> %s' % (key, value, lib, 'blijft staan, gemengd: ' + result if mixed else result))
         else:
-            print('%s=%s -> geen library of extra gevonden, %s' % (key, value, MANUAL))
+            print('WAARSCHUWING %s=%s -> geen library, extra of coördinaat gevonden, %s' % (key, value, MANUAL))
 
     for prop, value, previous in literal:
         count += 1
@@ -361,7 +430,7 @@ def check_gradle(root, trees):
         else:
             print('%s=%s -> property niet in de BOM, %s' % (prop, value, MANUAL))
 
-    constraint = re.compile(r'"([\w.\-]+:[\w.\-]+):([\w.\-+]+)"\s*\)?\s*\{[^}]*because\(\s*"[^"]*CVE-', re.S)
+    constraint = re.compile(r'"([\w.\-]+:[\w.\-]+):([\w.\-+]+)"\s*\)?\s*\{[^}]*because\(\s*"[^"]*' + ADVISORY, re.S)
     for f, src in zip(files, sources):
         matched = set()
         for m in constraint.finditer(src):
@@ -371,8 +440,10 @@ def check_gradle(root, trees):
         lines = src.splitlines()
         for i, line in enumerate(lines):
             from_catalog = 'libs.' in line or (i > 0 and 'libs.' in lines[i - 1])
-            if 'CVE-' in line and i not in matched and not line.lstrip().startswith('//') and not from_catalog:
-                print('%s:%d -> stijl niet herkend, %s' % (os.path.relpath(f, root), i + 1, MANUAL))
+            if ADVISORY_ID.search(line) and i not in matched and not line.lstrip().startswith('//') and not from_catalog:
+                print('WAARSCHUWING %s:%d -> stijl niet herkend, %s' % (os.path.relpath(f, root), i + 1, MANUAL))
+    for number in orphans:
+        print('WAARSCHUWING gradle/libs.versions.toml:%d -> CVE-comment hoort bij geen herkende versie, %s' % (number, MANUAL))
     print('overrides: %d' % count)
 
 
