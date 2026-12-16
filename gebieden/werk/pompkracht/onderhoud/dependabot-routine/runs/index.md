@@ -131,6 +131,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w51-insights]] — Debbie-run insights, gestart 2026-12-16 09:04: done (PI-215)
 - [[2026-w51-notifications]] — Debbie-run notifications, gestart 2026-12-15 07:50: done (PN-72)
 - [[2026-w51-portal-worker-ui]] — Debbie-run portal-worker-ui, gestart 2026-12-14 08:01: done (PKP-1017)
+- [[2026-w51-portal]] — Debbie-run portal, gestart 2026-12-16 14:34: running
 - [[2026-w51-profile-presentation-design]] — Debbie-run profile-presentation-design, gestart 2026-12-15 15:34: done (PRC-74)
 - [[2026-w51-react-notifications]] — Debbie-run react-notifications, gestart 2026-12-14 08:03: done (PRC-73)
 - [[2026-w51-roep]] — Debbie-run roep, gestart 2026-12-14 19:25: done (ROEP-1098)
