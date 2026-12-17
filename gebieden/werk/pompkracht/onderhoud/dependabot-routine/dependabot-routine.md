@@ -60,7 +60,8 @@ Daarom heeft de runner een tweede trigger, ook zonder model, voor een project me
   in `package.json` op `develop`. De uitkomst van die dag staat in `~/dependabot-runs/.daypilot.json`.
 - Is de release nieuwer en is er voor die versie nog geen run (in welke status ook, ook `resolved`),
   dan start hij een DayPilot-run: `/dependabot-routine autonoom daypilot=<versie>`, met run-notitie
-  `<jaar>-w<week>-<repo>-daypilot-<versie>.md` en het veld `daypilot`. Wat die run doet: PKP-974.
+  `<jaar>-w<week>-<repo>-daypilot-<versie>.md` en het veld `daypilot`. Wat die run doet, staat
+  hieronder bij [[#DayPilot-run]].
 - Het blijft één run per project: na de Dependabot-runs, en niet zolang de laatste run van het
   project loopt, gepauzeerd is of mislukt.
 - Een fout (pagina niet te lezen of veranderd, het pakket niet in `package.json`) geeft één
@@ -70,6 +71,51 @@ Daarom heeft de runner een tweede trigger, ook zonder model, voor een project me
   melding-notitie ([[agent-runs]]) met onderwerp `<repo>-daypilot-licentie-<datum>` en een
   aandachtspunt. Die blijft onder `Aandacht nodig` tot ik haar op `resolved` zet, en blokkeert het
   project niet. Na een verlenging met een nieuwe einddatum komt er bij het volgende einde weer een.
+
+## DayPilot-run
+
+Een DayPilot-run doet niet de Dependabot-stappen, maar de stappen `D1` tot en met `D6` uit
+`DayPilot-run` in de skill (PKP-974):
+
+```mermaid
+flowchart TD
+    d1["D1: develop schoon en bijgewerkt,<br>huidige versie uit package.json, npm ci"]
+    d2{"D2: release notes en datum<br>(daypilot.py notities)"}
+    buiten["paused zonder issue:<br>verlengen of versie overslaan"]
+    d3["D3: subtask 'Employee UI - update DayPilot Pro to &lt;versie&gt;'<br>onder de Dependabot-parent, met samenvatting en breaking changes"]
+    d4{"D4: downloaden en herverpakken<br>(daypilot.py ophalen)"}
+    dlfout["paused: download mislukt,<br>met de hand herverpakken"]
+    nexus{"Al in Nexus?"}
+    pub["paused: 'ready to publish<br>daypilot-pro-react-&lt;versie&gt;.tgz to Nexus'"]
+    d5["D5: branch, alias en lockfile,<br>build en tests, PR (niet mergen)"]
+    d6["D6: verslag, aandachtspunt:<br>PR reviewen en mergen"]
+    d1 --> d2
+    d2 -- buiten abonnement --> buiten
+    d2 -- binnen --> d3 --> d4
+    d4 -- fout --> dlfout
+    d4 -- ok --> nexus
+    nexus -- nee --> pub -- "ik publiceer en hervat" --> d5
+    nexus -- ja --> d5 --> d6
+```
+
+- **Release notes:** `daypilot.py notities` haalt van `javascript.daypilot.org/history/` de releases
+  na de huidige versie op, met de tekst van elke release-pagina. Debbie vat ze samen in de subtask,
+  met per breaking change de bestanden in `src` die hem gebruiken.
+- **Licentie:** is `<versie>` uitgebracht na `daypilot_licentie_tot`, dan stopt de run vóór het issue
+  (reden in de run-notitie). De runner start na die datum al geen runs meer; dit is het vangnet,
+  bijvoorbeeld bij een run met de hand (PKP-972).
+- **Download:** `daypilot.py ophalen` bouwt de URL met `DAYPILOT_TOKEN` uit `~/vault/.env` (nooit
+  getoond) en draait `scripts/repack-daypilot.mjs` uit de clone. De tarball komt in
+  `~/dependabot-runs/.scratch/<repo>/daypilot-repack-…/`. Het script meldt ook of de
+  licentieovereenkomst is veranderd (`DAYPILOT-<datum>` in de PDF); dat komt in de PR.
+- **Publiceren** doe ik zelf: in de Nexus UI, ingelogd met het account met schrijfrechten, Upload →
+  `npm-repo`, met de tarball uit het pauze-comment. Daarna hervatten met het `Resume`-commando uit
+  het pauze-comment, bijvoorbeeld `"published, continue from step D5"`. Staat de versie al in Nexus,
+  dan pauzeert de run niet.
+- **De PR** merget Debbie niet: ik review hem (DayPilot is het rooster in de Employee UI) en zet de
+  subtask op `Done` na de merge.
+- Een gepauzeerde DayPilot-run blokkeert ook de Dependabot-runs van `portal-employee-ui`, zoals elke
+  gepauzeerde run. Publiceer dus snel, of zet de run op een andere manier af.
 
 Dependabot heeft per repo een vaste dag, dus er is bijna elke werkdag werk (maandag het meest, en
 donderdag veel kleine npm-repo's). Een run kost meestal $0,60 tot $1,70 en duurt 2 tot 10 minuten.
@@ -132,7 +178,8 @@ plaats van te stoppen. `/dependabot-routine <issue>` hervat een gepauzeerde run 
 - **Kijken wat de runner nu zou doen:** `dependabot_runner.py --dry-run`, per repo `run`, `wacht`,
   `overslaan` of `niets`, en per DayPilot-project een regel `DayPilot — …`.
 - **DayPilot-check aan:** `daypilot: daypilot-pro-react` en `daypilot_licentie_tot: 2027-05-03` in het
-  projectbestand (zie [[#DayPilot-check]]).
+  projectbestand (zie [[#DayPilot-check]]), plus de sectie `DayPilot` met de titel van de subtask, en
+  `DAYPILOT_TOKEN` in `~/vault/.env` (het token uit de download-URL van de customer area).
 - **De schedule:** `~/Library/LaunchAgents/nl.crimsoncricket.dependabot-runner.plist` (bron in
   `scripts/dependabot-runner/`). Herladen in twee stappen: `launchctl bootout
   gui/$(id -u)/nl.crimsoncricket.dependabot-runner`, controleren dat `launchctl print` de job niet
@@ -149,7 +196,7 @@ plaats van te stoppen. `/dependabot-routine <issue>` hervat een gepauzeerde run 
 | --- | --- |
 | De stappen | `.claude/skills/dependabot-routine/SKILL.md` |
 | Per repo: YouTrack, autonoom, eigen stappen | `.claude/skills/dependabot-routine/projecten/<repo>.md` |
-| Scripts van de skill (OSV, overrides, sbt) | `.claude/skills/dependabot-routine/scripts/` |
+| Scripts van de skill (OSV, overrides, sbt, DayPilot) | `.claude/skills/dependabot-routine/scripts/` |
 | Runner | `scripts/dependabot_runner.py` |
 | Allowlist, MCP-config, omgeving, plist | `scripts/dependabot-runner/` |
 | Run-notities | `gebieden/werk/pompkracht/onderhoud/dependabot-routine/runs/<jaar>-w<week>-<repo>.md`, bij DayPilot `…-<repo>-daypilot-<versie>.md` |

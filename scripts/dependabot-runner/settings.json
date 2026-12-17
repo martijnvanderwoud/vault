@@ -56,6 +56,7 @@
       "Bash(npm ci *)",
       "Bash(npm ci)",
       "Bash(npm install)",
+      "Bash(npm install daypilot-pro-react@npm:@pompkracht/daypilot-pro-react@*)",
       "Bash(npm ls *)",
       "Bash(npm view *)",
       "Bash(npm pkg get *)",

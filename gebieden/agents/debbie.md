@@ -12,8 +12,10 @@ Debbie handelt de Dependabot- en Scala Steward-PR's af in de projecten met `auto
 `.claude/skills/dependabot-routine/projecten/`. De runner (`scripts/dependabot_runner.py`, onder
 launchd elk half uur) start per project met open PR's waarvan de checks klaar zijn een run met de
 skill [[dependabot-routine]]. Voor een project met `daypilot` in het projectbestand start ze ook een
-run als er een nieuwe DayPilot Pro-release is (zie de DayPilot-check in [[dependabot-routine]]). Per
-project (het `onderwerp`) loopt hooguit één run tegelijk.
+run als er een nieuwe DayPilot Pro-release is (zie de DayPilot-check in [[dependabot-routine]]). Die
+run maakt een subtask met de release notes, downloadt en herverpakt de release en pauzeert tot ik hem
+in Nexus heb gepubliceerd; na het hervatten maakt ze de PR, die ik zelf merge (zie de DayPilot-run in
+[[dependabot-routine]]). Per project (het `onderwerp`) loopt hooguit één run tegelijk.
 
 Dependabot opent elke week PR's, dus Debbie draait minstens één keer per week. Is er langer dan acht
 dagen geen run begonnen (`interval: 8d`), dan staat ze op het dashboard onder `Stil`.

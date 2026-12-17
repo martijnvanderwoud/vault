@@ -128,6 +128,23 @@ Waarom [[dependabot-routine]] werkt zoals het werkt. Hoe het zo gekomen is, staa
   melding-notitie in plaats van een macOS-melding, zie [[agents-dashboard-beslissingen]].
 - **Een fout in de check meldt één keer per dag (macOS) en houdt de Dependabot-runs niet tegen.**
   De pagina wordt dan bij elke tik opnieuw geprobeerd.
+- **De run zit in de skill, als eigen stappen `D1`-`D6`** (17-12, PKP-974), niet in een aparte
+  skill: pauzeren, hervatten, statusregels, het issue onder de Dependabot-parent en de PR-regels zijn
+  dezelfde. Wat per repo verschilt (titel, buildcommando) staat in het projectbestand.
+- **Een subtask onder de Dependabot-parent van die week,** geen eigen hoofdissue. Het is een
+  codewijziging en hoort in een swimlane ([[youtrack-bord-pompkracht]]), en de Dependabot-parent is
+  precies die swimlane voor dependency-updates.
+- **Download en repack in een script van de skill, met het token uit `.env`.** Zo staat het token
+  nooit in een commando, de log of een comment, en kan de run het niet zelf samenstellen. Het script
+  gebruikt het repack-script van de repo, zodat er één manier van herverpakken is.
+- **Publiceren naar Nexus blijft met de hand,** met het account met schrijfrechten: de run krijgt
+  geen schrijftoegang tot Nexus. Daarom pauzeert de run na het herverpakken, tenzij de versie al in
+  Nexus staat. Een mislukte download is ook een pauze, nooit overslaan.
+- **Debbie merget de DayPilot-PR niet.** Afwijking van "Groen is groen": de CI test weinig van het
+  rooster dat DayPilot tekent, en een release kan gedrag veranderen zonder dat een build faalt. Ik
+  review en merge zelf.
+- **Een gewijzigde licentieovereenkomst komt in de PR** (PKP-972): met een update accepteren we de
+  nieuwe overeenkomst. Het script leest de code (`DAYPILOT-<datum>`) uit beide PDF's.
 
 ## Uitrol
 

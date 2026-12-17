@@ -1701,3 +1701,16 @@ aangepast).
   verkeerd pakket (elk één melding). Een echte DayPilot-run is niet getest.
 - Nog niet aangezet bij `portal-employee-ui`: dan start er meteen een run voor 7188, en de skill kent
   `daypilot=` pas na PKP-974.
+
+### DayPilot-run (17-12, PKP-974)
+
+- De skill heeft een sectie `DayPilot-run` (stappen `D1`-`D6`), met het script
+  `scripts/daypilot.py` (`notities` en `ophalen`). Het projectbestand van `portal-employee-ui` heeft
+  een sectie `DayPilot`, en `settings.json` staat `npm install daypilot-pro-react@npm:…` toe.
+- `daypilot.py notities 2026.4.7164 2026.4.7188` getest: 7174 en 7188 met datum en tekst, en met een
+  einddatum van 2026-12-01 `BUITEN_LICENTIE` met exit 2.
+- `daypilot.py ophalen 2026.4.7188` getest in de clone, met `DAYPILOT_TOKEN` in `.env`: tarball met de
+  verwachte bestanden en `@pompkracht/daypilot-pro-react` 2026.4.7188, licentieovereenkomst
+  `GEWIJZIGD (DAYPILOT-20251015 -> DAYPILOT-20261201)`. `npm view` gaf voor 7188 `E404`, zoals D4
+  verwacht.
+- Aangezet bij `portal-employee-ui` (`daypilot` en `daypilot_licentie_tot` in het projectbestand).
