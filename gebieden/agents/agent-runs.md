@@ -5,8 +5,9 @@ tags: [agents, afspraak]
 
 # Run-notities van agents
 
-Elke run van een autonome agent is één notitie met vaste frontmatter. Het dashboard en de watcher
-kennen alleen deze velden, niet de agents zelf. Een nieuwe agent sluit aan door zich hieraan te
+Elke run van een autonome agent is één notitie met vaste frontmatter. Een runner kan met dezelfde
+vorm ook iets melden dat geen run is: een melding-notitie (zie [[#Meldingen]]). Het dashboard en de
+watcher kennen alleen deze velden, niet de agents zelf. Een nieuwe agent sluit aan door zich hieraan te
 houden en een notitie `gebieden/agents/<agent>.md` te krijgen (zie onderaan). Plan:
 [[agents-dashboard]].
 
@@ -24,6 +25,7 @@ houden en een notitie `gebieden/agents/<agent>.md` te krijgen (zie onderaan). Pl
 | `resume` | commando om verder te gaan |
 | `pid` | alleen bij `running`: het proces dat de run doet |
 | `kosten`, `beurten`, `model`, `log` | optioneel |
+| `melding` | optioneel: `true` bij een melding-notitie, die geen run is |
 
 Eigen velden van een agent mogen erbij, zoals `prs` en `session_id` bij Debbie. Een leeg veld is
 `""`, een lege lijst `[]`.
@@ -35,6 +37,19 @@ Eigen velden van een agent mogen erbij, zoals `prs` en `session_id` bij Debbie. 
 - **Wacht op mij** is een run die niet `running` is, niet afgehandeld, en `paused` of `failed` is
   of aandachtspunten heeft.
 - Per onderwerp telt alleen de laatste run (de laatste `started`).
+
+## Meldingen
+
+Wil een runner mij iets melden dat moet blijven staan tot ik het afhandel, terwijl er geen run is,
+dan schrijft hij een melding-notitie: `status: done`, `melding: true`, `started` en `ended` op het
+moment van melden, en het punt in `aandacht`. Voorbeeld: Debbie meldt zo één keer dat de licentie
+voor DayPilot-updates is afgelopen ([[dependabot-routine]]).
+
+- Ze krijgt een eigen `onderwerp`. Zo verdringt een volgende run van hetzelfde onderwerp haar niet
+  (per onderwerp telt alleen de laatste) en houdt ze geen onderwerp vast.
+- Ze wacht op mij zoals elke notitie met aandachtspunten, en de watcher meldt haar. Ik geef haar
+  vrij met `status: resolved`.
+- `description` wordt `<Agent>-melding <onderwerp>, …`, en voor `interval` (`Stil`) telt ze niet als run.
 
 ## Wie schrijft
 
@@ -48,7 +63,8 @@ Eigen velden van een agent mogen erbij, zoals `prs` en `session_id` bij Debbie. 
     van een `paused`- of `failed`-run op Done, dan wordt de run `done`
   - een macOS-melding bij `paused` en `failed` en bij nieuwe aandachtspunten, zolang de run niet is
     afgehandeld. Wat al gemeld is, staat in `~/.agent-watcher/gemeld.json`.
-  - bij een nieuwe status schrijft hij `description` opnieuw (`<Agent>-run <onderwerp>, gestart …`)
+  - bij een nieuwe status schrijft hij `description` opnieuw (`<Agent>-run <onderwerp>, gestart …`, bij
+    een melding-notitie `<Agent>-melding …`)
 - Zet `resume` daarom al bij de start van een run: de watcher kent het commando niet, en een run die
   hij op `failed` zet, houdt het zo. Bij `done` haalt de runner het weer weg.
 - De watcher schrijft nooit een notitie van een run die `running` is met een levend proces, en leest

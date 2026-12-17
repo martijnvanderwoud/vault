@@ -12,7 +12,7 @@ Waarom [[agents-dashboard]] werkt zoals het werkt. Hoe het zo gekomen is, staat 
 ## Opzet
 
 - **Eén statusvorm voor alle agents.** Elke run is een notitie met vaste frontmatter
-  ([[agent-runs]]). Watcher en dashboard kennen alleen die velden, niet de agents zelf. De toets:
+  ([[agent-runs]]), en een melding van een runner die geen run is ook. Watcher en dashboard kennen alleen die velden, niet de agents zelf. De toets:
   Ward sloot op 18-11 aan zonder één wijziging aan watcher of dashboard.
 - **De runner van een agent schrijft de status, niet het model.** Zo blijft een vastgelopen run
   zichtbaar als `failed`. Komt uit het plan van Debbie en geldt voor elke agent.
@@ -27,6 +27,12 @@ Waarom [[agents-dashboard]] werkt zoals het werkt. Hoe het zo gekomen is, staat 
 - **De watcher doet wat voor alle agents geldt** (melden, `issue_state`, afgebroken runs op
   `failed`); wat specifiek is, blijft in de runner, zoals de overslaglogica en `verslag_na()` van
   Debbie.
+
+- **Een melding die moet blijven staan, is een melding-notitie** (17-12, PKP-973): dezelfde vorm
+  als een run, met `melding: true` en een eigen onderwerp. Een macOS-melding mis ik makkelijk. Een
+  aandachtspunt op een run-notitie van hetzelfde onderwerp verdwijnt bij de volgende run, want per
+  onderwerp telt alleen de laatste. Een comment in YouTrack vraagt schrijfrechten die een runner niet
+  heeft. `melding: true` houdt de notitie buiten `Stil`, anders telde een melding als run.
 
 ## Weergave
 

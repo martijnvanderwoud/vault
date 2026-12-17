@@ -347,3 +347,11 @@ De twee controles na stap 4, nagekeken op 19-11:
 
 Bij het afsluiten is het plan omgezet naar de map `gebieden/agents/agents-dashboard/`. De
 verwijzingen in de scripts en in de waarschuwing op het dashboard wijzen nu naar [[agents-dashboard]].
+
+### Melding-notities (17-12)
+
+Voor PKP-973 moest Debbie's runner één keer melden dat de licentie voor DayPilot-updates is
+afgelopen, zo dat het blijft staan. Toegevoegd: het veld `melding` in [[agent-runs]].
+`agentruns.beschrijving()` schrijft dan `<Agent>-melding …`, en `stil_blok()` in het dashboard telt
+zo'n notitie niet mee. Getest met een melding-notitie in een testmap: één notitie bij herhaald
+aanroepen, onder `Aandacht nodig`, niet als run voor `Stil`.

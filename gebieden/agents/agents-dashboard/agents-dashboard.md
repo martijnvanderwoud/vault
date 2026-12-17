@@ -42,11 +42,13 @@ Van boven naar beneden:
   en het commando om te hervatten. Staat er niets, dan **Niets wacht op jou** (groen).
 - **Stil** (oranje): een agent die langer dan zijn `interval` geen run is begonnen, zoals Debbie na
   8 dagen, of bij een interval per onderwerp een onderwerp dat te lang stil is, zoals
-  `Fien · npm` na 4 dagen. Dan draait er waarschijnlijk iets niet.
+  `Fien · npm` na 4 dagen. Dan draait er waarschijnlijk iets niet. Een melding-notitie
+  (`melding: true`, zie [[agent-runs]]) telt daarbij niet als run.
 - **Nu bezig** (blauw): de lopende runs, met sinds wanneer.
 - **Afgelopen 7 dagen**: per agent een tabel met de laatste run per onderwerp (status als icoon,
   start, issue, kosten). ⚠️ is een `done`-run met aandachtspunten op een open issue.
 
+Een melding-notitie staat net als een run onder `Aandacht nodig` tot ik haar op `resolved` zet.
 Een run wacht op mij als hij niet loopt, niet is afgehandeld, en `paused` of `failed` is of
 aandachtspunten heeft. Afgehandeld is: het issue staat op `Done`, of de run staat op `resolved`.
 

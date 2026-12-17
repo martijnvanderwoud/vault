@@ -113,6 +113,22 @@ Waarom [[dependabot-routine]] werkt zoals het werkt. Hoe het zo gekomen is, staa
   nuttig. Sinds 18-11 staan ze op het gezamenlijke agents-dashboard ([[agents-dashboard]]); de
   watcher doet wat voor alle agents geldt (melden, `issue_state`, afgebroken runs).
 
+## DayPilot
+
+- **Een tweede trigger in de runner, zonder model** (17-12, PKP-973, plan in PKP-966). DayPilot Pro
+  React staat in onze eigen Nexus en Dependabot ziet het niet. Een eigen trigger houdt run-notities,
+  dashboard en hervatten zoals bij de Dependabot-runs, en één run per project tegelijk.
+- **Bron: `data-version` van `textarea#command-release-react` op npm.daypilot.org** (PKP-972): de
+  versie die de token-download geeft. Eén keer per dag gelezen; DayPilot brengt twee keer per maand
+  een release uit. Ontbreekt het element, dan is dat een fout, nooit "geen update".
+- **Eén run per versie, ook na `resolved`.** Wie een versie toch opnieuw wil, haalt de notitie weg
+  (zie [[dependabot-routine]]). Zo start de runner niet elk half uur opnieuw voor een versie die ik
+  bewust heb laten liggen.
+- **Na 2027-05-03 niets meer, met één blijvende melding** (besluit op PKP-966: geen verlenging). Een
+  melding-notitie in plaats van een macOS-melding, zie [[agents-dashboard-beslissingen]].
+- **Een fout in de check meldt één keer per dag (macOS) en houdt de Dependabot-runs niet tegen.**
+  De pagina wordt dan bij elke tik opnieuw geprobeerd.
+
 ## Uitrol
 
 - **De allowlist van repo's staat in de projectbestanden** (`autonoom: true`), niet in de plist.

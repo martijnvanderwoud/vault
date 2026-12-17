@@ -1691,3 +1691,13 @@ de run-notities, de verslagen in YouTrack en op GitHub.
 Bij het afsluiten is het plan omgezet naar de map `gebieden/werk/pompkracht/onderhoud/dependabot-routine/`: deze drie
 notities, en de run-notities in `runs/` (de runner, [[debbie]] en [[agent-runs]] zijn mee
 aangepast).
+
+### DayPilot-check (17-12, PKP-973)
+
+- `dependabot_runner.py` heeft een DayPilot-check voor projecten met `daypilot` in het projectbestand
+  (zie [[dependabot-routine]]). Getest door de functies los aan te roepen met staat en runmap in een
+  testmap: nieuwe versie (7188 tegen 7164 op `develop`), hergebruik van de uitkomst van die dag,
+  einde van de licentie (één melding-notitie bij herhaald aanroepen), een kapotte pagina en een
+  verkeerd pakket (elk één melding). Een echte DayPilot-run is niet getest.
+- Nog niet aangezet bij `portal-employee-ui`: dan start er meteen een run voor 7188, en de skill kent
+  `daypilot=` pas na PKP-974.

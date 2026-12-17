@@ -49,6 +49,28 @@ flowchart TD
 3. **Uitkomst.** Het verslag (`Debbie (Dependabot routine) report`) staat in de subtask in YouTrack.
    De runner schrijft de status in de run-notitie, niet het model.
 
+## DayPilot-check
+
+DayPilot Pro React staat in onze eigen Nexus, dus Dependabot ziet nieuwe versies niet (PKP-966).
+Daarom heeft de runner een tweede trigger, ook zonder model, voor een project met `daypilot:
+<pakket>` in het projectbestand:
+
+- Eén keer per dag leest hij de laatste release van het pakket op `https://npm.daypilot.org/`
+  (`data-version` van `textarea#command-release-react`, zie PKP-972) en vergelijkt die met de versie
+  in `package.json` op `develop`. De uitkomst van die dag staat in `~/dependabot-runs/.daypilot.json`.
+- Is de release nieuwer en is er voor die versie nog geen run (in welke status ook, ook `resolved`),
+  dan start hij een DayPilot-run: `/dependabot-routine autonoom daypilot=<versie>`, met run-notitie
+  `<jaar>-w<week>-<repo>-daypilot-<versie>.md` en het veld `daypilot`. Wat die run doet: PKP-974.
+- Het blijft één run per project: na de Dependabot-runs, en niet zolang de laatste run van het
+  project loopt, gepauzeerd is of mislukt.
+- Een fout (pagina niet te lezen of veranderd, het pakket niet in `package.json`) geeft één
+  macOS-melding per dag en staat in `runner.log`. De Dependabot-runs gaan gewoon door.
+- Na `daypilot_licentie_tot` (het einde van het onderhoudsabonnement, nu 2027-05-03, niet verlengd)
+  leest de runner de pagina niet meer en start hij geen DayPilot-runs. Hij schrijft dan één keer een
+  melding-notitie ([[agent-runs]]) met onderwerp `<repo>-daypilot-licentie-<datum>` en een
+  aandachtspunt. Die blijft onder `Aandacht nodig` tot ik haar op `resolved` zet, en blokkeert het
+  project niet. Na een verlenging met een nieuwe einddatum komt er bij het volgende einde weer een.
+
 Dependabot heeft per repo een vaste dag, dus er is bijna elke werkdag werk (maandag het meest, en
 donderdag veel kleine npm-repo's). Een run kost meestal $0,60 tot $1,70 en duurt 2 tot 10 minuten.
 
@@ -78,6 +100,19 @@ op mij wacht. Ik krijg er ook een macOS-melding van.
 
 Een `paused`- of `failed`-run blokkeert alleen zijn eigen repo.
 
+### Een DayPilot-versie opnieuw laten draaien
+
+De runner start per DayPilot-versie maar één run, wat er ook mee gebeurd is: ook een run die ik op
+`resolved` heb gezet, telt. Een gepauzeerde of mislukte DayPilot-run hervat ik daarom normaal zoals
+hierboven. Wil ik voor een versie toch helemaal opnieuw beginnen:
+
+1. Haal de run-notitie (of notities) van die versie weg:
+   `gebieden/werk/pompkracht/onderhoud/dependabot-routine/runs/<jaar>-w<week>-<repo>-daypilot-<versie>*.md`.
+   De log in `~/dependabot-runs/.logs/` mag blijven; de nieuwe run krijgt een volgnummer.
+2. Bij de volgende tik van de runner (binnen een half uur) start er een nieuwe run voor de laatste
+   release, mits die nog nieuwer is dan `develop` en de laatste run van het project niet loopt,
+   gepauzeerd is of mislukt. `dependabot_runner.py --dry-run` laat zien of dat zo is.
+
 ## Met de hand
 
 In een project: `/dependabot-routine`. Dezelfde stappen, maar Debbie legt elk punt aan mij voor in
@@ -95,7 +130,9 @@ plaats van te stoppen. `/dependabot-routine <issue>` hervat een gepauzeerde run 
   `env -i HOME=$HOME`: zet de clone klaar en toont welke Java, Maven, Gradle, sbt en Node de run
   krijgt.
 - **Kijken wat de runner nu zou doen:** `dependabot_runner.py --dry-run`, per repo `run`, `wacht`,
-  `overslaan` of `niets`.
+  `overslaan` of `niets`, en per DayPilot-project een regel `DayPilot — …`.
+- **DayPilot-check aan:** `daypilot: daypilot-pro-react` en `daypilot_licentie_tot: 2027-05-03` in het
+  projectbestand (zie [[#DayPilot-check]]).
 - **De schedule:** `~/Library/LaunchAgents/nl.crimsoncricket.dependabot-runner.plist` (bron in
   `scripts/dependabot-runner/`). Herladen in twee stappen: `launchctl bootout
   gui/$(id -u)/nl.crimsoncricket.dependabot-runner`, controleren dat `launchctl print` de job niet
@@ -115,6 +152,7 @@ plaats van te stoppen. `/dependabot-routine <issue>` hervat een gepauzeerde run 
 | Scripts van de skill (OSV, overrides, sbt) | `.claude/skills/dependabot-routine/scripts/` |
 | Runner | `scripts/dependabot_runner.py` |
 | Allowlist, MCP-config, omgeving, plist | `scripts/dependabot-runner/` |
-| Run-notities | `gebieden/werk/pompkracht/onderhoud/dependabot-routine/runs/<jaar>-w<week>-<repo>.md` |
+| Run-notities | `gebieden/werk/pompkracht/onderhoud/dependabot-routine/runs/<jaar>-w<week>-<repo>.md`, bij DayPilot `…-<repo>-daypilot-<versie>.md` |
+| Laatste DayPilot-release per dag, gemelde fouten | `~/dependabot-runs/.daypilot.json` |
 | De agent en de afspraak voor run-notities | [[debbie]], [[agent-runs]] |
 | Clones, scratch-mappen, logs | `~/dependabot-runs/<repo>`, `.scratch/<repo>`, `.logs/` |

@@ -144,7 +144,7 @@ def intervallen(value):
 
 def stil_blok(agents, runs, nu):
     """Agents (of onderwerpen van een agent) met een `interval` die langer dan dat geen run zijn
-    begonnen, en geen run bezig hebben."""
+    begonnen, en geen run bezig hebben. Een melding-notitie (`melding: true`) is geen run en telt niet mee."""
     stil = []
     for naam, agent in agents.items():
         if not agent.get('interval'):
@@ -154,7 +154,8 @@ def stil_blok(agents, runs, nu):
             if maximaal is None:
                 stil.append('> - %s · `interval` onleesbaar: %s' % (wikilink(naam, naam.capitalize()), tekst(origineel)))
                 continue
-            eigen = [r[2] for r in runs if r[0] == naam and (onderwerp is None or str(r[2].get('onderwerp')) == onderwerp)]
+            eigen = [r[2] for r in runs if r[0] == naam and r[2].get('melding') is not True
+                     and (onderwerp is None or str(r[2].get('onderwerp')) == onderwerp)]
             if any(fm.get('status') == 'running' for fm in eigen):
                 continue
             verwacht = origineel.rpartition(' ')[2]

@@ -167,11 +167,13 @@ def wacht_op_mij(fm):
 
 def beschrijving(fm):
     """De `description` van een run-notitie, zoals `Debbie-run cata, gestart 2026-11-18 12:25: paused bij
-    stap 4 (CATA-123)`. Runner en watcher schrijven hem opnieuw als de status verandert."""
+    stap 4 (CATA-123)`, of bij een melding-notitie (`melding: true`) `Debbie-melding <onderwerp>, …`.
+    Runner en watcher schrijven hem opnieuw als de status verandert."""
+    soort = 'melding' if fm.get('melding') is True else 'run'
     status = fm['status'] + (' bij stap %s' % fm['step'] if fm.get('step') else '')
     issue = ' (%s)' % fm['issue'] if fm.get('issue') else ''
-    return '%s-run %s, gestart %s: %s%s' % (str(fm['agent']).capitalize(), fm['onderwerp'],
-                                           fm['started'][:16].replace('T', ' '), status, issue)
+    return '%s-%s %s, gestart %s: %s%s' % (str(fm['agent']).capitalize(), soort, fm['onderwerp'],
+                                          fm['started'][:16].replace('T', ' '), status, issue)
 
 
 def melden(titel, tekst):
