@@ -24,3 +24,5 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[ward-2026-12-15-herstarts]] — Ward 2026-12-15 - warn, notifications herstartte twee keer rond 08:21 doordat KurrentDB net vervangen werd; draait weer
 - [[ward-2026-12-16-herstarts-3]] — Ward 2026-12-16 - herstel bij herstarts: 3 weer ok
 - [[ward-2026-12-16-herstarts]] — Ward 2026-12-16 - warn, storing rond k3s-0 in pompkracht-prd van 06:02 tot 07:02, met herstarts van onder meer rostering-api en notifications; oorzaak: storing op het OpenStack-platform van TransIP, afgehandeld
+- [[ward-2026-12-17-herstarts-2]] — Ward 2026-12-17 - herstel bij herstarts: 6 weer ok
+- [[ward-2026-12-17-herstarts]] — Ward 2026-12-17 - herstel bij herstarts: 3 weer ok
