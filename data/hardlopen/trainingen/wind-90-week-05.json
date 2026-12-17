@@ -134,10 +134,10 @@
       "dag": "vr",
       "boekdag": "za",
       "dagsoort": "easy",
-      "omschrijving": "10 km very easy",
+      "omschrijving": "11 km very easy (in TrainingPeaks aangepast van 10 km, 17-12)",
       "onderdelen": [
         {
-          "km": 10,
+          "km": 11,
           "tempo": "very_easy"
         }
       ]
