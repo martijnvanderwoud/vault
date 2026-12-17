@@ -15,7 +15,7 @@ kosten: 0.75
 beurten: 25
 geweigerd: 0
 log: "~/dependabot-runs/.logs/2026-w51-portal-employee-ui-daypilot-2026.4.7188.jsonl"
-issue_state: "In Progress"
+issue_state: "Done"
 ---
 # Debbie-run portal-employee-ui
 
