@@ -674,6 +674,16 @@ def doel_tekst(doel):
     return tekst
 
 
+def avond_van_vandaag(rij):
+    """De rest van vandaag na de werkdag: alles na het laatste werkblok en de ruimte.
+
+    Herpland vanaf morgen is de werkdag van vandaag voorbij en staat het werk in LogMyTime; een planning
+    voor dat deel bestaat niet meer. Alleen de avond telt nog: die bepaalt de bedtijd en het opstaan van morgen.
+    """
+    einde_werkdag = max((i for i, (_, act, w) in enumerate(rij) if w or act == "Ruimte"), default=-1)
+    return rij[einde_werkdag + 1:]
+
+
 def week_tonen(week, toewijzing, dagsoorten, weekconflicten, datums, trainingen, doel, vrij_namen, gewerkt_min=0):
     totaal_werk = gewerkt_min
     for dag in WEEKDAGEN:
@@ -686,9 +696,9 @@ def week_tonen(week, toewijzing, dagsoorten, weekconflicten, datums, trainingen,
             if not plan.get("vandaag"):
                 continue
             # Vandaag is het werk voorbij, maar de avond nog niet: die bepaalt de bedtijd en morgen het opstaan.
-            print("  Vandaag zoals gepland (het werk telt niet meer mee):")
-            plan = plan["vandaag"]
-            rij = plan["rij"]
+            print("  Rest van vandaag (de avond, voor de bedtijd en het opstaan van morgen):")
+            plan = {"notities": [], "conflicten": plan["vandaag"]["conflicten"]}
+            rij = avond_van_vandaag(week[dag]["vandaag"]["rij"])
         else:
             totaal_werk += plan["gepland"]
             soort = f"vrije dag: {vrij_namen[dag]}" if plan.get("vrij") else toewijzing[dag]
@@ -779,10 +789,13 @@ def notitie_schrijven(week, toewijzing, dagsoorten, weekconflicten, datums, trai
         if plan.get("voorbij"):
             if not plan.get("vandaag"):
                 continue
-            plan, rij = plan["vandaag"], plan["vandaag"]["rij"]
+            gewerkt = plan.get("gewerkt")
+            gewerkt = f" ({duur_tekst(gewerkt)} gewerkt)" if gewerkt else ""
+            plan, rij = ({"notities": [], "conflicten": plan["vandaag"]["conflicten"]},
+                         avond_van_vandaag(plan["vandaag"]["rij"]))
             regels_md += ["", f"## {VOLUIT[dag].capitalize()} {datum_tekst(datums[dag])}: vandaag", "",
-                          "Het werk is voorbij en staat in LogMyTime; de rest van de dag zoals gepland, voor de "
-                          "bedtijd en het opstaan van morgen.", ""]
+                          f"De werkdag is voorbij en het werk staat in LogMyTime{gewerkt}; hieronder alleen de "
+                          "avond, voor de bedtijd en het opstaan van morgen.", ""]
         else:
             soort = f"vrije dag ({vrij_namen[dag]})" if plan.get("vrij") else dagsoorten[toewijzing[dag]]["naam"].lower()
             regels_md += ["", f"## {VOLUIT[dag].capitalize()} {datum_tekst(datums[dag])}: {soort}", ""]

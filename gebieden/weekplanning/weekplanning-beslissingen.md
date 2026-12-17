@@ -84,6 +84,10 @@ Waarom [[weekplanning]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
 - **Altijd vanaf vandaag,** met de stand tot en met gisteren, ook bij een wijziging voor later in de
   week. Vanaf morgen zou de stand tot en met vandaag nodig zijn, terwijl de uren van vandaag nog niet in
   LogMyTime staan. Uitzondering: 's avonds, als vandaag klaar is en de uren gelogd zijn.
+- **Herpland vanaf morgen toont vandaag alleen de avond** (alles na het laatste werkblok en de ruimte),
+  met de gewerkte uren uit LogMyTime. Een planning voor de werkdag van vandaag bestaat dan niet meer: die
+  zou werkblokken en ruimte tonen die niet kloppen met wat ik deed. De avond blijft staan, omdat die de
+  bedtijd en het opstaan van morgen bepaalt (17-12).
 - **`gewerkt_uren` staat in het weekbestand,** zodat opnieuw doorrekenen hetzelfde geeft.
 - **Een langere run kost tijd, geen avond.** Het einde van de dag (waartegen de wijkregels rekenen)
   komt uit de berekende duur; de werkelijke duur loopt uit zoals later opstaan.
