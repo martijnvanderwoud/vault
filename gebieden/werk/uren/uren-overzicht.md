@@ -6,7 +6,7 @@ tags: [werk, uren]
 # Urenoverzicht 2026
 
 > Gegenereerd door `scripts/uren.py --schrijf` (skill `/uren`) uit LogMyTime. Niet met de hand bewerken.
-> Peildatum **do 10-12-2026**. Achtergrond en logica: [[urenregistratie]].
+> Peildatum **vr 18-12-2026**. Achtergrond en logica: [[urenregistratie]].
 
 ## Jaar
 
@@ -14,24 +14,24 @@ Week 2 (ma 05-01-2026) t/m week 53 (zo 03-01-2027): 52 weken.
 
 | Jaar | Uren |
 |---|---:|
-| Declarabel | 1213,35 |
+| Declarabel | 1240,25 |
 | Jaardoel (52 × 28 − 196) | 1260,00 |
-| Nog te gaan | 46,65 |
-| Nog gereserveerd | 44,80 |
-| Weken over | 3,20 |
-| **Weektarget** | **28,58** |
+| Nog te gaan | 19,75 |
+| Nog gereserveerd | 39,20 |
+| Weken over | 2,00 |
+| **Weektarget** | **29,48** |
 
 Weektarget = (nog te gaan + nog gereserveerd) / weken over. Het weektarget van een week staat vast vanaf de zondag ervoor (`--zet-week`).
 
 ## Deze week
 
-| Week 50 (vanaf ma 07-12-2026) | Uren |
+| Week 51 (vanaf ma 14-12-2026) | Uren |
 |---|---:|
-| Weektarget | 28,59 |
-| Vrije dagen | 1 |
-| Declarabel doel | 22,99 |
-| Gewerkt t/m do 10-12-2026 | 22,90 |
-| **Nog te gaan** | **0,09** |
+| Weektarget | 28,62 |
+| Vrije dagen | 0 |
+| Declarabel doel | 28,62 |
+| Gewerkt t/m vr 18-12-2026 | 26,90 |
+| **Nog te gaan** | **1,72** |
 
 ## Weken tot nu
 
@@ -86,6 +86,7 @@ Weektarget = (nog te gaan + nog gereserveerd) / weken over. Het weektarget van e
 | 48 | 23-11-2026 | 28,79 | 0 | 28,79 | 29,30 |
 | 49 | 30-11-2026 | 28,69 | 0 | 28,69 | 29,10 |
 | 50 | 07-12-2026 | 28,59 | 1 | 22,99 | 22,90 |
+| 51 | 14-12-2026 | 28,62 | 0 | 28,62 | 26,90 |
 
 Weken zonder weektarget liggen voor het weektarget (sinds week 47); de volgende week staat erbij zodra het weektarget vastligt, nog zonder gewerkte uren. Bron: `data/weekplanning/weektargets.csv`.
 
@@ -93,7 +94,6 @@ Weken zonder weektarget liggen voor het weektarget (sinds week 47); de volgende 
 
 | Datum | Omschrijving | Dag |
 |---|---|---:|
-| vr 11-12-2026 | Voorbereiding 21 dinner Matthies | 1 |
 | do 24-12-2026 | Dag voor kerst | 1 |
 | vr 25-12-2026 | Kerstvakantie | 1 |
 | ma 28-12-2026 | Kerstvakantie | 1 |
