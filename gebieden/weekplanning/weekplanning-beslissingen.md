@@ -108,9 +108,12 @@ Waarom [[weekplanning]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
 - **Opbouw zoals ik het in TrainingPeaks zet:** progressive warm-up = 1 km very easy, 1 km easy, 0,5 km
   moderate; "easy progressing to moderate" = eerste helft easy, tweede helft moderate; strides midden
   in een easy run, met 1 min very easy herstel na elke stride; een jog na elke herhaling.
-- **Kenyan-style progression** (boek p. 38–39) loop ik op gevoel, dus de duur is een schatting: 3,5 km
-  very easy → easy, 1,5 km easy → 80–85%, 3 km op 80–85%, laatste 2 km naar 92–95%, dan 2 km easy. Op
-  zondag staan geen werkuren, dus een paar minuten verschil raakt de planning niet.
+- **Kenyan-style progression** (boek p. 38–39) loop ik op gevoel. De opbouw per stuk (3,5 km very easy →
+  easy, 1,5 km easy → 80–85%, 3 km op 80–85%, laatste 2 km naar 92–95%) gaf een te korte duur: de
+  run van 12 km progressie plus 2 km cool-down (week 6) kwam uit op 1:06:51, TrainingPeaks op 1:11:06. Daarom reken ik de progressie
+  als één stuk op het gemiddelde tempo van de vorige Kenyan run, als percentage van het 5K-tempo
+  (5:02/km = 62,7% bij 3:40/km), en daarna 2 km easy cool-down. Loop ik er een met een ander gemiddeld
+  tempo, dan wordt dat het nieuwe tempo (besloten 19-12-2026).
 - **Trainingsweek loopt ma t/m zo,** met de dagen een plek naar voren (zie [[weekplanning]]).
 
 ## Invoer en uitvoer

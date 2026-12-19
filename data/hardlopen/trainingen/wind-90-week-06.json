@@ -1,0 +1,133 @@
+{
+  "plan": "Wind 90",
+  "week": 6,
+  "fase": "general phase",
+  "start": "2026-12-21",
+  "doel_km": 83,
+  "trainingen": [
+    {
+      "dag": "ma",
+      "boekdag": "di",
+      "dagsoort": "zwaar",
+      "omschrijving": "2.5 km progressive warm-up + 4 strides, 12 km at 85% 5k, easy cool-down (17.6 km; uit TrainingPeaks, aangepast voor kerst)",
+      "onderdelen": [
+        {
+          "km": 1,
+          "tempo": "very_easy"
+        },
+        {
+          "km": 1,
+          "tempo": "easy"
+        },
+        {
+          "km": 0.5,
+          "tempo": "moderate"
+        },
+        {
+          "strides": 4,
+          "s": 20
+        },
+        {
+          "km": 12,
+          "tempo": 85
+        },
+        {
+          "km": 2,
+          "tempo": "easy"
+        }
+      ]
+    },
+    {
+      "dag": "di",
+      "boekdag": "wo",
+      "dagsoort": "easy",
+      "omschrijving": "9 km very easy",
+      "onderdelen": [
+        {
+          "km": 9,
+          "tempo": "very_easy"
+        }
+      ]
+    },
+    {
+      "dag": "wo",
+      "boekdag": "do",
+      "dagsoort": "easy",
+      "omschrijving": "11 km easy progressing to moderate with 5 x 20 sec strides",
+      "onderdelen": [
+        {
+          "km": 5.5,
+          "tempo": "easy"
+        },
+        {
+          "km": 3.9,
+          "tempo": "moderate"
+        },
+        {
+          "strides": 5,
+          "s": 20
+        },
+        {
+          "km": 0.3,
+          "tempo": "easy"
+        }
+      ]
+    },
+    {
+      "dag": "do",
+      "boekdag": "vr",
+      "dagsoort": "zwaar",
+      "omschrijving": "12 km Kenyan-style progression run + 2 km easy cool-down (14.0 km); duur van de progressie uit de vorige Kenyan run, 5:02/km = 62,7% van het 5K-tempo (gemeld door Martijn, 19-12)",
+      "onderdelen": [
+        {
+          "km": 12,
+          "tempo": 62.7
+        },
+        {
+          "km": 2,
+          "tempo": "easy"
+        }
+      ]
+    },
+    {
+      "dag": "vr",
+      "boekdag": "za",
+      "dagsoort": "easy",
+      "omschrijving": "9 km very easy",
+      "onderdelen": [
+        {
+          "km": 9,
+          "tempo": "very_easy"
+        }
+      ]
+    },
+    {
+      "dag": "za",
+      "boekdag": "zo",
+      "dagsoort": "weekend_training",
+      "omschrijving": "2 km progressive warm-up + 4 strides, 20 km at 80% 5k (23.1 km; in TrainingPeaks op zaterdag, zo leeg)",
+      "onderdelen": [
+        {
+          "km": 1,
+          "tempo": "very_easy"
+        },
+        {
+          "km": 0.5,
+          "tempo": "easy"
+        },
+        {
+          "km": 0.5,
+          "tempo": "moderate"
+        },
+        {
+          "strides": 4,
+          "s": 20
+        },
+        {
+          "km": 20,
+          "tempo": 80
+        }
+      ]
+    }
+  ]
+}

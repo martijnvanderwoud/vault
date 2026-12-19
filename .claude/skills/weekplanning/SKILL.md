@@ -62,7 +62,7 @@ van `wind-90-week-01.json`:
 - Bij een bandbreedte in km de ondergrens; `doel_km` is het weekdoel uit het boek.
 - Opbouw van de onderdelen zoals onder Trainingen in `weekplanning-beslissingen.md` (progressive warm-up,
   strides midden in een easy run met herstel na elke stride, jog na elke herhaling, "easy progressing
-  to moderate" in twee helften, Kenyan-style progression).
+  to moderate" in twee helften, Kenyan-style progression op het tempo van de vorige keer).
 - `dagsoort` per training: `easy` (easy run, ook met strides), `zwaar` (herhalingen, tempo,
   workout), `lang_heuvels` (lange loop door rolling hills, met reistijd naar het Doornse Gat), `lang`
   (lange loop zonder heuvels), `weekend_training` (de training op zondag). Dagen zonder training

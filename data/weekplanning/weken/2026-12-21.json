@@ -1,0 +1,69 @@
+{
+  "toelichting": "Invoer voor scripts/weekplanning.py: de trainingsweek (data/hardlopen/trainingen/), de afspraken uit de agenda; het declarabele doel komt uit data/weekplanning/weektargets.csv. Gepland op za 19-12, een dag eerder dan normaal; het weektarget van week 52 is op verzoek van Martijn al op za 19-12 vastgezet (uren.py --tot 2026-12-20 --zet-week): 29,48 u, 2 vrije dagen, declarabel doel 18,28 u. Trainingen van Wind week 6 uit een screenshot van TrainingPeaks (19-12), aangepast voor kerst; weekdoel 83 km (opgegeven door Martijn). In TrainingPeaks staat de lange loop (20 km at 80% 5k) op za en is zo leeg. Zakelijke agenda leeg. Feestdagen: do 24-12 Kerstavond, vr 25-12 Eerste Kerstdag, za 26-12 Tweede Kerstdag; do 24-12 (Dag voor kerst) en vr 25-12 (Kerstvakantie) staan als vrije dag in data/vrije-dagen.csv. Agenda Auto leeg. Week(end) bespreken staat deze week in de agenda op di 22-12 18:30-19:30 in plaats van wo. Wo Martijn Scholman, eten in de stad (agenda 18:00-21:30): volgens Martijn (19-12) om 18:00 de deur uit en rond 22:00 thuis, reistijd inbegrepen, bestemming nog onbekend; gepland als 18:00-22:00 zonder aparte reistijd; thuis eten, Week(end) bespreken en afwas vervallen op wo. M❤️F op do staat al in weekdagen.json. Do Kenyan-style progression gerekend met 5:02/km voor de 12 km progressie (de vorige Kenyan run, gemeld door Martijn, 19-12). Di avond met de indeling van de woensdagavond (gevraagd door Martijn, 19-12): eten 18:00 (30 min), Week(end) bespreken 18:30-19:30, daarna afwas; inbox 30 min en afsluiten met tanden poetsen, zoals op wo. Ma bakker brood halen vervalt: niet nodig (gemeld door Martijn, 19-12).",
+  "maandag": "2026-12-21",
+  "trainingen": "wind-90-week-06.json",
+  "afspraken": [
+    {
+      "dag": "di",
+      "activiteit": "Week(end) bespreken",
+      "van": "18:30",
+      "tot": "19:30",
+      "thuis": true
+    },
+    {
+      "dag": "di",
+      "activiteit": "Afwas",
+      "van": "19:30",
+      "tot": "19:45",
+      "thuis": true
+    },
+    {
+      "dag": "wo",
+      "activiteit": "Uit eten met Martijn Scholman (in de stad, reistijd inbegrepen)",
+      "van": "18:00",
+      "tot": "22:00",
+      "reistijd_min": 0,
+      "omschakelen_min": 10
+    }
+  ],
+  "aanpassen": [
+    {
+      "dag": "wo",
+      "activiteit": "Eten",
+      "vervalt": true
+    },
+    {
+      "dag": "wo",
+      "activiteit": "Week(end) bespreken",
+      "vervalt": true,
+      "reden": "verplaatst naar di"
+    },
+    {
+      "dag": "wo",
+      "activiteit": "Afwas",
+      "vervalt": true
+    },
+    {
+      "dag": "di",
+      "activiteit": "Eten, afwas, tanden poetsen",
+      "wordt": "Eten",
+      "duur_min": 30
+    },
+    {
+      "dag": "di",
+      "activiteit": "Inbox en kleine taken",
+      "duur_min": 30
+    },
+    {
+      "dag": "di",
+      "activiteit": "Afsluiten, kleren klaarleggen",
+      "wordt": "Afsluiten, kleren klaarleggen, tanden poetsen"
+    },
+    {
+      "dag": "ma",
+      "activiteit": "Bakker brood halen",
+      "vervalt": true,
+      "reden": "niet nodig deze week"
+    }
+  ]
+}
