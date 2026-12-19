@@ -112,6 +112,7 @@ class SshBron:
         if server not in ssh.hosts():
             raise ValueError('server-node %s staat niet in %s' % (server, ssh.SSH_CONFIG))
         self.server = server
+        ssh.sleutels_laden()
 
     def uitvoeren(self, commando):
         try:

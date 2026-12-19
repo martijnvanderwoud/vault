@@ -129,6 +129,7 @@ def main():
     uit_te_voeren = commando(onderwerp, argumenten)
     if host not in ssh.hosts():
         raise SystemExit('onbekende host: %s (niet in %s)' % (host, ssh.SSH_CONFIG))
+    ssh.sleutels_laden()
     returncode, stdout, stderr = ssh.uitvoeren(host, uit_te_voeren)
     print('$ %s  (op %s, exit %d)' % (uit_te_voeren, host, returncode))
     print(stdout[-MAX:] if onderwerp in STAART else stdout[:MAX], end='')

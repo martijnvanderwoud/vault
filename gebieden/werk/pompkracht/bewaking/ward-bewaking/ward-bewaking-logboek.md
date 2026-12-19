@@ -407,3 +407,25 @@ watcher of dashboard voor Ward veranderen.
   alle drie de clusters overeen met de referentie (14, 23 en 9).
 - Job `nl.crimsoncricket.ward-certificaten-publiek` geladen, eerste geplande run 17-12 om 9:00.
 - Job met de hand gestart (15:04, door mij): exit 0, 49 keer `ok`, status en run-notitie geschreven.
+
+## 2026-12-19: sleutels uit de keychain laden vóór SSH
+
+- Om 9:00 faalden alle checks: op alle 20 hosts `Permission denied (publickey)` op de HA-proxies, en
+  daarachter `Connection closed`. De laptop was om 8:09 herstart, ik was om 8:10 ingelogd. De agent
+  was leeg (`The agent has no identities`).
+- De passphrases stonden wel in de keychain: `ssh-add --apple-load-keychain` laadde alle vier de
+  sleutels. Met `security dump-keychain` zie je ze niet (ze staan niet in de login-keychain die
+  `security` toont), dus dat zegt niets.
+- Na de herstarts van 15 en 17 december ging het wel goed, en `~/.ssh/config` is sinds 18 november
+  niet veranderd. Waarom ssh vandaag via `UseKeychain` geen sleutel vond, is niet gevonden. Het
+  enige verschil dat opviel: om 8:15 werden de Command Line Tools 27.3 geïnstalleerd.
+- Daarom vertrouwt Ward niet meer alleen op `UseKeychain`: `ssh.sleutels_laden()` vergelijkt de
+  vingerafdrukken van de `IdentityFile`-sleutels uit `~/.ssh/config` met `ssh-add -l`, en draait
+  bij een ontbrekende sleutel `ssh-add --apple-load-keychain`. Ontbreekt er daarna nog een, of is er
+  geen agent, dan volgt een `RuntimeError` met de ontbrekende sleutels. De runner crasht dan en de
+  watcher meldt `failed`, in plaats van 20 keer `warn` en een sessie met Ward per check.
+- Aangeroepen in `op_alle` (binnen de SSH-lock, dus voor alle checks), in `nagaan.py` en in
+  `SshBron` van Loes, dat dezelfde SSH-instellingen gebruikt.
+- Getest: `test_ward.py` (klasse `SleutelsLaden`: al in de agent, lege agent, niet te laden, geen
+  agent) en `test_loes.py` slagen. Daarna echt onder launchd (tijdelijke job, opgeruimd): na
+  `ssh-add -D` ging de agent van leeg naar alle vier de sleutels. Een herstart is nog niet getest.

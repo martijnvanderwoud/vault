@@ -26,3 +26,15 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[ward-2026-12-16-herstarts]] — Ward 2026-12-16 - warn, storing rond k3s-0 in pompkracht-prd van 06:02 tot 07:02, met herstarts van onder meer rostering-api en notifications; oorzaak: storing op het OpenStack-platform van TransIP, afgehandeld
 - [[ward-2026-12-17-herstarts-2]] — Ward 2026-12-17 - herstel bij herstarts: 6 weer ok
 - [[ward-2026-12-17-herstarts]] — Ward 2026-12-17 - herstel bij herstarts: 3 weer ok
+- [[ward-2026-12-19-bareos-2]] — Ward 2026-12-19 - herstel bij bareos: 2 weer ok
+- [[ward-2026-12-19-bareos]] — Ward 2026-12-19 - warn, Bareos-pools niet op te halen: SSH weigert de sleutel (Permission denied publickey) op alle hosts
+- [[ward-2026-12-19-certificaten-2]] — Ward 2026-12-19 - herstel bij certificaten: 2 weer ok
+- [[ward-2026-12-19-certificaten-publiek-2]] — Ward 2026-12-19 - herstel bij certificaten-publiek: 3 weer ok
+- [[ward-2026-12-19-certificaten-publiek]] — Ward 2026-12-19 - warn, ingresses van alle drie clusters niet op te halen: SSH-sleutel geweigerd (Permission denied (publickey))
+- [[ward-2026-12-19-certificaten]] — Ward 2026-12-19 - warn, certificaten niet te lezen: SSH van de laptop naar de server-nodes geweigerd (publickey)
+- [[ward-2026-12-19-cpu-2]] — Ward 2026-12-19 - herstel bij cpu: 20 weer ok
+- [[ward-2026-12-19-cpu]] — Ward 2026-12-19 - warn, alle 20 hosts onbereikbaar via SSH (publickey geweigerd op de HA-proxies)
+- [[ward-2026-12-19-pvc-2]] — Ward 2026-12-19 - herstel bij pvc: 18 weer ok
+- [[ward-2026-12-19-pvc]] — Ward 2026-12-19 - warn, pvc-check kan op geen enkele k3s-node inloggen: SSH-sleutel geweigerd (Permission denied (publickey))
+- [[ward-2026-12-19-schijf-2]] — Ward 2026-12-19 - herstel bij schijf: 20 weer ok
+- [[ward-2026-12-19-schijf]] — Ward 2026-12-19 - warn, alle 20 hosts onbereikbaar via SSH (Permission denied (publickey)), geen schijfprobleem

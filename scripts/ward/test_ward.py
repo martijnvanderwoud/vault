@@ -139,13 +139,59 @@ class SshLock(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp, \
                 mock.patch.object(ssh, 'SSH_LOCK', Path(tmp) / 'ssh.lock'), \
-                mock.patch.object(ssh, 'uitvoeren', uitvoeren):
+                mock.patch.object(ssh, 'uitvoeren', uitvoeren), \
+                mock.patch.object(ssh, 'sleutels_laden'):
             checks = [threading.Thread(target=ssh.op_alle, args=(['a', 'b', 'c'], 'x')) for _ in range(2)]
             for t in checks:
                 t.start()
             for t in checks:
                 t.join()
         self.assertEqual(max_bezig[0], 3, 'binnen een check alle hosts tegelijk, nooit twee checks samen')
+
+
+class SleutelsLaden(unittest.TestCase):
+    ssh = hosts.ssh
+    """Sleutels uit de keychain in de agent vóór SSH (2026-12-19), met nagemaakte ssh-add en ssh-keygen."""
+    CONFIG = 'Host a\n  IdentityFile ~/.ssh/a\nHost b\n  IdentityFile ~/.ssh/b\nHost *\n  UseKeychain yes\n'
+
+    def laden(self, agent, na_laden):
+        """`agent` zijn de vingerafdrukken vóór, `na_laden` die na `ssh-add --apple-load-keychain`."""
+        aanroepen = []
+
+        def run(cmd, **kwargs):
+            aanroepen.append(cmd[1:])
+            if cmd[0] == hosts.ssh.SSH_KEYGEN:
+                return SimpleNamespace(returncode=0, stdout='256 SHA256:%s x (ED25519)\n' % Path(cmd[2]).stem,
+                                       stderr='')
+            if cmd[1] == '--apple-load-keychain':
+                agent[:] = na_laden
+                return SimpleNamespace(returncode=0, stdout='', stderr='')
+            if not agent:
+                return SimpleNamespace(returncode=1, stdout='The agent has no identities.\n', stderr='')
+            return SimpleNamespace(returncode=0, stdout=''.join('256 SHA256:%s x (ED25519)\n' % v for v in agent),
+                                   stderr='')
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(hosts.ssh.subprocess, 'run', side_effect=run):
+            config = Path(tmp) / 'config'
+            config.write_text(self.CONFIG)
+            hosts.ssh.sleutels_laden(config)
+        return [a for a in aanroepen if a == ['--apple-load-keychain']]
+
+    def test_al_in_de_agent_laadt_niets(self):
+        self.assertEqual(self.laden(['a', 'b'], []), [])
+
+    def test_lege_agent_laadt_uit_de_keychain(self):
+        self.assertEqual(self.laden([], ['a', 'b']), [['--apple-load-keychain']])
+
+    def test_niet_te_laden_is_een_fout(self):
+        with self.assertRaisesRegex(RuntimeError, 'niet uit de keychain te laden: .*/b'):
+            self.laden(['a'], ['a'])
+
+    def test_geen_agent_is_een_fout(self):
+        with mock.patch.object(hosts.ssh.subprocess, 'run',
+                               return_value=SimpleNamespace(returncode=2, stdout='', stderr='no agent')), \
+                self.assertRaisesRegex(RuntimeError, 'geen ssh-agent'):
+            hosts.ssh.in_agent()
 
 
 class PerCheck(unittest.TestCase):
