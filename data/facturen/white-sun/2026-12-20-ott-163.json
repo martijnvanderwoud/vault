@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 10411520,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000163",
+  "issuedate": "2026-12-20",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000163",
+    "besteldatum": "2026-12-20",
+    "order_id": "e2b348bb-8f53-4f6f-9b8e-de1dc93daf24",
+    "lid": "24",
+    "klant": "Brenda Ott"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Jaartraject 60 min - per maand",
+      "unitprice": "34.9587",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260344",
+  "entryid": "63827776"
+}

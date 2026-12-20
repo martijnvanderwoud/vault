@@ -115,3 +115,7 @@ Stand van zaken:
   95,00, 5-rittenkaart 60 min). Nieuwe koppelingen: lid 52 (relatie 11077459), product
   5-rittenkaart 60 min. E-mailadres van Monique Wieman in Acumulus gezet; Acumulus zette daarbij
   haar standaard factuurtype op gewone factuur. Niets overgeslagen.
+- 2026-12-20: bestellingen MB2026-00000162 t/m 164 (15 en 20-12-2026) verwerkt: facturen 20260343
+  (Nelette Brouwer - van den Akker, 42,30), 20260344 (Brenda Ott, 42,30) en 20260345 (Lucinda
+  Heikamp, 42,30), alle Jaartraject 60 min. Nieuwe koppeling: lid 39 (relatie 10863970). Niets
+  overgeslagen.

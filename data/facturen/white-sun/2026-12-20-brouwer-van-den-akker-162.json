@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 10863970,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000162",
+  "issuedate": "2026-12-20",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000162",
+    "besteldatum": "2026-12-15",
+    "order_id": "2a5af1a8-653f-4c99-b2f6-48e7afa98bd9",
+    "lid": "39",
+    "klant": "Nelette Brouwer - van den Akker"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Jaartraject 60 min - per maand",
+      "unitprice": "34.9587",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260343",
+  "entryid": "63827775"
+}

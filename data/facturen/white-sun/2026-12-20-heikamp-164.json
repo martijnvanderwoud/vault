@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 10268050,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000164",
+  "issuedate": "2026-12-20",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000164",
+    "besteldatum": "2026-12-20",
+    "order_id": "03272cb4-3083-426a-aad5-4c1b0207b9fa",
+    "lid": "12",
+    "klant": "Lucinda Heikamp"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Jaartraject 60 min - per maand",
+      "unitprice": "34.9587",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260345",
+  "entryid": "63827777"
+}
