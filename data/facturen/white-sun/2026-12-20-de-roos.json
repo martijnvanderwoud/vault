@@ -1,0 +1,25 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11207226,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-12-20",
+  "concept": 0,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6L18IP3VU000004",
+    "omschrijving": "Robert proefles"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Proefles",
+      "unitprice": "8.2645",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260342",
+  "entryid": "63827750"
+}
