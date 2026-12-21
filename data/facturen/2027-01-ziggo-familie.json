@@ -1,0 +1,25 @@
+{
+  "contactid": 9385039,
+  "template": 2982,
+  "costcenter": 9410,
+  "description": "Ziggo Internet en TV",
+  "bronnen": [
+    "Ziggo-320256081260.pdf"
+  ],
+  "regels": [
+    {
+      "product": "TV Start - 01-01-2027 t/m 31-01-2027",
+      "unitprice": "13.95",
+      "vatrate": 21,
+      "quantity": 1
+    },
+    {
+      "product": "Internet Xtra - 01-01-2027 t/m 31-01-2027",
+      "unitprice": "15.32",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "conceptid": 1356317,
+  "factuurnummer": "20260094"
+}
