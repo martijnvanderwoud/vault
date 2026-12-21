@@ -429,3 +429,13 @@ watcher of dashboard voor Ward veranderen.
 - Getest: `test_ward.py` (klasse `SleutelsLaden`: al in de agent, lege agent, niet te laden, geen
   agent) en `test_loes.py` slagen. Daarna echt onder launchd (tijdelijke job, opgeruimd): na
   `ssh-add -D` ging de agent van leeg naar alle vier de sleutels. Een herstart is nog niet getest.
+
+## 2026-12-21: drie bekende herstarts uit de referentie
+
+- PKI-1175 is uitgerold in productie: langere leases (60 seconden) voor de controllers met leader
+  election, en geen leader election meer voor `elastic-operator` en `psmdb-operator`. De laatste
+  draait nu als `psmdb-operator-single`.
+- Uit `herstarts.bekend` in `data/ward/baseline.json` gehaald: `psmdb-operator`, `elastic-operator` en
+  `csi-snapshotter` (die sidecar is weg sinds PKI-1176). Er blijven vijf bekende herstarts over.
+- De golf van herstarts van die ochtend kwam door een achtergebleven `journalctl` op k3s-0; zie
+  [[ward-2026-12-21-herstarts]].

@@ -220,11 +220,12 @@ bevestigde herstart telt als bekend; anders is het `niet bevestigd`, want dezelf
 alleen dezelfde exitcode. Een bekende herstart zonder reden of logpatroon laat de runner falen, en
 `OOMKilled` kan niet bekend zijn.
 
-De eerste acht bekende herstarts (2026-12-08) zijn de controllers met leader election: de
-`openstack-cloud-controller-manager`, de vier sidecars van `csi-cinder-controllerplugin`,
-`trust-manager`, `elastic-operator` en `psmdb-operator`, elk max 1 per 7 dagen. Bij elk stond de
-laatste herstart in de logs als `leader election lost` of `failed to renew lease`, omdat de
-API-server niet binnen de timeout antwoordde.
+De vijf bekende herstarts zijn controllers met leader election: de
+`openstack-cloud-controller-manager`, de sidecars `csi-attacher`, `csi-provisioner` en `csi-resizer`
+van `csi-cinder-controllerplugin`, en `trust-manager`, elk max 1 per 7 dagen. Ze stoppen met
+`leader election lost` of `failed to renew lease` als de API-server niet op tijd antwoordt.
+`elastic-operator` en `psmdb-operator` (workload `psmdb-operator-single`) draaien zonder leader
+election: elke herstart daarvan is onbekend en dus een melding.
 
 De eerste run (nog geen geschiedenis) legt alleen de tellers vast en schrijft een inventaris in
 `meldingen/` (alle containers met herstarts, met de sleutel van hun laatste beëindiging, de

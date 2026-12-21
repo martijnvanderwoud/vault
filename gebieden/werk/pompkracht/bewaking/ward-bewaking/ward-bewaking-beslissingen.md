@@ -104,6 +104,10 @@ Waarom [[ward-bewaking]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   controllers stopten bij hun laatste herstart met `leader election lost` of `failed to renew lease`;
   ook `psmdb-operator`, die met 51 herstarts afweek, maar die telt sinds september 2025, de rest pas
   sinds hun pod in 2026 opnieuw gemaakt is. Voorlopig allemaal max 1 per 7 dagen.
+- **Herstarts: `psmdb-operator`, `elastic-operator` en `csi-snapshotter` niet meer bekend**
+  (2026-12-21). De eerste twee draaien sinds PKI-1175 zonder leader election, dus een verloren lease
+  verklaart een herstart niet meer. `csi-snapshotter` bestaat niet meer (PKI-1176). De andere vijf
+  blijven bekend: hun leases duren nu 60 seconden, maar bij een langere hapering stoppen ze nog steeds.
 - **Herstarts: alles `warn`, geen `alarm`.** Elke bevinding levert al een sessie en een mail op;
   `alarm` zou alleen het dashboard kleuren, en voor een herstart is er geen drempel die dat
   rechtvaardigt zoals bij schijf of PVC.
