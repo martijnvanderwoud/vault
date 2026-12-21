@@ -38,3 +38,4 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[ward-2026-12-19-pvc]] — Ward 2026-12-19 - warn, pvc-check kan op geen enkele k3s-node inloggen: SSH-sleutel geweigerd (Permission denied (publickey))
 - [[ward-2026-12-19-schijf-2]] — Ward 2026-12-19 - herstel bij schijf: 20 weer ok
 - [[ward-2026-12-19-schijf]] — Ward 2026-12-19 - warn, alle 20 hosts onbereikbaar via SSH (Permission denied (publickey)), geen schijfprobleem
+- [[ward-2026-12-21-herstarts]] — Ward 2026-12-21 - warn, API-server van pompkracht-prd reageerde tussen 07:50 en 08:21 elke 5 minuten te traag, controllers met leader election herstartten
