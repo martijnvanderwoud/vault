@@ -151,3 +151,4 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w51-rostering-application]] — Debbie-run rostering-application, gestart 2026-12-14 08:05: done (RPAAS-553)
 - [[2026-w51-rostering-engine]] — Debbie-run rostering-engine, gestart 2026-12-16 09:21: done (RPAAS-558)
 - [[2026-w51-rostering-ui]] — Debbie-run rostering-ui, gestart 2026-12-14 09:45: done (RPAAS-554)
+- [[2026-w52-react-notifications]] — Debbie-run react-notifications, gestart 2026-12-21 07:34: running
