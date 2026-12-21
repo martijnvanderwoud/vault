@@ -18,7 +18,7 @@ kosten: 1.16
 beurten: 63
 geweigerd: 0
 log: "~/dependabot-runs/.logs/2026-w52-rostering-ui.jsonl"
-issue_state: "In Progress"
+issue_state: "Done"
 ---
 # Debbie-run rostering-ui
 
