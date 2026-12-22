@@ -32,6 +32,11 @@ er een codewijziging nodig is. Dan krijgt het alsnog een hoofdissue en wordt het
 Vastgelegd op 16-12-2026, bij PI-218 en PI-216 (meteen een swimlane) en PI-217 (eerst een losse
 `Task`, dezelfde dag onder PI-221 gezet toen de codewijziging nodig bleek).
 
+Claude maakte daarna opnieuw een losse `Task` voor een codewijziging (PKP-1084, 4 spaties in de
+employee UI; op 22-12-2026 alsnog onder `Maintenance` PKP-1085 gezet). Sindsdien staat deze regel
+ook in de globale `~/.claude/CLAUDE.md`, zodat Claude hem bij elk nieuw issue ziet en niet alleen
+als hij deze notitie leest.
+
 ## Op het bord zetten
 
 `create_issue` van de YouTrack-MCP zet een issue niet op het bord. Hoe het wel gaat, met het command

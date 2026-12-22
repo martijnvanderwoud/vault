@@ -11,7 +11,8 @@ tags: [tools, youtrack]
 /usr/bin/python3 -I ~/vault/scripts/youtrack_command.py <issue-id> "add Board <board> <sprint>"
 ```
 
-Voor het Pompkracht-bord ([[youtrack-bord-pompkracht]]):
+Voor het Pompkracht-bord ([[youtrack-bord-pompkracht]]; lees daar eerst welke issue types en
+swimlane een issue krijgt: een codewijziging in een applicatie komt altijd in een swimlane):
 
 ```bash
 /usr/bin/python3 -I ~/vault/scripts/youtrack_command.py <issue-id> "add Board Pompkracht Kanban Board Kanban workflow"
