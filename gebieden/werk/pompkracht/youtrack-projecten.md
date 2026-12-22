@@ -1,5 +1,5 @@
 ---
-description: De repo's van Pompkracht en het YouTrack-project (met key) waar ze bij horen - nu alleen de repo's uit de Dependabot-routine
+description: De repo's van Pompkracht en het YouTrack-project (met key) waar ze bij horen - de repo's uit de Dependabot-routine, en de gedeelde workflows in .github (PKI)
 tags: [pompkracht, youtrack, dependabot]
 ---
 
@@ -32,3 +32,14 @@ Details per repo staan in `.claude/skills/dependabot-routine/projecten/<repo>.md
 | `rostering-application` | RPAAS | pompkracht-roepaas |
 | `rostering-engine` | RPAAS | pompkracht-roepaas |
 | `rostering-ui` | RPAAS | pompkracht-roepaas |
+
+## Buiten de Dependabot-routine
+
+| Repo | Key | YouTrack-project |
+| --- | --- | --- |
+| `.github` | PKI | pompkracht-infra |
+
+`.github` bevat de gedeelde workflows van de organisatie (`jvm-build.yml`, `node-build.yml`), die de
+repo's aanroepen met `@master`. Een merge daar geldt dus meteen voor alle aanroepers. Wijzigingen
+erin horen bij PKI, zoals PKI-1141 (Java- en Maven-versie uit `.sdkmanrc`) en PKI-1186 (`npm ls`
+in `node-build.yml`). Vastgelegd op 22-12-2026.

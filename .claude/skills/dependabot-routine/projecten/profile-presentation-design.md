@@ -19,6 +19,20 @@ Base branch: `develop`. Releases gaan via een PR van `develop` naar `master`.
 
 - Build: `npm run build-library`. Er is geen script `build`.
 
+## Stap 6. Openstaande wijzigingen via één PR
+
+Controleer eerst, bij elke routine, of de tijdelijke `ignore`-regels in `.github/dependabot.yml`
+weg kunnen. Een regel die er niet meer staat, sla je over.
+
+- **`sass-embedded` (majors):** vite ondersteunt sass-embedded 2 nog niet (besloten 2026-12-22,
+  PRC-76, na de revert van #87 in #89). `npm view vite@latest peerDependencies.sass-embedded`
+  gaf `^1.70.0`. Haal de regel weg zodra dat bereik sass-embedded 2 toestaat. De
+  `Check dependency tree`-stap in de PR-build (`npm ls --all`, PKI-1186) laat bij de volgende
+  sass-embedded-PR van Dependabot zien of de boom klopt.
+
+Haal bij een regel ook het commentaar erboven weg, en laat geen leeg `ignore`-blok staan. Noem in
+het verslag per regel of hij is gebleven of weg is, zonder `RUN_ATTENTION`.
+
 ## Stap 7. Projectstappen
 
 ### Release-PR
