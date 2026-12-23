@@ -18,7 +18,7 @@ kosten: 1.05
 beurten: 51
 geweigerd: 0
 log: "~/dependabot-runs/.logs/2026-w52-insights.jsonl"
-issue_state: "In Progress"
+issue_state: "Done"
 ---
 # Debbie-run insights
 
