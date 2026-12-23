@@ -41,3 +41,11 @@ als hij deze notitie leest.
 
 `create_issue` van de YouTrack-MCP zet een issue niet op het bord. Hoe het wel gaat, met het command
 voor dit bord: [[youtrack-op-bord-zetten]].
+
+## Repositories in de titel
+
+In een project met meerdere repo's (zie [[youtrack-projecten]]) noemt de samenvatting van een
+subtaak de repo (`portal-employee-ui: ...`), maar die van het hoofdissue niet: dat is de titel van de
+swimlane, en repo-namen maken die alleen maar lang. De beschrijving noemt de repo('s) wel, ook bij
+het hoofdissue. Vastgelegd op 23-12-2026, bij PKP-1089 (eerst met
+`portal-ui-common, portal-employee-ui:` in de titel).

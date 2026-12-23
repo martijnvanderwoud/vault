@@ -155,6 +155,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w52-iam]] — Debbie-run iam, gestart 2026-12-22 10:27: done (PKIAM-858)
 - [[2026-w52-insights]] — Debbie-run insights, gestart 2026-12-23 09:50: done (PI-226)
 - [[2026-w52-notifications]] — Debbie-run notifications, gestart 2026-12-21 15:18: done (PN-75)
+- [[2026-w52-portal]] — Debbie-run portal, gestart 2026-12-23 14:36: done (PKP-1088)
 - [[2026-w52-profile-presentation-design]] — Debbie-run profile-presentation-design, gestart 2026-12-22 15:32: done (PRC-76)
 - [[2026-w52-react-notifications]] — Debbie-run react-notifications, gestart 2026-12-21 07:34: done (PRC-75)
 - [[2026-w52-roep]] — Debbie-run roep, gestart 2026-12-21 19:38: done (ROEP-1103)
