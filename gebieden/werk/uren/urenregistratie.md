@@ -37,17 +37,24 @@ een weektarget, niet meer met het kalenderjaar en een target per dag (zie [[week
   tot en met de laatste week.
 - **Jaardoel** = weken × 28 − 196 (vrij-budget); 2026: 1260 u.
 - **Weektarget** (sinds 24-12-2026) = 5 × (jaardoel − declarabel) / beschikbare werkdagen: de uren voor een
-  week zonder vrije dagen. Beschikbare werkdagen = werkdagen na de peildatum min de vrije dagen. Zijn die er
+  week zonder vrije dagen. Beschikbare werkdagen = werkdagen na de peildatum min de vrije dagen, ook
+  die zonder datum. Zijn die er
   niet meer, dan is er geen weektarget (leeg in de CSV) en is het declarabele doel 0. Op zondag wordt het weektarget van de week erna vastgezet in
   `data/weekplanning/weektargets.csv` (`--zet-week`) en daarna niet meer opnieuw berekend. Week 47
   (16-11-2026) staat er achteraf met 27 u in (op 19-11 met de hand verlaagd van 28 u, op verzoek van Martijn); de weken daarvoor hebben geen weektarget.
+- **Vrije dagen zonder datum** (vanaf 2027): het jaar heeft 35 vrije dagen (196 u). `vrije_dagen.py` telt wat er
+  van die 35 nog niet met datum in `data/vrije-dagen.csv` staat; dat telt mee als gereserveerd. Krijgt een dag een
+  datum, dan gaat hij er vanzelf af. Zet daarom ook spontane vrije dagen in de CSV. Meer dan 35 dagen
+  met datum mag: er zijn dan minder beschikbare werkdagen, dus het weektarget stijgt. Zijn er meer dagen zonder
+  datum dan werkdagen over, dan zijn er geen beschikbare werkdagen en is er geen weektarget. Voor 2026 geldt dit niet: de vrije dagen
+  van voor november 2026 staan niet in de CSV.
 - **Declarabel doel** van een week = weektarget × beschikbare werkdagen in die week / 5. Een week met alleen
   vrije dagen krijgt dus doel 0.
 - **Tot 24-12-2026** was het weektarget (jaardoel − declarabel + nog gereserveerd) / weken over, en het doel
   het weektarget − 5,6 u per vrije dag. Daardoor kreeg ook een volledig vrije week een deel van de achterstand.
   De weken 48 t/m 52 zijn zo vastgezet en blijven zo staan.
 - **Voor of achter:** een weektarget onder 28 u is voor, boven 28 u achter. Het verschil wordt over de
-  beschikbare werkdagen in de rest van het jaar verdeeld. Niet gereserveerd vrij-budget telt vanzelf als voorsprong, vrij zonder
+  beschikbare werkdagen in de rest van het jaar verdeeld. In 2026 telt niet gereserveerd vrij-budget vanzelf als voorsprong, vrij zonder
   reservering (ziek, spontaan vrij) als minder declarabel.
 - **Validatiepunt (19-11-2026, oude formule):** declarabel sinds 5-1 1127,70 u, nog te gaan 132,30 u, nog gereserveerd
   39,20 u, weken over 6,2, weektarget 27,66 u. Per zondag 15-11: 1104,80 u, 7 weken over, 27,77 u.
@@ -71,7 +78,8 @@ peildatum (standaard vandaag) en bepaalt het jaar; `--vanaf` geldt alleen voor d
 vóór 2026 liggen. Gebruik `/usr/bin/python3 -I ~/vault/scripts/uren.py`. Met `--schrijf` (alleen
 standaardperiode) schrijft het ook [[uren-overzicht]] weg: het jaar, deze week, de volgende week zodra
 die vastligt (vanaf de zondag ervoor, na `--zet-week`), de weken tot nu (weektarget tegenover gewerkt, de
-volgende week erbij zonder gewerkte uren) en de vrije dagen. Met `--zet-week` (peildatum een zondag) zet het het weektarget van de
+volgende week erbij zonder gewerkte uren) en de vrije dagen. Zijn er vanaf vandaag alleen nog vrije dagen met datum
+in het jaar over, dan gaat het overzicht al over het volgende jaar, nog zonder deze week en de weken tot nu. Met `--zet-week` (peildatum een zondag) zet het het weektarget van de
 week erna vast; een week die al vaststaat, verandert niet. Het script is alleen-lezen richting LogMyTime,
 rondt niet af en leest de sleutel zelf uit `.env`. Gevalideerd tegen de Excel (oude logica): per 10-11-2026
 identiek; per 6-11-2026 Pompkracht 1079,65 u en Construct 0,55 u.

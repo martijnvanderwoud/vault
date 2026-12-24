@@ -16,6 +16,9 @@ staan in `gebieden/werk/uren/urenregistratie.md`.
 /usr/bin/python3 -I ~/vault/scripts/uren.py --schrijf
 ```
 
+Zijn er vanaf vandaag geen beschikbare werkdagen meer in het jaar, dan gaat het weggeschreven overzicht al over het volgende
+jaar; de output van het script gaat dan nog over het lopende jaar.
+
 Zonder `--schrijf` toont het script alleen de stand. Peildatum is standaard vandaag; het jaar volgt de
 ISO-weken (2026 loopt van ma 5-1-2026 t/m zo 3-1-2027). Met argumenten van mij:
 
@@ -42,8 +45,8 @@ Zet datums om naar `JJJJ-MM-DD` (jaar is het huidige jaar, tenzij ik een ander n
 ## Antwoord
 
 Geef de cijfers uit de output kort weer in het Nederlands, in dezelfde volgorde:
-declarabel (per klant), het jaar (declarabel, jaardoel, nog te gaan, nog gereserveerd, beschikbare
-werkdagen, weektarget) en deze week (vastgezet weektarget, vrije dagen, declarabel doel, gewerkt, nog te gaan).
+declarabel (per klant), het jaar (declarabel, jaardoel, nog te gaan, nog gereserveerd, vrije dagen
+zonder datum, beschikbare werkdagen, weektarget) en deze week (vastgezet weektarget, vrije dagen, declarabel doel, gewerkt, nog te gaan).
 Gebruik een decimale komma. Noem de peildatum en dat het overzicht in `gebieden/werk/uren/uren-overzicht.md`
 is bijgewerkt.
 
@@ -58,4 +61,5 @@ zeg dat dan, maar trek zelf geen conclusie over de oorzaak.
 
 Vrije dagen staan met datum in `data/vrije-dagen.csv` (`omschrijving`, `datum`, `tot`,
 `half`). Een voorbije vrije dag telt vanzelf niet meer mee als gereserveerd; daar hoeft niets
-aan te gebeuren. Een nieuwe vrije dag zet ik er met datum bij.
+aan te gebeuren. Een nieuwe vrije dag zet ik er met datum bij; vanaf 2027 gaat hij dan vanzelf van de
+dagen zonder datum af (35 per jaar, zie `gebieden/werk/uren/urenregistratie.md`).
