@@ -641,7 +641,7 @@ def weekdoel(maandag, regels, vrij):
     """Het weektarget van de week (weektargets.csv), de vrije dagen en het declarabele doel, in uren.
 
     Staat de week er nog niet in (nog niet vastgezet met uren.py --zet-week), dan voorlopig het weektarget
-    uit regels.json.
+    uit regels.json. Een leeg weektarget (None): geen beschikbare werkdagen meer in het jaar.
     """
     vast = None
     if WEEKTARGETS.exists():
@@ -649,7 +649,7 @@ def weekdoel(maandag, regels, vrij):
             vast = next((r for r in csv.DictReader(f) if r["maandag"] == maandag.isoformat()), None)
     dagen = sum(vrij.values())
     if vast:
-        return {"weektarget": float(vast["weektarget"]), "vrije_dagen": float(vast["vrije_dagen"]),
+        return {"weektarget": float(vast["weektarget"]) if vast["weektarget"] else None, "vrije_dagen": float(vast["vrije_dagen"]),
                 "declarabel_doel": float(vast["declarabel_doel"]), "vast": True}
     target = regels["voorlopig_weektarget_uren"]
     return {"weektarget": target, "vrije_dagen": dagen,
@@ -667,8 +667,8 @@ def ruimte_tekst(week, dagen=WEEKDAGEN):
 def doel_tekst(doel):
     tekst = f"declarabel doel {doel['declarabel_doel']:.2f} u"
     if doel["vrije_dagen"]:
-        tekst += (f" (weektarget {doel['weektarget']:.2f} u − {doel['vrije_dagen']:g} vrije dag(en) × "
-                  f"{vrije_dagen.UREN_PER_DAG:g} u)")
+        target = "geen weektarget" if doel["weektarget"] is None else f"weektarget {doel['weektarget']:.2f} u"
+        tekst += f" ({target}, {doel['vrije_dagen']:g} vrije dag(en))"
     if not doel["vast"]:
         tekst += ", weektarget nog niet vastgezet: voorlopig"
     return tekst

@@ -119,7 +119,7 @@ fout, meld die letterlijk en zoek de oorzaak in de invoer.
 Kort, in het Nederlands, met getallen uit de output:
 
 - het overzicht per dag (soort dag, training, opstaan, werk, ruimte) en het weektotaal tegen het
-  declarabele doel (weektarget min 5,6 u per vrije dag)
+  declarabele doel (weektarget naar rato van de beschikbare werkdagen in de week)
 - de ruimte per werkdag: het script verdeelt het werk zo dat die gelijk is. Is er geen ruimte meer, of
   vervallen er stabiliteitsroutines, dan moet ik iets schrappen of aanpassen; niets schuift door naar
   volgende week

@@ -25,6 +25,11 @@ Waarom [[weekplanning]] werkt zoals het werkt. Hoe het zo gekomen is, staat in
   werk (ziek, een dag die anders liep), komt vanzelf in het target van de weken erna; de planning
   schuift het nooit zelf door. Het meet hetzelfde als het oude "vrij na reservering" (28 − vrij na
   reservering / weken over), maar verdeelt het verschil over de rest van het jaar.
+- **Verdelen over beschikbare werkdagen (24-12).** Vervangt de formules van 19-11 hierboven en bij "Vrije
+  dag". Weektarget = 5 × (jaardoel − declarabel tot en met zondag) / beschikbare werkdagen (werkdagen min
+  vrije dagen); declarabel doel = weektarget × beschikbare werkdagen in de week / 5. Reden: in week 52 ging
+  een deel van de achterstand naar week 53, waarin ik alleen vrije dagen had. Het doel was 18,28 u, terwijl
+  er nog 19,75 u te gaan was. Al vastgezette weken blijven staan.
 - **Vervangt het target per dag en de voorsprong-logica.** Tot 19-11 bleef het weektarget altijd
   28 u, en stuurde de planning op voor of achter tegenover een target per dag (inhalen in de vrije tijd
   en de lucht, minder werk bij een voorsprong). Dat maakte het script groot en de planning onrustig.

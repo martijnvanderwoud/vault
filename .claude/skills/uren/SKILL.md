@@ -42,8 +42,8 @@ Zet datums om naar `JJJJ-MM-DD` (jaar is het huidige jaar, tenzij ik een ander n
 ## Antwoord
 
 Geef de cijfers uit de output kort weer in het Nederlands, in dezelfde volgorde:
-declarabel (per klant), het jaar (declarabel, jaardoel, nog te gaan, nog gereserveerd, weken over,
-weektarget) en deze week (vastgezet weektarget, vrije dagen, declarabel doel, gewerkt, nog te gaan).
+declarabel (per klant), het jaar (declarabel, jaardoel, nog te gaan, nog gereserveerd, beschikbare
+werkdagen, weektarget) en deze week (vastgezet weektarget, vrije dagen, declarabel doel, gewerkt, nog te gaan).
 Gebruik een decimale komma. Noem de peildatum en dat het overzicht in `gebieden/werk/uren/uren-overzicht.md`
 is bijgewerkt.
 

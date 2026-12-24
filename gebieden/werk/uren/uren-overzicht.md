@@ -6,7 +6,7 @@ tags: [werk, uren]
 # Urenoverzicht 2026
 
 > Gegenereerd door `scripts/uren.py --schrijf` (skill `/uren`) uit LogMyTime. Niet met de hand bewerken.
-> Peildatum **wo 23-12-2026**. Achtergrond en logica: [[urenregistratie]].
+> Peildatum **do 24-12-2026**. Achtergrond en logica: [[urenregistratie]].
 
 ## Jaar
 
@@ -17,11 +17,11 @@ Week 2 (ma 05-01-2026) t/m week 53 (zo 03-01-2027): 52 weken.
 | Declarabel | 1258,25 |
 | Jaardoel (52 × 28 − 196) | 1260,00 |
 | Nog te gaan | 1,75 |
-| Nog gereserveerd | 39,20 |
-| Weken over | 1,40 |
-| **Weektarget** | **29,25** |
+| Nog gereserveerd | 33,60 |
+| Beschikbare werkdagen | 0 |
+| **Weektarget** | **–** |
 
-Weektarget = (nog te gaan + nog gereserveerd) / weken over. Het weektarget van een week staat vast vanaf de zondag ervoor (`--zet-week`).
+Weektarget = 5 × nog te gaan / beschikbare werkdagen (werkdagen na de peildatum min vrije dagen); zonder beschikbare werkdagen is er geen weektarget. Het weektarget van een week staat vast vanaf de zondag ervoor (`--zet-week`).
 
 ## Deze week
 
@@ -30,7 +30,7 @@ Weektarget = (nog te gaan + nog gereserveerd) / weken over. Het weektarget van e
 | Weektarget | 29,48 |
 | Vrije dagen | 2 |
 | Declarabel doel | 18,28 |
-| Gewerkt t/m wo 23-12-2026 | 18,00 |
+| Gewerkt t/m do 24-12-2026 | 18,00 |
 | **Nog te gaan** | **0,28** |
 
 ## Weken tot nu
@@ -95,7 +95,6 @@ Weken zonder weektarget liggen voor het weektarget (sinds week 47); de volgende 
 
 | Datum | Omschrijving | Dag |
 |---|---|---:|
-| do 24-12-2026 | Dag voor kerst | 1 |
 | vr 25-12-2026 | Kerstvakantie | 1 |
 | ma 28-12-2026 | Kerstvakantie | 1 |
 | di 29-12-2026 | Kerstvakantie | 1 |

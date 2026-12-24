@@ -39,6 +39,11 @@ def werkdagen(vanaf, tot):
     return sum(1 for i in range((tot - vanaf).days + 1) if (vanaf + timedelta(days=i)).weekday() < 5)
 
 
+def beschikbare_werkdagen(vanaf, tot):
+    """Werkdagen van vanaf t/m tot min de vrije dagen; een halve vrije dag telt voor de helft."""
+    return werkdagen(vanaf, tot) - sum(vrije_dagen.vrije_dagen(vanaf, tot).values())
+
+
 def haal_stand(vanaf, tot):
     klanten = {k['ID']: k['Name'] for k in get_all('Clients', {'$select': 'ID,Name'})}
     # Projecten zonder klant (zoals "Niet declarabel") tellen niet mee als declarabel.
@@ -76,27 +81,32 @@ def declarabel(per_dag, vanaf, tot):
 def jaarstand(per_dag, peildatum, iso_jaar=None):
     """Stand van het weekgebaseerde jaar t/m de peildatum en het weektarget dat daaruit volgt.
 
-    Weektarget = (jaardoel − declarabel + nog gereserveerd) / weken over, met weken over = werkdagen na de
-    peildatum / 5 (op zondag hele weken). iso_jaar is standaard het jaar van de peildatum; --zet-week geeft
-    het jaar van de maandag erna, zodat de zondag aan het eind van een jaar het nieuwe jaar vastzet."""
+    Weektarget = 5 × (jaardoel − declarabel) / beschikbare werkdagen: de uren voor een week zonder vrije dagen.
+    Beschikbaar zijn de werkdagen na de peildatum min de vrije dagen, zodat een vrije week geen uren krijgt.
+    Zonder beschikbare werkdagen is er geen weektarget (None). iso_jaar is standaard het jaar van de peildatum;
+    --zet-week geeft het jaar van de maandag erna, zodat de zondag aan het eind van een jaar het nieuwe jaar
+    vastzet."""
     begin, eind = jaar(iso_jaar or peildatum.isocalendar().year)
     weken = ((eind - begin).days + 1) // 7
     s = {'begin': begin, 'eind': eind, 'weken': weken, 'jaardoel': weken * UREN_PER_WEEK - VRIJ_BUDGET,
          'declarabel': declarabel(per_dag, begin, peildatum),
          'gereserveerd': vrije_dagen.nog_gereserveerd_uren(peildatum, eind),
-         'weken_over': werkdagen(max(peildatum + timedelta(days=1), begin), eind) / 5}
+         'beschikbaar': beschikbare_werkdagen(max(peildatum + timedelta(days=1), begin), eind)}
     s['nog_te_gaan'] = s['jaardoel'] - s['declarabel']
-    s['weektarget'] = (s['nog_te_gaan'] + s['gereserveerd']) / s['weken_over'] if s['weken_over'] else None
+    s['weektarget'] = 5 * s['nog_te_gaan'] / s['beschikbaar'] if s['beschikbaar'] else None
     return s
 
 
 def lees_weektargets():
-    """Vastgezette weektargets per maandag: {maandag: {'weektarget', 'vrije_dagen', 'declarabel_doel'}}."""
+    """Vastgezette weektargets per maandag: {maandag: {'weektarget', 'vrije_dagen', 'declarabel_doel'}}.
+
+    Een leeg weektarget (None) betekent: bij het vastzetten waren er geen beschikbare werkdagen meer in het jaar."""
     if not os.path.exists(WEEKTARGETS):
         return {}
     with open(WEEKTARGETS, newline='') as f:
-        return {date.fromisoformat(r['maandag']): {k: float(r[k]) for k in ('weektarget', 'vrije_dagen',
-                                                                            'declarabel_doel')}
+        return {date.fromisoformat(r['maandag']): {
+                    'weektarget': float(r['weektarget']) if r['weektarget'] else None,
+                    'vrije_dagen': float(r['vrije_dagen']), 'declarabel_doel': float(r['declarabel_doel'])}
                 for r in csv.DictReader(f)}
 
 
@@ -107,12 +117,19 @@ def zet_week(per_dag, zondag):
     maandag = zondag + timedelta(days=1)
     targets = lees_weektargets()
     if maandag in targets:
-        raise SystemExit('Het weektarget van de week van %s staat al vast: %s u' % (
-            maandag, nl(targets[maandag]['weektarget'])))
+        raise SystemExit('Het weektarget van de week van %s staat al vast: %s' % (
+            maandag, target_tekst(targets[maandag]['weektarget'])))
     s = jaarstand(per_dag, zondag, maandag.isocalendar().year)
-    vrij = sum(vrije_dagen.vrije_dagen(maandag, maandag + timedelta(days=6)).values())
-    rij = {'maandag': maandag.isoformat(), 'weektarget': '%.2f' % s['weektarget'], 'vrije_dagen': '%g' % vrij,
-           'declarabel_doel': '%.2f' % (s['weektarget'] - vrij * vrije_dagen.UREN_PER_DAG)}
+    week_eind = maandag + timedelta(days=6)
+    vrij = sum(vrije_dagen.vrije_dagen(maandag, week_eind).values())
+    if s['weektarget'] is None:
+        # Geen beschikbare werkdag meer in het jaar, dus ook niet in deze week.
+        target, doel = '', 0
+    else:
+        target = '%.2f' % s['weektarget']
+        doel = s['nog_te_gaan'] * beschikbare_werkdagen(maandag, week_eind) / s['beschikbaar']
+    rij = {'maandag': maandag.isoformat(), 'weektarget': target, 'vrije_dagen': '%g' % vrij,
+           'declarabel_doel': '%.2f' % doel}
     nieuw = not os.path.exists(WEEKTARGETS)
     with open(WEEKTARGETS, 'a', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(rij))
@@ -135,6 +152,14 @@ def week_van(per_dag, peildatum, targets):
 
 def nl(getal):
     return ('%.2f' % getal).replace('.', ',')
+
+
+def target_tekst(weektarget):
+    return 'geen (geen beschikbare werkdagen meer)' if weektarget is None else nl(weektarget) + ' u'
+
+
+def target_cel(weektarget):
+    return '–' if weektarget is None else nl(weektarget)
 
 
 def dag_nl(dag):
@@ -167,11 +192,12 @@ def schrijf_overzicht(tot, stand, s, w, targets):
         '| Jaardoel (%d × %d − %d) | %s |' % (s['weken'], UREN_PER_WEEK, VRIJ_BUDGET, nl(s['jaardoel'])),
         '| Nog te gaan | %s |' % nl(s['nog_te_gaan']),
         '| Nog gereserveerd | %s |' % nl(s['gereserveerd']),
-        '| Weken over | %s |' % nl(s['weken_over']),
-        '| **Weektarget** | **%s** |' % (nl(s['weektarget']) if s['weektarget'] is not None else '–'),
+        '| Beschikbare werkdagen | %g |' % s['beschikbaar'],
+        '| **Weektarget** | **%s** |' % target_cel(s['weektarget']),
         '',
-        'Weektarget = (nog te gaan + nog gereserveerd) / weken over. Het weektarget van een week staat vast'
-        ' vanaf de zondag ervoor (`--zet-week`).',
+        'Weektarget = 5 × nog te gaan / beschikbare werkdagen (werkdagen na de peildatum min vrije dagen); zonder'
+        ' beschikbare werkdagen is er geen weektarget. Het weektarget van een week staat vast vanaf de zondag'
+        ' ervoor (`--zet-week`).',
         '',
         '## Deze week',
         '',
@@ -179,7 +205,7 @@ def schrijf_overzicht(tot, stand, s, w, targets):
         '|---|---:|',
     ]
     if w['vast']:
-        regels += ['| Weektarget | %s |' % nl(w['vast']['weektarget']),
+        regels += ['| Weektarget | %s |' % target_cel(w['vast']['weektarget']),
                    '| Vrije dagen | %g |' % w['vast']['vrije_dagen'],
                    '| Declarabel doel | %s |' % nl(w['vast']['declarabel_doel']),
                    '| Gewerkt t/m %s | %s |' % (dag_nl(tot), nl(w['gewerkt'])),
@@ -196,7 +222,7 @@ def schrijf_overzicht(tot, stand, s, w, targets):
                    '',
                    '| Week %d (vanaf %s) | Uren |' % (volgende.isocalendar().week, dag_nl(volgende)),
                    '|---|---:|',
-                   '| Weektarget | %s |' % nl(vast_volgende['weektarget']),
+                   '| Weektarget | %s |' % target_cel(vast_volgende['weektarget']),
                    '| Vrije dagen | %g |' % vast_volgende['vrije_dagen'],
                    '| **Declarabel doel** | **%s** |' % nl(vast_volgende['declarabel_doel'])]
     regels += ['',
@@ -210,12 +236,12 @@ def schrijf_overzicht(tot, stand, s, w, targets):
         gewerkt = declarabel(stand['per_dag'], maandag, min(maandag + timedelta(days=6), tot))
         regels.append('| %d | %s | %s | %s | %s | %s |' % (
             maandag.isocalendar().week, maandag.strftime('%d-%m-%Y'),
-            nl(vast['weektarget']) if vast else '', '%g' % vast['vrije_dagen'] if vast else '',
+            target_cel(vast['weektarget']) if vast else '', '%g' % vast['vrije_dagen'] if vast else '',
             nl(vast['declarabel_doel']) if vast else '', nl(gewerkt)))
         maandag += timedelta(days=7)
     if vast_volgende and volgende <= s['eind']:
         regels.append('| %d | %s | %s | %g | %s |  |' % (
-            volgende.isocalendar().week, volgende.strftime('%d-%m-%Y'), nl(vast_volgende['weektarget']),
+            volgende.isocalendar().week, volgende.strftime('%d-%m-%Y'), target_cel(vast_volgende['weektarget']),
             vast_volgende['vrije_dagen'], nl(vast_volgende['declarabel_doel'])))
     regels += ['',
                'Weken zonder weektarget liggen voor het weektarget (sinds week 47); de volgende week staat erbij'
@@ -255,8 +281,8 @@ def main():
 
     if args.zet_week:
         rij = zet_week(per_dag, args.tot)
-        print('Weektarget vastgezet voor de week van %s: %s u, %s vrije dag(en), declarabel doel %s u' % (
-            rij['maandag'], rij['weektarget'].replace('.', ','), rij['vrije_dagen'],
+        print('Weektarget vastgezet voor de week van %s: %s, %s vrije dag(en), declarabel doel %s u' % (
+            rij['maandag'], target_tekst(float(rij['weektarget']) if rij['weektarget'] else None), rij['vrije_dagen'],
             rij['declarabel_doel'].replace('.', ',')))
 
     s = jaarstand(per_dag, args.tot)
@@ -275,12 +301,18 @@ def main():
     print('  Jaardoel             %9.2f u' % s['jaardoel'])
     print('  Nog te gaan          %9.2f u' % s['nog_te_gaan'])
     print('  Nog gereserveerd     %9.2f u' % s['gereserveerd'])
-    print('  Weken over           %9.2f' % s['weken_over'])
+    print('  Beschikbare werkdagen %8g' % s['beschikbaar'])
     if s['weektarget'] is not None:
         print('  Weektarget           %9.2f u (als het nu werd vastgezet)' % s['weektarget'])
+    elif s['nog_te_gaan'] > 0:
+        print('  LET OP: geen beschikbare werkdagen meer dit jaar; wat nog te gaan is, past alleen op een vrije dag'
+              ' of in het weekend')
+    else:
+        print('  Weektarget: geen (geen beschikbare werkdagen meer)')
     print('Deze week (week %d, vanaf %s)' % (w['week'], w['maandag']))
     if w['vast']:
-        print('  Weektarget           %9.2f u (vastgezet)' % w['vast']['weektarget'])
+        print('  Weektarget           %s (vastgezet)' % (
+            '%9.2f u' % w['vast']['weektarget'] if w['vast']['weektarget'] is not None else target_tekst(None)))
         print('  Vrije dagen          %9g' % w['vast']['vrije_dagen'])
         print('  Declarabel doel      %9.2f u' % w['vast']['declarabel_doel'])
         print('  Gewerkt t/m %s %9.2f u' % (args.tot.strftime('%d-%m'), w['gewerkt']))

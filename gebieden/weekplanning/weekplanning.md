@@ -61,9 +61,9 @@ als vandaag klaar is en de uren van vandaag al in LogMyTime staan, mag het vanaf
 
 ## Het model
 
-- **Weektarget:** op zondag vastgezet uit het weekgebaseerde jaar: (jaardoel − declarabel tot en met
-  zondag + nog gereserveerde vrije uren) / hele weken die nog over zijn. Declarabel doel van de week =
-  weektarget − 5,6 u per vrije dag. Zie [[urenregistratie]] voor het jaar en de vrije dagen.
+- **Weektarget:** op zondag vastgezet uit het weekgebaseerde jaar: 5 × (jaardoel − declarabel tot en
+  met zondag) / beschikbare werkdagen (werkdagen min vrije dagen) in de rest van het jaar. Declarabel doel
+  van de week = weektarget × beschikbare werkdagen in de week / 5. Zie [[urenregistratie]] voor het jaar en de vrije dagen.
 - **Soort dag, niet weekdag:** een week is een toewijzing van soorten dagen (`easy`, `zwaar`, `lang`,
   `lang_heuvels`, `rust`, `weekend_training`) aan weekdagen, met de afspraken uit de agenda erbovenop.
   De soort dag komt uit het veld `dagsoort` van de training; dagen zonder training zijn `rust`.

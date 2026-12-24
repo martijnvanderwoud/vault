@@ -36,15 +36,20 @@ een weektarget, niet meer met het kalenderjaar en een target per dag (zie [[week
   week 53 (zo 3-1-2027): 52 weken. Wat ik op 1 en 2 januari 2026 werkte, telt niet mee. Vanaf 2027 week 1
   tot en met de laatste week.
 - **Jaardoel** = weken × 28 − 196 (vrij-budget); 2026: 1260 u.
-- **Weektarget** = (jaardoel − declarabel + nog gereserveerd) / weken over. Weken over = werkdagen na de
-  peildatum / 5, op zondag dus hele weken. Op zondag wordt het weektarget van de week erna vastgezet in
+- **Weektarget** (sinds 24-12-2026) = 5 × (jaardoel − declarabel) / beschikbare werkdagen: de uren voor een
+  week zonder vrije dagen. Beschikbare werkdagen = werkdagen na de peildatum min de vrije dagen. Zijn die er
+  niet meer, dan is er geen weektarget (leeg in de CSV) en is het declarabele doel 0. Op zondag wordt het weektarget van de week erna vastgezet in
   `data/weekplanning/weektargets.csv` (`--zet-week`) en daarna niet meer opnieuw berekend. Week 47
   (16-11-2026) staat er achteraf met 27 u in (op 19-11 met de hand verlaagd van 28 u, op verzoek van Martijn); de weken daarvoor hebben geen weektarget.
-- **Declarabel doel** van een week = weektarget − 5,6 u per vrije dag in die week.
+- **Declarabel doel** van een week = weektarget × beschikbare werkdagen in die week / 5. Een week met alleen
+  vrije dagen krijgt dus doel 0.
+- **Tot 24-12-2026** was het weektarget (jaardoel − declarabel + nog gereserveerd) / weken over, en het doel
+  het weektarget − 5,6 u per vrije dag. Daardoor kreeg ook een volledig vrije week een deel van de achterstand.
+  De weken 48 t/m 52 zijn zo vastgezet en blijven zo staan.
 - **Voor of achter:** een weektarget onder 28 u is voor, boven 28 u achter. Het verschil wordt over de
-  rest van het jaar verdeeld. Niet gereserveerd vrij-budget telt vanzelf als voorsprong, vrij zonder
+  beschikbare werkdagen in de rest van het jaar verdeeld. Niet gereserveerd vrij-budget telt vanzelf als voorsprong, vrij zonder
   reservering (ziek, spontaan vrij) als minder declarabel.
-- **Validatiepunt (19-11-2026):** declarabel sinds 5-1 1127,70 u, nog te gaan 132,30 u, nog gereserveerd
+- **Validatiepunt (19-11-2026, oude formule):** declarabel sinds 5-1 1127,70 u, nog te gaan 132,30 u, nog gereserveerd
   39,20 u, weken over 6,2, weektarget 27,66 u. Per zondag 15-11: 1104,80 u, 7 weken over, 27,77 u.
 - **Weekplanning (sinds stap 9, 19-11-2026):** `weekplanning.py` leest het declarabele doel uit
   `weektargets.csv` en verdeelt het met gelijke ruimte over de werkdagen. "Vrij na reservering" en
@@ -60,7 +65,7 @@ een weektarget, niet meer met het kalenderjaar en een target per dag (zie [[week
 ## Script
 
 `scripts/uren.py [--tot JJJJ-MM-DD] [--vanaf JJJJ-MM-DD] [--details] [--schrijf] [--zet-week]` toont
-declarabel per klant, het jaar (declarabel, jaardoel, nog te gaan, nog gereserveerd, weken over, weektarget)
+declarabel per klant, het jaar (declarabel, jaardoel, nog te gaan, nog gereserveerd, beschikbare werkdagen, weektarget)
 en deze week (vastgezet weektarget, vrije dagen, declarabel doel, gewerkt, nog te gaan). `--tot` is de
 peildatum (standaard vandaag) en bepaalt het jaar; `--vanaf` geldt alleen voor declarabel per klant en mag
 vóór 2026 liggen. Gebruik `/usr/bin/python3 -I ~/vault/scripts/uren.py`. Met `--schrijf` (alleen
