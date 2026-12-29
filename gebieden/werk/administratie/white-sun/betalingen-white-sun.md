@@ -56,6 +56,9 @@ stappen. Kort:
   decimalen (zie [[acumulus]]). Besloten 2026-11-29: een regel "Qigong | Seizoensreeks 60 min (2
   van 7 lessen)" met als aantal het aantal lessen en als prijs 16,00 incl. btw per les (13,2231
   excl.). Leg het aantal lessen voor als de omschrijving het niet zegt.
+- **Halfjaarabonnement** (bijv. "Halfjaar abonnement Ineke"): *Qigong | 3 seizoensreeksen | 21
+  lessen | 60 min - per maand* (52,50 per maand, 6 maanden). In één keer betaald mag: factuur met het
+  product als regel en aantal 6 (besloten 2026-12-29, Ineke van der Voort, 315,00).
 - **Eén rit van een rittenkaart** (bijv. "Les vrijdag" voor 23,00 = 20% van een 5-rittenkaart 90
   min van 115,00): factuur met het product zelf en aantal 0,2. Een breuk die precies in twee
   decimalen past, kan wel als aantal (besloten 2026-12-06, Saskia Langbroek).
@@ -156,3 +159,20 @@ Membirds-bestellingen) en 1 inkoopfactuur (Centrum voor Zijn 96,80, huur cursusr
 |---|---|---|---|---|---|
 | 1 | 16-12 | +148,07 | Stichting Mollie Payments | REF T19287849.2612.03, T19287849.2612.0 | Interne overboeking Mollie naar Knab; Martijn boekt zelf |
 | 2 | 18-12 | +10,00 | R G DE ROOS | Robert proefles | Nieuwe relatie Robert de Roos (11207226); factuur 20260342 (Proefles, 10,00) gemaakt door Claude |
+
+### 2026-12-29: overzicht 19-12-2026 t/m 29-12-2026
+
+Acht transacties. Openstaand op dat moment: 7 verkoopfacturen (alle op rekening Mollie voor
+Membirds-bestellingen) en 4 inkoopfacturen (Centrum voor Zijn 96,80, The Crimson Cricket 18,54
+Ziggo, Karbonkel 54,45, The Crimson Cricket 15,50 Vodafone).
+
+| # | Datum | Bedrag | Tegenpartij | Omschrijving | Beslissing |
+|---|---|---|---|---|---|
+| 1 | 19-12 | -96,80 | Centrum voor Zijn | RF27MQNRUEP3 | Betaling inkoopfactuur 63826154 (huur cursusruimte december); Martijn verwerkt via de verwerklink |
+| 2 | 21-12 | -18,54 | The Crimson Cricket Internet Services | 20260095 | Betaling inkoopfactuur 63840577 (Ziggo Internet, doorbelast); Martijn verwerkt via de verwerklink |
+| 3 | 23-12 | +112,00 | J.S.B. Feenstra | Jacqueline + maandag | Nieuwe seizoensreeks. Koppeling naar Jacqueline Feenstra (9247822) opgeslagen; factuur 20260346 (Seizoensreeks 60 min, 112,00) gemaakt door Claude |
+| 4 | 23-12 | +407,42 | Stichting Mollie Payments | REF T19287849.2612.04, T19287849.2612.0 | Interne overboeking Mollie naar Knab; Martijn boekt zelf |
+| 5 | 23-12 | -54,45 | Karbonkel | Factuurnummer: 2026-64 | Betaling inkoopfactuur 63854918 (huur cursusruimte december); Martijn verwerkt via de verwerklink |
+| 6 | 27-12 | +112,00 | Mw Y Verbeek | Yolande maandag lessen vanaf 4 jan 2027 | Nieuwe seizoensreeks. Koppeling naar Yolande Verbeek (11078523) opgeslagen; factuur 20260347 (Seizoensreeks 60 min, 112,00) gemaakt door Claude |
+| 7 | 28-12 | +315,00 | C.M. van der Voort en/of B.S.G. Greeven | Halfjaar abonnement Ineke, TRIODOS/NL/20261 | Halfjaarabonnement (3 seizoensreeksen, 21 lessen, 60 min, 52,50 per maand), in één keer betaald. Nieuw product 2186112 aangemaakt door Claude; factuur 20260348 (6 × per maand, 315,00) gemaakt door Claude |
+| 8 | 29-12 | -15,50 | The Crimson Cricket Internet Services | 20260097 | Betaling inkoopfactuur 63893073 (Vodafone Family december, doorbelast); Martijn verwerkt via de verwerklink |

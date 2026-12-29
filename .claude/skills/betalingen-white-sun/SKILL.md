@@ -63,6 +63,7 @@ Zie [[betalingen-white-sun]], `Soorten transacties`:
 | Les zonder factuur | bijschrijving via iDEAL/Wero (tegenpartij KNAB) of overboeking, met "les …" of "proefles" in de omschrijving | factuur klaarzetten (stap 3–5) |
 | Betaling verkoopfactuur | bijschrijving; bedrag en relatie gelijk aan een openstaande verkoopfactuur op Knab | match noemen; ik verwerk hem |
 | Seizoensreeks | bijschrijving met voornaam en lesdag ("maandagavond Jolanda"), 112,00 of 140,00 | factuur met Seizoensreeks 60 of 90 min (stap 3–5); een gedeeltelijke reeks (ingestapt in een lopende reeks): zie stap 3 |
+| Halfjaarabonnement | bijschrijving "Halfjaar abonnement <voornaam>", 315,00 | factuur met 3 seizoensreeksen \| 21 lessen \| 60 min - per maand, aantal 6 (stap 3–5) |
 | Uitbetaling Mollie | bijschrijving van Stichting Mollie Payments, "REF T…" | niets: ik boek hem als interne overboeking vanaf rekening Mollie |
 | Privéopname | periodieke overboeking "Salaris" naar de gezamenlijke rekening van Franca en Martijn | niets: ik boek hem zelf |
 | Bankkosten | afschrijving van Knab: "Kosten betaalverzoek …" of "Pakketkosten" | niets: ik boek ze zelf |
@@ -82,6 +83,7 @@ kolom incl. btw). Gebruikelijk:
 | … proefles | 10,00 | Qigong \| Proefles |
 | voornaam + lesdag | 112,00 | Qigong \| Seizoensreeks 60 min |
 | voornaam + lesdag | 140,00 | Qigong \| Seizoensreeks 90 min |
+| Halfjaar abonnement … | 315,00 | Qigong \| 3 seizoensreeksen \| 21 lessen \| 60 min - per maand, aantal 6 |
 
 Past het bedrag bij geen product, of bij meer dan één, leg het voor.
 

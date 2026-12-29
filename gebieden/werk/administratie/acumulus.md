@@ -107,7 +107,10 @@ administratie. `pdf` kan alleen voor The Crimson Cricket.
   `rekeningen`: opzoeken van de vaste id's. Het veld `accountnumber` in een uitgave is de
   `accountid` uit `rekeningen`, niet het rekeningnummer.
 - `openstaand`: onbetaalde verkoop- en inkoopfacturen. `producten`: de actieve standaard
-  producten met prijs excl. (vier decimalen) en incl. btw. `relatie <naam> [--bedrijf
+  producten met prijs excl. (vier decimalen) en incl. btw. `product <omschrijving> <prijs excl.>
+  <btw%> [--test]`: een standaard product aanmaken via `products/product_manage.php`; weigert een
+  omschrijving die al bestaat en vergelijkt daarna prijs en btw in de productlijst. Of dat endpoint
+  de testmode respecteert is niet bekend, dus `--test` stuurt niets. `relatie <naam> [--bedrijf
   <bedrijfsnaam> [--btw-vrijgesteld]] [--email <adres>] [--telefoon <nummer>] [--test]`: een klant
   aanmaken met de naam als contactpersoon en zonder aanhef (voor White Sun, zie
   [[betalingen-white-sun]] en [[membirds]]). Zonder `--bedrijf` particulier (btw-type 1); met

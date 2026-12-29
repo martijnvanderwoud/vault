@@ -1,0 +1,25 @@
+{
+  "administratie": "white-sun",
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-12-29",
+  "concept": 0,
+  "contactid": 11141886,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6L28XM00J011396",
+    "omschrijving": "Halfjaar abonnement Ineke, TRIODOS/NL/20261"
+  },
+  "regels": [
+    {
+      "product": "Qigong | 3 seizoensreeksen | 21 lessen | 60 min - per maand",
+      "unitprice": "43.3884",
+      "vatrate": 21,
+      "quantity": 6
+    }
+  ],
+  "factuurnummer": "20260348",
+  "entryid": "63893651"
+}

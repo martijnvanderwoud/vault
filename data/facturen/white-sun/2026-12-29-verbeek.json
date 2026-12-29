@@ -1,0 +1,25 @@
+{
+  "administratie": "white-sun",
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227201,
+  "description": "Qigong",
+  "issuedate": "2026-12-29",
+  "concept": 0,
+  "contactid": 11078523,
+  "bron": {
+    "bank": "Knab",
+    "referentie": "C6L28I15PQ000003",
+    "omschrijving": "Yolande maandag lessen vanaf 4 jan 2027"
+  },
+  "regels": [
+    {
+      "product": "Qigong | Seizoensreeks 60 min",
+      "unitprice": "92.5620",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260347",
+  "entryid": "63893650"
+}

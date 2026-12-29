@@ -18,6 +18,11 @@ Gebruik:
                                    relatie, rekening, bedrag)
   acumulus.py producten            actieve standaard producten en diensten (productid, prijs
                                    excl. en incl. btw, omschrijving)
+  acumulus.py product <omschrijving> <prijs excl. btw> <btw%> [--test]
+                                   een standaard product aanmaken (prijs excl. btw met vier
+                                   decimalen, zoals in producten); weigert als de omschrijving al
+                                   bestaat en vergelijkt daarna het product in Acumulus met wat er
+                                   verstuurd is; --test toont alleen wat er verstuurd wordt
   acumulus.py relatie <naam> [--bedrijf <bedrijfsnaam> [--btw-vrijgesteld]] [--email <adres>]
                      [--telefoon <nummer>] [--test]
                                    een klant (debiteur) aanmaken, met de naam als contactpersoon
@@ -194,6 +199,43 @@ def producten():
         excl, btw = Decimal(p['productprice']), Decimal(p['productvatrate'])
         incl = (excl * (100 + btw) / 100).quantize(CENT, ROUND_HALF_UP)
         print('%s\t%s\t%s%%\tincl. %s\t%s' % (p['productid'], excl, btw.normalize(), incl, p['productdescription']))
+
+
+def product(omschrijving, prijs, btw, testmode=False):
+    """Maakt een standaard product aan via products/product_manage.php (zonder productid = nieuw).
+
+    Weigert als er al een actief product met deze omschrijving is. Of product_manage de testmode
+    respecteert is niet bekend, dus --test stuurt niets. Na het aanmaken wordt de productlijst
+    opgehaald en het nieuwe product vergeleken met wat er is verstuurd.
+    """
+    try:
+        excl, tarief = Decimal(prijs), Decimal(btw)
+    except Exception:
+        raise SystemExit('Prijs en btw moeten getallen zijn, bijv. 43.3884 en 21.')
+    if excl.as_tuple().exponent != -4:
+        raise SystemExit('Geef de prijs excl. btw met vier decimalen, bijv. 43.3884.')
+    def actief():
+        return lijst(call('picklists/picklist_products.php', {'producttagid': 0}), 'products', 'product')
+    bestaand = [p for p in actief() if str(p.get('productdescription')).lower() == omschrijving.lower()]
+    if bestaand:
+        raise SystemExit('Er is al een product %s: productid %s.' % (omschrijving, ', '.join(p['productid'] for p in bestaand)))
+    velden = {'productdescription': omschrijving, 'productprice': str(excl), 'productvatrate': str(tarief.normalize())}
+    if testmode:
+        for k, v in velden.items():
+            print('%s\t%s' % (k, v))
+        print('Test: er is niets naar Acumulus gestuurd.')
+        return
+    a = call('products/product_manage.php', {'product': velden}).get('product') or {}
+    if a.get('productproc') != 'added':
+        raise SystemExit('Acumulus gaf %s terug; kijk in Acumulus of het product goed is aangemaakt.' % a)
+    nieuw = [p for p in actief() if str(p.get('productdescription')) == omschrijving]
+    if len(nieuw) != 1:
+        raise SystemExit('Product %s is aangemaakt, maar staat %d keer in de productlijst: kijk in Acumulus.' % (omschrijving, len(nieuw)))
+    n = nieuw[0]
+    if Decimal(n['productprice']) != excl or Decimal(n['productvatrate']) != tarief:
+        raise SystemExit('Product %s (%s) is aangemaakt, maar met prijs %s en btw %s in plaats van %s en %s: herstel het in '
+                         'Acumulus.' % (omschrijving, n['productid'], n['productprice'], n['productvatrate'], excl, tarief))
+    print('Product %s aangemaakt, productid %s' % (omschrijving, n['productid']))
 
 
 def relatie(naam, bedrijf=None, adres=None, telefoon=None, vrijgesteld=False, testmode=False):
@@ -544,6 +586,8 @@ if __name__ == '__main__':
         openstaand()
     elif args == ['producten']:
         producten()
+    elif args[:1] == ['product'] and len(args) in (4, 5) and args[4:] in ([], ['--test']):
+        product(args[1], args[2], args[3], args[4:] == ['--test'])
     elif args[:1] == ['relatie'] and len(args) >= 2:
         opties, rest, i = {}, args[2:], 0
         while i < len(rest):
