@@ -29,3 +29,8 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[fien-2026-12-17-npm]] — Fien-run npm, gestart 2026-12-17 08:05: done
 - [[fien-2026-12-21-npm]] — Fien-run npm, gestart 2026-12-21 08:05: done
 - [[fien-2026-12-24-npm]] — Fien-run npm, gestart 2026-12-24 08:05: done
+- [[fien-2026-12-25-npm]] — Fien-run npm, gestart 2026-12-25 08:05: done
+- [[fien-2026-12-26-npm]] — Fien-run npm, gestart 2026-12-26 08:05: done
+- [[fien-2026-12-27-npm]] — Fien-run npm, gestart 2026-12-27 08:05: done
+- [[fien-2026-12-28-npm]] — Fien-run npm, gestart 2026-12-28 08:05: done
+- [[fien-2026-12-29-npm]] — Fien-run npm, gestart 2026-12-29 08:05: done

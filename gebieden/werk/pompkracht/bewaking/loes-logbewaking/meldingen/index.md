@@ -19,3 +19,5 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[loes-2026-12-16-2]] — Loes 2026-12-16 - 2 nieuw, alleen opstartwaarschuwingen van insights na een uitrol
 - [[loes-2026-12-16-3]] — Loes 2026-12-16 - 1 nieuw, geweigerde Server Action-requests op profile-presentation-ui, waarschijnlijk een bot
 - [[loes-2026-12-16]] — Loes 2026-12-16 - 74 nieuw, JobRunr in insights is na de storing van vanochtend gestopt en waarschijnlijk niet hervat
+- [[loes-2026-12-25]] — Loes 2026-12-25 - 1 nieuw, geblokkeerde introspection-query op rostering-api is ruis (negeren)
+- [[loes-2026-12-28]] — Loes 2026-12-28 - 1 nieuw, ATS geeft eenmalig 404 op een onbekende enrollment flow, ruis
