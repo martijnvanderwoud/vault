@@ -17,7 +17,7 @@ kosten: 0.81
 beurten: 41
 geweigerd: 0
 log: "~/dependabot-runs/.logs/2026-w53-notifications.jsonl"
-issue_state: "In Progress"
+issue_state: "Done"
 ---
 # Debbie-run notifications
 

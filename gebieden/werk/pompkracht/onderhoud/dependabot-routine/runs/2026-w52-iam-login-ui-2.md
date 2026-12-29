@@ -16,7 +16,7 @@ kosten: 0.84
 beurten: 31
 geweigerd: 0
 log: "~/dependabot-runs/.logs/2026-w52-iam-login-ui-2.jsonl"
-issue_state: "In Progress"
+issue_state: "Done"
 ---
 # Debbie-run iam-login-ui
 
