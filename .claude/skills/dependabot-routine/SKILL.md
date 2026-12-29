@@ -307,8 +307,11 @@ gh run view --job <job-id> --log-failed
 Het job-id is het laatste deel van de URL.
 
 Alleen bij npm-projecten: een major-update die een andere dependency nog niet
-ondersteunt, handel je zelf af. Dat is het geval als de log een peer-conflict toont
-(`ERESOLVE`) en ook de nieuwste versie van die dependency de update niet toestaat:
+ondersteunt, handel je zelf af. Dat is het geval als de log een peer-conflict toont en ook
+de nieuwste versie van die dependency de update niet toestaat. Een peer-conflict is
+`ERESOLVE` (bij `npm ci` of `npm install`), of `ELSPROBLEMS` met `invalid: <package>@<versie>`
+(bij `npm ls`): dat laatste meldt npm als de peer optioneel is, zoals de `sass`-peer van vite.
+Controleer de peer van de nieuwste versie met:
 
 ```bash
 npm view <package> peerDependencies
@@ -329,7 +332,8 @@ De PR sluit je in stap 6.
 
 #### Majors die alleen samen kunnen
 
-Ook alleen bij npm-projecten. Toont de log een peer-conflict (`ERESOLVE`), maar passen de
+Ook alleen bij npm-projecten. Toont de log een peer-conflict (`ERESOLVE` of `ELSPROBLEMS`, zie
+hierboven), maar passen de
 nieuwste versies van alle betrokken packages wel bij elkaar, dan is een `ignore` niet de
 oplossing. Groepeer de majors dan zelf in `.github/dependabot.yml`, zodat Dependabot ze in één
 PR zet. Controleer eerst met `npm view <package> peerDependencies`, in beide richtingen:

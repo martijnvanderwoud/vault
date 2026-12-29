@@ -1714,3 +1714,11 @@ aangepast).
   `GEWIJZIGD (DAYPILOT-20251015 -> DAYPILOT-20261201)`. `npm view` gaf voor 7188 `E404`, zoals D4
   verwacht.
 - Aangezet bij `portal-employee-ui` (`daypilot` en `daypilot_licentie_tot` in het projectbestand).
+
+### Ignore ook bij `ELSPROBLEMS` (29-12, PKIAM-860)
+
+- Aanleiding: iam-login-ui #53 (sass 2.3.0) faalde op `npm ls --all` met `ELSPROBLEMS invalid`,
+  omdat de `sass`-peer van vite optioneel is. Debbie stelde daardoor alleen een `ignore` voor
+  (w52 en w53), in plaats van hem zelf toe te voegen. Handmatig opgelost in iam-login-ui #56.
+- De ignore-regel en de regel voor majors die alleen samen kunnen tellen `ELSPROBLEMS` met
+  `invalid: <package>@<versie>` nu ook als peer-conflict.
