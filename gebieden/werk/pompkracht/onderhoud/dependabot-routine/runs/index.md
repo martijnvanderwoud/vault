@@ -176,7 +176,8 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w52-rostering-engine]] — Debbie-run rostering-engine, gestart 2026-12-23 10:01: done (RPAAS-566)
 - [[2026-w52-rostering-ui-2]] — Debbie-run rostering-ui, gestart 2026-12-21 10:25: done (RPAAS-564)
 - [[2026-w52-rostering-ui]] — Debbie-run rostering-ui, gestart 2026-12-21 09:51: done (RPAAS-564)
-- [[2026-w53-cata]] — Debbie-run cata, gestart 2026-12-28 21:59: paused bij stap 8 (PCATA-635)
+- [[2026-w53-cata]] — Debbie-run cata, gestart 2026-12-28 21:59: done (PCATA-635)
+- [[2026-w53-iam-login-ui-2]] — Debbie-run iam-login-ui, gestart 2026-12-29 13:41: running
 - [[2026-w53-iam-login-ui]] — Debbie-run iam-login-ui, gestart 2026-12-28 00:24: done (PKIAM-860)
 - [[2026-w53-iam]] — Debbie-run iam, gestart 2026-12-29 01:06: done (PKIAM-861)
 - [[2026-w53-notifications-2]] — Debbie-run notifications, gestart 2026-12-28 17:16: done (PN-76)
