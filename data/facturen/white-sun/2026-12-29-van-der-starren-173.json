@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 10308831,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000173",
+  "issuedate": "2026-12-29",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000173",
+    "besteldatum": "2026-12-24",
+    "order_id": "b1be19c2-5ed3-4927-9047-93cf8890b6e1",
+    "lid": "18",
+    "klant": "Fleur van der Starren"
+  },
+  "regels": [
+    {
+      "product": "De twaalf heilige nachten",
+      "unitprice": "18.1818",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260357",
+  "entryid": "63894154"
+}

@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 10920204,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000170",
+  "issuedate": "2026-12-29",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000170",
+    "besteldatum": "2026-12-21",
+    "order_id": "5d831063-1a34-4eeb-8c5a-14a917de500a",
+    "lid": "49",
+    "klant": "Diny Post"
+  },
+  "regels": [
+    {
+      "product": "De twaalf heilige nachten",
+      "unitprice": "18.1818",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260354",
+  "entryid": "63894150"
+}

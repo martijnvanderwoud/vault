@@ -119,3 +119,14 @@ Stand van zaken:
   (Nelette Brouwer - van den Akker, 42,30), 20260344 (Brenda Ott, 42,30) en 20260345 (Lucinda
   Heikamp, 42,30), alle Jaartraject 60 min. Nieuwe koppeling: lid 39 (relatie 10863970). Niets
   overgeslagen.
+- 2026-12-29: bestellingen MB2026-00000165 t/m 173 en 175 (21 t/m 25-12-2026) verwerkt, alle De
+  twaalf heilige nachten, 22,00: facturen 20260349 (Roos Maas), 20260350 (Lieke Ypma), 20260351
+  (Marjan de Bruijn), 20260352 (Yvon van Logchem), 20260353 (Kitty Zeegers), 20260354 (Diny Post),
+  20260355 (Karen van de Bunt), 20260356 (Hanneke Veugelers), 20260357 (Fleur van der Starren) en
+  20260358 (Annemarieke Veldhorst). Nieuw product De twaalf heilige nachten; nieuwe koppelingen voor
+  lid 11, 23, 34, 49, 53, 54, 55, 56 en 57. Nieuwe relaties Roos Maas (11216092), Yvon van Logchem
+  (11216093) en Karen van de Bunt (11216094). E-mailadres gezet bij Lieke Ypma, Marjan de Bruijn,
+  Diny Post en Annemarieke Veldhorst (standaard factuurtype daarbij op gewone factuur).
+  Overgeslagen: MB2026-00000174 (Kitty Zeegers, status expired, mislukte tweede poging naast 169).
+  Per ongeluk aangemaakt: lege relatie "--help" (11216091) door `acumulus.py relatie --help`; aan
+  Martijn gemeld.

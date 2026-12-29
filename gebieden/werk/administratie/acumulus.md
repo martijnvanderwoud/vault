@@ -80,6 +80,10 @@ Valkuilen:
   (bijv. 2 × 16,00 incl. btw = 2 × 13,2231 excl.). Een aantal met hoogstens twee decimalen,
   zoals 0,5 voor een termijn van een betaling in twee gelijke delen, gaat wel goed (factuur
   20260330, 29-11-2026).
+- `acumulus.py` heeft geen `--help`: bij `relatie` wordt `--help` gelezen als naam en maakt het
+  script echt een relatie "--help" aan (29-12-2026, contactid 11216091, White Sun). Lees de opties
+  in de code van `scripts/acumulus.py`, en draai `relatie` alleen met `--test` om iets uit te
+  proberen.
 
 ## API-gebruikers
 

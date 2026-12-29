@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11216092,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000165",
+  "issuedate": "2026-12-29",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000165",
+    "besteldatum": "2026-12-21",
+    "order_id": "db0806ae-6803-4460-bcb2-14a2fd0654af",
+    "lid": "53",
+    "klant": "Roos Maas"
+  },
+  "regels": [
+    {
+      "product": "De twaalf heilige nachten",
+      "unitprice": "18.1818",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260349",
+  "entryid": "63894143"
+}

@@ -36,36 +36,45 @@
       "acumulus": "Qigong | 5-rittenkaart 60 min",
       "unitprice": "78.5124",
       "vatrate": 21
+    },
+    "De twaalf heilige nachten": {
+      "acumulus": "De twaalf heilige nachten",
+      "unitprice": "18.1818",
+      "vatrate": 21
     }
   },
   "leden": {
-    "39": {
-      "relatie": "Nelette Brouwer - van den Akker",
-      "contactid": 10863970
+    "7": {
+      "relatie": "Rike Tollenaar",
+      "contactid": 9456515
     },
-    "24": {
-      "relatie": "Brenda Ott",
-      "contactid": 10411520
+    "8": {
+      "relatie": "Sylvia Peters",
+      "contactid": 9758067
     },
-    "43": {
-      "relatie": "Cynthia van Zelm",
-      "contactid": 11038009
+    "11": {
+      "relatie": "Annemarieke Veldhorst",
+      "contactid": 10268065
     },
     "12": {
       "relatie": "Lucinda Heikamp",
       "contactid": 10268050
     },
-    "25": {
-      "relatie": "Vera Maas",
-      "contactid": 9813999
-    },
-    "45": {
-      "relatie": "Sanne Heijneman",
-      "contactid": 11148456
-    },
     "18": {
       "relatie": "Fleur van der Starren",
       "contactid": 10308831
+    },
+    "23": {
+      "relatie": "Hanneke Veugelers",
+      "contactid": 10708883
+    },
+    "24": {
+      "relatie": "Brenda Ott",
+      "contactid": 10411520
+    },
+    "25": {
+      "relatie": "Vera Maas",
+      "contactid": 9813999
     },
     "26": {
       "relatie": "Jet Kamphorst",
@@ -75,13 +84,25 @@
       "relatie": "Michel Gauthier",
       "contactid": 9247824
     },
-    "8": {
-      "relatie": "Sylvia Peters",
-      "contactid": 9758067
+    "34": {
+      "relatie": "Kitty Zeegers",
+      "contactid": 10763983
     },
-    "7": {
-      "relatie": "Rike Tollenaar",
-      "contactid": 9456515
+    "39": {
+      "relatie": "Nelette Brouwer - van den Akker",
+      "contactid": 10863970
+    },
+    "43": {
+      "relatie": "Cynthia van Zelm",
+      "contactid": 11038009
+    },
+    "45": {
+      "relatie": "Sanne Heijneman",
+      "contactid": 11148456
+    },
+    "49": {
+      "relatie": "Diny Post",
+      "contactid": 10920204
     },
     "51": {
       "relatie": "Huisarts en Ouderenzorg (Brenda Ott)",
@@ -91,6 +112,26 @@
     "52": {
       "relatie": "Monique Wieman",
       "contactid": 11077459
+    },
+    "53": {
+      "relatie": "Roos Maas",
+      "contactid": 11216092
+    },
+    "54": {
+      "relatie": "Lieke Ypma",
+      "contactid": 11089376
+    },
+    "55": {
+      "relatie": "Marjan de Bruijn",
+      "contactid": 11077500
+    },
+    "56": {
+      "relatie": "Yvon van Logchem",
+      "contactid": 11216093
+    },
+    "57": {
+      "relatie": "Karen van de Bunt",
+      "contactid": 11216094
     }
   }
 }

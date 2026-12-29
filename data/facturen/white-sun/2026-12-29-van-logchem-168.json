@@ -1,0 +1,28 @@
+{
+  "administratie": "white-sun",
+  "contactid": 11216093,
+  "template": 133249,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "description": "Membirds bestelling MB2026-00000168",
+  "issuedate": "2026-12-29",
+  "concept": 0,
+  "bron": {
+    "systeem": "MemBirds",
+    "bestelnummer": "MB2026-00000168",
+    "besteldatum": "2026-12-21",
+    "order_id": "80206891-cd33-493f-bf37-06f3af0db6c1",
+    "lid": "56",
+    "klant": "Yvon VAN LOGCHEM"
+  },
+  "regels": [
+    {
+      "product": "De twaalf heilige nachten",
+      "unitprice": "18.1818",
+      "vatrate": 21,
+      "quantity": 1
+    }
+  ],
+  "factuurnummer": "20260352",
+  "entryid": "63894146"
+}
