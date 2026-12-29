@@ -642,5 +642,12 @@
     "level": "ERROR",
     "bericht": "Error: Invalid Server Actions request.",
     "notitie": "Scanner sending POST / without a valid Server Action id (confirmed in the pod log of 2026-12-16 13:26:28: three POSTs to / within half a second, no origin mismatch line). Next.js rejects it. Not ignored: an origin/host mismatch gives the same error and could affect real visitors, so a spike must still count. (decided 2026-12-16)"
+  },
+  {
+    "fingerprint": "57b81abbf789",
+    "app": "ats",
+    "level": "WARN",
+    "bericht": "Entity not found exception in REST controller",
+    "notitie": "404 on GET of an unknown enrollment flow (old link, stored id, or projection not yet updated); handled on purpose in RESTExceptionHandler. Kept known, not ignored: a peak may mean the read model is empty or behind. No issue to change the logging (decided 2026-12-29)."
   }
 ]

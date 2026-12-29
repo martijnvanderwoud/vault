@@ -124,5 +124,12 @@
     "level": "WARN",
     "bericht": "HHH<n>: ErrorCode: <n>, SQLState: <n>",
     "reden": "Hibernate line with only error codes; the actual error message is logged separately with its own fingerprint (decided 2026-12-16)."
+  },
+  {
+    "fingerprint": "a818f3465338",
+    "app": "rostering-api",
+    "level": "ERROR",
+    "bericht": "GraphQL introspection is not allowed by Apollo Server, but the query contained __schema or __type. To enable introspection, pass introspection: true to ApolloServer in production",
+    "reden": "Apollo rejects introspection in production as intended; comes from scanners/tools from outside, a peak says nothing either. The old formatError logs it as ERROR; logging client errors as WARN is RPAAS-548, after which this returns as a new WARN fingerprint (decided 2026-12-29)."
   }
 ]
