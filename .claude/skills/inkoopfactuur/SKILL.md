@@ -59,8 +59,10 @@ btw, btw-tarief, periode en hoe er betaald wordt (incasso, creditcard, overmaken
 
 Leg het voor en stop als: er meer dan één btw-tarief op staat, de btw verlegd is binnen
 Nederland, of het geen factuur is (een offerte, herinnering of creditnota). Een levering van
-buiten de EU zonder btw (zoals Anthropic in mijn administratie, de Amerikaanse unit) boek je wel, met `vattype` 4, en btw verlegd binnen de
-EU (intracommunautair, zoals Google Workspace of Anthropic Ireland) ook, met `vattype` 3, zie stap 4.
+buiten de EU zonder btw (zoals Anthropic, PBC, de Amerikaanse unit) boek je wel, met `vattype` 4,
+en btw verlegd binnen de EU (intracommunautair, zoals Google Workspace of Anthropic Ireland) ook,
+met `vattype` 3, zie stap 4. Anthropic factureert sinds december 2026 in beide administraties
+vanuit Ierland: kijk naar de leverancier op de factuur, niet naar de vorige boeking.
 
 Archiveer naar `<archief>/<jaar>/<Leverancier>-<factuurnummer>.pdf`. Gebruik voor `<Leverancier>`
 de spelling die al in de map staat (`ls` op die map, bijv. `TransIP`,
@@ -128,14 +130,13 @@ boeking, en bedrag, tarief en datum van deze factuur:
 - `issuedate` is de factuurdatum, ook als die in de toekomst ligt.
 - `amountinclvat` als string met een punt.
 - `accountnumber` is de `accountid` van de rekening, niet het rekeningnummer.
-- Levering van buiten de EU (geen btw op de factuur, zoals Anthropic in mijn administratie, de Amerikaanse unit;
-  Anthropic Ireland bij White Sun is btw verlegd binnen de EU): `"vatrate": 0` en
-  `"vattype": 4`. Acumulus zet dan zelf " - Levering van buiten EU" achter de omschrijving;
-  laat dat dus weg uit `description` (bij Anthropic: `"Claude Pro"`). De btw komt apart in de
-  aangifte.
-- Btw verlegd binnen de EU (intracommunautair, zoals Google Cloud EMEA Limited): `"vatrate": 0`,
-  `"vattype": 3` en `"vatnumber"` met het btw-nummer van de leverancier van de factuur (bij Google
-  `IE3668997OH`). Acumulus zet zelf " - Levering uit EU door <btw-nummer>" achter de
+- Levering van buiten de EU (geen btw op de factuur, zoals Anthropic, PBC, de Amerikaanse unit):
+  `"vatrate": 0` en `"vattype": 4`. Acumulus zet dan zelf " - Levering van buiten EU" achter de
+  omschrijving; laat dat dus weg uit `description`. De btw komt apart in de aangifte.
+- Btw verlegd binnen de EU (intracommunautair, zoals Google Cloud EMEA Limited of Anthropic
+  Ireland, Limited): `"vatrate": 0`, `"vattype": 3` en `"vatnumber"` met het btw-nummer van de
+  leverancier van de factuur (bij Google `IE3668997OH`, bij Anthropic Ireland `IE4276970QH`; bij
+  Anthropic is `description` `"Claude Pro"`). Acumulus zet zelf " - Levering uit EU door <btw-nummer>" achter de
   omschrijving; laat dat weg uit `description`. Draai vóór het voorstel
   `uitgave <databestand> --test` (testmode, boekt niets).
 - `paymentstatus` is standaard 1 (niet betaald): de bankimport zet hem later op betaald. 2

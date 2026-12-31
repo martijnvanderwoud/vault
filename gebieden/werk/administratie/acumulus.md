@@ -37,14 +37,15 @@ Valkuilen:
   numerieke waarde voor accountnumber". Een uitgave heeft geen concept: hij is meteen definitief.
   Er is geen veld voor het factuurnummer van de leverancier en geen bijlage-upload (de PDF gaat
   naar Drive, zie [[facturen-archief]]).
-- Een uitgave van buiten de EU (zoals Anthropic, btw "verlegd" maar geen intracommunautaire
+- Een uitgave van buiten de EU (zoals Anthropic, PBC, btw "verlegd" maar geen intracommunautaire
   levering) boek je met `vattype` 4 en `vatrate` 0 in `<expense>`. Acumulus zet dan
   `foreignnoneu` op 1 (rubriek 4a van de aangifte) en plakt zelf " - Levering van buiten EU"
   achter de omschrijving. `vattype` 3 is voor intracommunautair (binnen de EU) en vraagt het
   btw-nummer van de leverancier, in `<supplier><vatnumber>` (niet in `<expense>`); in het
   databestand als `"vatnumber"`, met `"vatrate": 0`. Acumulus zet dan `foreigneu` op 1 en plakt
   " - Levering uit EU door <btw-nummer>" achter de omschrijving (zo staan de Google
-  Workspace-boekingen van White Sun). `uitgave <json> --test` controleert in testmode. Getest op 01-12-2026 (boekstuk 63691653): Martijn zag hem in
+  Workspace-boekingen van White Sun). Anthropic factureert sinds december 2026 vanuit Ierland
+  (Anthropic Ireland, Limited, `IE4276970QH`): dat is `vattype` 3, ook bij mij (boekstuk 63917824). `uitgave <json> --test` controleert in testmode. Getest op 01-12-2026 (boekstuk 63691653): Martijn zag hem in
   het btw-overzicht van Acumulus onder rubriek 4a.
 - Gemengde kosten (kostensoorten als Cursussen/seminars/studiereizen en representatie): in de
   webinterface heet het vinkje "Gemengde kosten automatisch corrigeren". In `expense_add` is dat
@@ -162,6 +163,8 @@ administratie. `pdf` kan alleen voor The Crimson Cricket.
 | Kostensoort Telefoon en internet | costheading 6 |
 | Kostensoort SaaS diensten (LogMyTime, Google Workspace) | costheading 43 |
 | Leverancier LogMyTime (actief) | contactid 2555352 |
+| Leverancier Anthropic, PBC (VS, tot en met november 2026) | contactid 10711322 |
+| Leverancier Anthropic Ireland, Limited (actief, sinds december 2026) | contactid 11218312 |
 | Leverancier ING (actief) | contactid 180172 |
 | Kostensoort Bankkosten (ING), btw vrijgesteld: `"vatrate": -1` | costheading 19 |
 
