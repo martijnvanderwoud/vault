@@ -1,0 +1,14 @@
+{
+  "administratie": "white-sun",
+  "contactid": 10531068,
+  "issuedate": "2026-12-31",
+  "description": "iDEAL betalingen, SEPA-incasso betalingen en terugstortingen",
+  "amountinclvat": "8.76",
+  "vatrate": 21,
+  "costheading": 43,
+  "costcenter": 10213,
+  "accountnumber": 227282,
+  "paymentstatus": 2,
+  "bron": "Mollie-MBVNL-R26.01909504.pdf",
+  "entryid": 63932776
+}
