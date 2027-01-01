@@ -22,3 +22,4 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[fien-2026-12-29-docker]] — Fien-run docker, gestart 2026-12-29 08:10: done
 - [[fien-2026-12-30-docker]] — Fien-run docker, gestart 2026-12-30 08:10: done
 - [[fien-2026-12-31-docker]] — Fien-run docker, gestart 2026-12-31 08:10: done
+- [[fien-2027-01-01-docker]] — Fien-run docker, gestart 2027-01-01 08:10: done
