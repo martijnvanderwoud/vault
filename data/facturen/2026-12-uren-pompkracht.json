@@ -1,0 +1,96 @@
+{
+  "contactid": 2318938,
+  "template": 2982,
+  "costcenter": 9421,
+  "description": "Werkzaamheden voor Arbeidskracht - december 2026",
+  "bron": "2027-01-01-tijdverantwoording-december.pdf",
+  "regels": [
+    {
+      "product": "Roep",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "4.60"
+    },
+    {
+      "product": "Iam",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "0.20"
+    },
+    {
+      "product": "Portal",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "39.40"
+    },
+    {
+      "product": "Infra",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "28.50"
+    },
+    {
+      "product": "Cata",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "0.35"
+    },
+    {
+      "product": "Ats",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "3.70"
+    },
+    {
+      "product": "Website",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "1.35"
+    },
+    {
+      "product": "React Components",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "1.85"
+    },
+    {
+      "product": "More",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "0.80"
+    },
+    {
+      "product": "ROEP as a service",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "2.95"
+    },
+    {
+      "product": "Insights",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "5.95"
+    },
+    {
+      "product": "Diis",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "0.50"
+    },
+    {
+      "product": "Profile Presentation UI",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "1.10"
+    },
+    {
+      "product": "Notifications",
+      "unitprice": "91.69",
+      "vatrate": 21,
+      "quantity": "1.40"
+    }
+  ],
+  "conceptid": 1358807,
+  "factuurnummer": "20270001",
+  "entryid": "63927047"
+}

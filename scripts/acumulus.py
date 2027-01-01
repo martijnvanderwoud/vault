@@ -491,9 +491,15 @@ def pdf(conceptid):
     inhoud = urllib.request.urlopen(url, timeout=30).read()
     if not inhoud.startswith(b'%PDF'):
         raise SystemExit('Acumulus gaf geen PDF terug voor factuur %s.' % nummer)
-    pad = os.path.join(VERKOOP, nummer[:4], 'Factuur_%s.pdf' % nummer)
+    jaarmap = os.path.join(VERKOOP, nummer[:4])
+    pad = os.path.join(jaarmap, 'Factuur_%s.pdf' % nummer)
     if os.path.exists(pad):
         raise SystemExit('%s bestaat al; niet overschreven.' % pad)
+    if not os.path.isdir(jaarmap):
+        # Alleen de jaarmap: ontbreekt de verkoopmap zelf, dan staat Google Drive niet klaar en
+        # faalt os.mkdir.
+        os.mkdir(jaarmap)
+        print('Jaarmap %s aangemaakt' % jaarmap)
     with open(pad, 'wb') as uit:
         uit.write(inhoud)
     print('Factuur %s (boekstuk %s, %s incl. btw) opgeslagen in %s'

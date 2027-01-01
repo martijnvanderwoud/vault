@@ -140,7 +140,8 @@ administratie. `pdf` kan alleen voor The Crimson Cricket.
   factuurnummer en entryid in het bestand; `"accountnumber"` kiest de rekening.
 - `pdf <conceptid>`: na het definitief maken nummer en token opzoeken en de PDF opslaan als
   `verkoop/<jaar>/Factuur_<nummer>.pdf`. Controleert dat het echt een PDF is en overschrijft
-  geen bestaand bestand.
+  geen bestaand bestand. Maakt de jaarmap aan als die er nog niet is (bij de eerste factuur van
+  een jaar); ontbreekt de verkoopmap zelf, dan faalt het.
 - `ontvangen <contactid>`: de laatste ontvangen facturen van een leverancier, met omschrijving,
   rekening, kostensoort en kostenplaats. Het voorbeeld voor een nieuwe boeking.
 - `uitgave <json>`: boekt een uitgave uit `data/uitgaven/<Leverancier>-<factuurnummer>.json`
