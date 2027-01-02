@@ -18,5 +18,11 @@ swimlane een issue krijgt: een codewijziging in een applicatie komt altijd in ee
 /usr/bin/python3 -I ~/vault/scripts/youtrack_command.py <issue-id> "add Board Pompkracht Kanban Board Kanban workflow"
 ```
 
+Voor het project SH (shared hosting) is er het Shared Hosting Kanban Board, zonder sprint:
+
+```bash
+/usr/bin/python3 -I ~/vault/scripts/youtrack_command.py <issue-id> "add Board Shared Hosting Kanban Board"
+```
+
 Zet het hoofdissue en elke subtaak er apart op. Controleer het met `search_issues`:
-`has: {Board Pompkracht Kanban Board} issue ID: <issue-id>`.
+`has: {Board <board>} issue ID: <issue-id>`, zoals `has: {Board Pompkracht Kanban Board} issue ID: <issue-id>`.
