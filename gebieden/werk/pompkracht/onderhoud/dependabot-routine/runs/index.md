@@ -188,6 +188,7 @@ _Gegenereerd door scripts/build_index.py, niet met de hand bewerken._
 - [[2026-w53-notifications-2]] — Debbie-run notifications, gestart 2026-12-28 17:16: done (PN-76)
 - [[2026-w53-notifications-3]] — Debbie-run notifications, gestart 2026-12-29 13:43: done (PN-76)
 - [[2026-w53-notifications]] — Debbie-run notifications, gestart 2026-12-28 16:39: done (PN-76)
+- [[2026-w53-portal-employee-ui-daypilot-2027.1.7201]] — Debbie-run portal-employee-ui, gestart 2027-01-02 00:00: paused bij stap D4 (PKP-1101)
 - [[2026-w53-portal-employee-ui]] — Debbie-run portal-employee-ui, gestart 2026-12-31 19:35: done (PKP-1099)
 - [[2026-w53-portal-enrollment-ui]] — Debbie-run portal-enrollment-ui, gestart 2026-12-31 07:50: done (PKP-1097)
 - [[2026-w53-portal-ui-common]] — Debbie-run portal-ui-common, gestart 2026-12-31 12:24: done (PKP-1098)
