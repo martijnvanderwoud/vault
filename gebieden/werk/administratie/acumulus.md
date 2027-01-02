@@ -172,7 +172,10 @@ administratie. `pdf` kan alleen voor The Crimson Cricket.
 ## Vaste id's White Sun Qigong
 
 Aanvullen bij nieuwe leveranciers (`--administratie white-sun` met `klanten`, `kostensoorten`,
-`kostenplaatsen` en `rekeningen`).
+`kostenplaatsen` en `rekeningen`). Dezelfde id kan per administratie een andere kostensoort zijn:
+sommige kostensoorten krijgen hun naam in Acumulus zelf (43 is SaaS diensten bij The Crimson
+Cricket en Betaaldiensten bij White Sun). Neem de naam dus altijd uit de tabel van de eigen
+administratie.
 
 | Wat | Id |
 |---|---|
